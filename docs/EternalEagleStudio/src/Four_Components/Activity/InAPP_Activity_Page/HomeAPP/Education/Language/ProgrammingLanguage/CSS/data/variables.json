@@ -1,0 +1,176 @@
+[
+  {
+    "name": "自定义属性基础 (--*)",
+    "desc": "以两个连字符 -- 开头的属性，是CSS原生的变量机制，用于在样式表中存储和复用任意值。",
+    "syn": ":root {\n  --primary-color: #3b82f6;\n  --spacing-unit: 8px;\n}\n\n.button {\n  background: var(--primary-color);\n  padding: var(--spacing-unit);\n}",
+    "use": "用于定义设计令牌（颜色、间距、字体大小等），实现主题切换和全局样式统一。自定义属性遵循CSS级联与继承规则，可通过JavaScript动态修改。",
+    "parse": "自定义属性名必须是<dashed-ident>，即以两个连字符（U+002D）开头，后跟一个用户定义的标识符。CSS规范承诺永远不会创建以--开头的属性，因此 -- 前缀是区分作者定义变量与CSS内置属性的唯一方式。名称区分大小写。声明位置决定作用域：在 :root 上声明为全局变量，在组件选择器上声明为局部作用域。",
+    "props": [
+      {
+        "key": "中文名",
+        "val": "CSS自定义属性（Custom Properties），通常称为CSS变量（CSS Variables）。",
+        "syn": "—"
+      },
+      {
+        "key": "命名规则",
+        "val": "名称必须以两个连字符 -- 开头，后跟合法的CSS标识符。-- 前缀是强制性的，由W3C CSS Values and Units规范定义为 <dashed-ident> 类型。",
+        "options": [
+          { "key": "合法命名", "val": "以 -- 开头，后跟字母、数字、连字符、下划线等。", "syn": "--primary-color: #3b82f6;" },
+          { "key": "非法命名", "val": "不以 -- 开头的属性不会被识别为自定义属性。", "syn": "primary-color: #3b82f6; /* 无效 */" },
+          { "key": "大小写敏感", "val": "--my-color 与 --My-color 是两个不同的变量。", "syn": "--color-Brand ≠ --color-brand" }
+        ]
+      },
+      {
+        "key": "声明与使用",
+        "val": "声明在任意选择器中，通过 var() 函数引用。",
+        "options": [
+          { "key": "声明", "val": "属性名以 -- 开头，值可以是任意合法CSS令牌流。", "syn": ".card { --card-padding: 1rem; }" },
+          { "key": "引用", "val": "使用 var() 函数插入值。", "syn": ".card { padding: var(--card-padding); }" }
+        ]
+      },
+      {
+        "key": "作用域与继承",
+        "val": "自定义属性默认继承。在 :root 或 html 上声明即为全局变量，在特定选择器上声明为局部作用域，仅该元素及后代可见。",
+        "options": [
+          { "key": "全局", "val": "在 :root 上声明，所有元素可见。", "syn": ":root { --global-color: #333; }" },
+          { "key": "局部", "val": "在特定选择器上声明，仅该元素及后代可见。", "syn": ".dark-theme { --bg: #111; }" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "var() 函数与回退机制",
+    "desc": "var() 用于读取自定义属性的值，并支持提供回退值，在变量无效或未定义时保证样式不丢失。",
+    "syn": "/* 基础用法 */\ncolor: var(--text-color);\n\n/* 带回退值 */\ncolor: var(--text-color, #333);\n\n/* 嵌套回退 */\nbackground: var(--bg, var(--fallback-bg, white));\n\n/* 空回退（有效） */\ncolor: var(--a,);",
+    "use": "在引用可能未定义的变量时提供安全的降级方案。回退值可以是任意合法令牌序列，包括另一个 var()。回退的语法允许逗号，第一个逗号和函数末尾之间的所有内容都被视为回退值。",
+    "parse": "var() 的替换发生在「计算值时间」（computed-value time），而非文本级别。如果引用的自定义属性值为「保证无效值」（guaranteed-invalid value）且提供了回退值，则使用回退值；否则该声明在计算值时间变为无效，回退到继承值或初始值。关键限制：var() 不能用于属性名、选择器或除属性值之外的任何位置；不能在 var() 外部拼接单位，但可在 calc() 内部完成（如 calc(var(--gap) * 1px)）。",
+    "props": [
+      {
+        "key": "中文名",
+        "val": "变量引用函数（Variable Reference Function）。",
+        "syn": "—"
+      },
+      {
+        "key": "语法结构",
+        "val": "var( <custom-property-name> , <fallback-value>? )。第一个参数必填，为自定义属性名；第二个参数可选，为回退值。",
+        "syn": "var(--name, fallback)"
+      },
+      {
+        "key": "参数详解",
+        "val": "两个参数的约束与行为。",
+        "options": [
+          { "key": "第一参数", "val": "必填。要替换的自定义属性名，必须以 -- 开头。", "syn": "var(--primary-color)" },
+          { "key": "第二参数", "val": "可选。回退值，当第一参数未定义或为CSS范围关键字时使用。回退值可包含逗号。", "syn": "var(--primary-color, #333)" }
+        ]
+      },
+      {
+        "key": "回退触发条件",
+        "val": "回退值仅在变量「保证无效」或未定义时启用。若变量存在但值对该属性不合法，则回退不触发，属性回退到继承/初始值。",
+        "options": [
+          { "key": "变量未定义", "val": "使用回退值。", "syn": "color: var(--missing, red); /* → red */" },
+          { "key": "变量值为保证无效", "val": "使用回退值。", "syn": "color: var(--invalid, blue); /* → blue */" },
+          { "key": "变量存在但类型不匹配", "val": "回退不触发，属性回退到继承/初始值。", "syn": "color: var(--num, green); /* --num: 20px; → 属性无效，回退到color继承值 */" }
+        ]
+      },
+      {
+        "key": "嵌套回退",
+        "val": "回退值中可以嵌套另一个 var()，形成链式降级。",
+        "syn": "background: var(--bg, var(--fallback, #fff));"
+      },
+      {
+        "key": "拼接限制与 calc()",
+        "val": "不能在 var() 外部直接拼接单位，必须在 calc() 内部完成。",
+        "options": [
+          { "key": "错误写法", "val": "无法拼接单个令牌。", "syn": "margin-top: var(--gap)px; /* 无效 */" },
+          { "key": "正确写法", "val": "使用 calc() 完成单位转换。", "syn": "margin-top: calc(var(--gap) * 1px);" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "@property 注册自定义属性",
+    "desc": "通过 @property 规则为自定义属性声明语法类型、继承行为和初始值，使其具备类型检查、可动画等高级能力。",
+    "syn": "@property --my-color {\n  syntax: '<color>';\n  inherits: false;\n  initial-value: #c0ffee;\n}",
+    "use": "需要为变量赋予类型语义、实现自定义属性的过渡/动画、或严格限制可接受的值时使用。是CSS Houdini API的一部分，可直接在样式表中注册，无需JavaScript。",
+    "parse": "@property 是CSS Properties and Values API Level 1 定义的at-rule。注册后的属性不再是「纯令牌流」，浏览器会依据 syntax 描述符进行类型检查和求值。注册属性可以参与过渡和动画（未注册的自定义属性无法动画）。@property 规则必须包含 syntax 和 inherits 两个描述符，缺一整个规则无效。若 syntax 非 *，initial-value 也是必需的。",
+    "props": [
+      {
+        "key": "中文名",
+        "val": "属性注册规则（Property Registration At-Rule）。",
+        "syn": "—"
+      },
+      {
+        "key": "描述符详解",
+        "val": "@property 规则内可用的三个关键描述符，约束与行为各不相同。",
+        "options": [
+          { "key": "syntax", "val": "必填。定义可接受的值类型，如 '<color>'、'<length>'、'<number>'、'*'（通用语法）。", "syn": "syntax: '<length>';" },
+          { "key": "inherits", "val": "必填。布尔值，控制属性是否默认继承。缺少此描述符则整个 @property 规则无效。", "syn": "inherits: false;" },
+          { "key": "initial-value", "val": "当 syntax 非 * 时必填。初始值必须「计算无关」（如 10px 可，3em 不可）。若语法为 * 则可省略，此时初始值为保证无效值。", "syn": "initial-value: 0px;" }
+        ]
+      },
+      {
+        "key": "核心优势",
+        "val": "与普通自定义属性的本质区别。",
+        "options": [
+          { "key": "类型安全", "val": "浏览器知道变量类型，无效赋值会使用初始值而非破坏样式。", "syn": "syntax: '<color>';" },
+          { "key": "可动画", "val": "注册后的自定义属性可以在关键帧或过渡中平滑变化。", "syn": "transition: --my-color 0.3s;" },
+          { "key": "性能", "val": "注册属性在解析时即完成类型校验，减少计算值时间的开销。", "syn": "@property --x { syntax: '<number>'; inherits: false; initial-value: 0; }" }
+        ]
+      },
+      {
+        "key": "initial-value 的计算无关约束",
+        "val": "若 syntax 非通用语法，initial-value 必须是计算无关的值——不能依赖其他CSS值（如父元素的 font-size）。",
+        "options": [
+          { "key": "有效", "val": "10px、2in（固定换算）、45deg 等不依赖外部上下文的值。", "syn": "initial-value: 10px;" },
+          { "key": "无效", "val": "3em 依赖父元素的 font-size，违反计算无关约束。", "syn": "initial-value: 3em; /* 无效 */" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "无效变量与保证无效值",
+    "desc": "理解自定义属性「保证无效值」的概念，是正确使用回退机制和排查变量问题的关键。",
+    "syn": ":root {\n  --not-a-color: 20px;\n}\np {\n  color: red;\n  color: var(--not-a-color);\n  /* 该声明在计算值时间无效，回退到继承的 red */\n}",
+    "use": "当变量值存在语法上合法但对该属性无意义时（如用长度值设置颜色），会触发「计算值时间无效」，而非回退到 var() 的 fallback。",
+    "parse": "自定义属性的初始值是一个「保证无效值」（guaranteed-invalid value）。如果 var() 引用了保证无效值且没有 fallback，包含该 var() 的整个声明在计算值时间变为无效。若属性是继承属性（如 color），表现为继承值；若非继承属性（如 background-color），表现为初始值（如 transparent）。",
+    "props": [
+      {
+        "key": "中文名",
+        "val": "保证无效值（Guaranteed-Invalid Value）。",
+        "syn": "—"
+      },
+      {
+        "key": "关键区分",
+        "val": "区分「未定义」、「保证无效」与「值不合法」三种状态。",
+        "options": [
+          { "key": "未定义", "val": "变量从未声明，回退值生效。", "syn": "color: var(--none, red); /* → red */" },
+          { "key": "保证无效值", "val": "变量被显式设置为 initial 或继承到保证无效值，回退值生效。", "syn": "color: var(--invalid, blue); /* → blue */" },
+          { "key": "存在但类型不匹配", "val": "回退值不生效，属性回退到继承/初始值。", "syn": "color: var(--length, red); /* --length: 10px; → 回退到color继承值，而非red */" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "CSS 变量 vs 预处理器变量",
+    "desc": "对比CSS原生自定义属性与Sass/Less等预处理器变量的本质差异，避免混用导致预期外的行为。",
+    "syn": "/* Sass */\n$primary: #333;\n\n/* CSS */\n:root {\n  --primary: #333;\n}",
+    "use": "理解差异有助于在运行时动态换肤（CSS变量）与编译时静态复用（预处理器变量）之间做出正确选择。",
+    "parse": "预处理器变量在编译时被静态替换，不进入浏览器；CSS自定义属性是运行时特性，参与级联、继承，可通过JavaScript动态修改，并支持媒体查询内的重新定义。",
+    "props": [
+      {
+        "key": "中文名",
+        "val": "CSS自定义属性 vs 预处理器变量（CSS Custom Properties vs Preprocessor Variables）。",
+        "syn": "—"
+      },
+      {
+        "key": "核心差异",
+        "val": "从解析时机、动态性、作用域三个维度对比。",
+        "options": [
+          { "key": "解析时机", "val": "预处理器：编译时静态替换。CSS：运行时由浏览器解析。", "syn": "—" },
+          { "key": "动态修改", "val": "预处理器变量无法在运行时改变。CSS变量可通过JS或状态切换动态更新。", "syn": "el.style.setProperty('--primary', 'red');" },
+          { "key": "级联与继承", "val": "CSS变量完整参与级联和继承，预处理器变量不具备这些概念。", "syn": "—" }
+        ]
+      }
+    ]
+  }
+]

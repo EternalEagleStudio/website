@@ -1,0 +1,410 @@
+[
+  {
+    "name": "<form> 表单",
+    "desc": "创建用于收集用户输入并提交到服务器的表单容器。",
+    "syn": "<form action=\"/login\" method=\"post\">\n  <input name=\"user\">\n  <button>提交</button>\n</form>",
+    "use": "包裹输入控件。通过 action 指定提交地址，method 指定请求方式，enctype 指定编码方式。",
+    "parse": "点击 type=\"submit\" 的按钮会触发表单提交，浏览器按 enctype 编码数据并跳转到 action 地址；可用 JS 拦截 submit 事件做异步提交。",
+    "props": [
+      {
+        "key": "action",
+        "val": "提交的目标 URL，缺省时提交到当前页面。",
+        "syn": "action=\"/api/login\""
+      },
+      {
+        "key": "method",
+        "val": "提交使用的 HTTP 方法。",
+        "syn": "method=\"post\"",
+        "options": [
+          { "key": "get", "val": "参数拼接到 URL 后（默认），有长度限制且会暴露在历史记录中", "syn": "method=\"get\"" },
+          { "key": "post", "val": "参数放在请求体中，适合提交敏感或大量数据", "syn": "method=\"post\"" },
+          { "key": "dialog", "val": "提交到父级 dialog 并关闭它", "syn": "method=\"dialog\"" }
+        ]
+      },
+      {
+        "key": "enctype",
+        "val": "提交数据的编码方式，仅在 post 下有效。",
+        "syn": "enctype=\"multipart/form-data\"",
+        "options": [
+          { "key": "application/x-www-form-urlencoded", "val": "默认，键值对编码", "syn": "enctype=\"application/x-www-form-urlencoded\"" },
+          { "key": "multipart/form-data", "val": "上传文件时必须使用", "syn": "enctype=\"multipart/form-data\"" },
+          { "key": "text/plain", "val": "纯文本，调试用", "syn": "enctype=\"text/plain\"" }
+        ]
+      },
+      {
+        "key": "name",
+        "val": "表单名称，便于 JS 通过 document.forms 访问。",
+        "syn": "name=\"loginForm\""
+      },
+      {
+        "key": "target",
+        "val": "提交后在何处打开结果页。",
+        "syn": "target=\"_blank\"",
+        "options": [
+          { "key": "_self", "val": "当前页面（默认）", "syn": "target=\"_self\"" },
+          { "key": "_blank", "val": "新标签页", "syn": "target=\"_blank\"" },
+          { "key": "iframeName", "val": "指定的 iframe 名称", "syn": "target=\"resultFrame\"" }
+        ]
+      },
+      {
+        "key": "autocomplete",
+        "val": "是否启用浏览器自动填充。",
+        "syn": "autocomplete=\"off\"",
+        "options": [
+          { "key": "on", "val": "启用（默认）", "syn": "autocomplete=\"on\"" },
+          { "key": "off", "val": "关闭", "syn": "autocomplete=\"off\"" }
+        ]
+      },
+      {
+        "key": "accept-charset",
+        "val": "提交时使用的字符编码，默认与页面一致。",
+        "syn": "accept-charset=\"UTF-8\""
+      },
+      {
+        "key": "rel",
+        "val": "声明表单与目标文档的关系，常用于 noopener 等安全策略。",
+        "syn": "rel=\"noopener\""
+      },
+      {
+        "key": "novalidate",
+        "val": "布尔属性，关闭浏览器自带的表单校验。",
+        "syn": "novalidate"
+      }
+    ]
+  },
+  {
+    "name": "<input> 输入框",
+    "desc": "用于接收用户数据的表单控件，属于空元素。",
+    "syn": "<input type=\"text\" name=\"user\">",
+    "use": "最常用的表单元素，通过 type 属性切换不同的输入形态，配合 name 参与表单提交。",
+    "parse": "单标签。用户输入的内容或选中的状态会被表单收集；type 决定其值语义与浏览器自带校验。",
+    "props": [
+      {
+        "key": "type",
+        "val": "控件类型。决定输入框的交互、键盘样式和浏览器自带校验。",
+        "syn": "type=\"text\"",
+        "options": [
+          { "key": "text", "val": "单行文本输入（默认）", "syn": "type=\"text\"" },
+          { "key": "password", "val": "密码输入，内容显示为圆点", "syn": "type=\"password\"" },
+          { "key": "email", "val": "邮箱输入，提交时自带格式校验", "syn": "type=\"email\"" },
+          { "key": "url", "val": "URL 输入，提交时自带格式校验", "syn": "type=\"url\"" },
+          { "key": "tel", "val": "电话号码输入（不校验格式）", "syn": "type=\"tel\"" },
+          { "key": "search", "val": "搜索框，部分浏览器带清除按钮", "syn": "type=\"search\"" },
+          { "key": "number", "val": "数字输入，可配 min/max/step", "syn": "type=\"number\" min=\"1\"" },
+          { "key": "checkbox", "val": "复选框，允许选择多个", "syn": "type=\"checkbox\"" },
+          { "key": "radio", "val": "单选框，同 name 内互斥", "syn": "type=\"radio\" name=\"sex\"" },
+          { "key": "file", "val": "文件上传控件", "syn": "type=\"file\" accept=\"image/*\"" },
+          { "key": "date", "val": "日期选择器（YYYY-MM-DD）", "syn": "type=\"date\"" },
+          { "key": "time", "val": "时间选择器（HH:MM）", "syn": "type=\"time\"" },
+          { "key": "month", "val": "月份选择器（YYYY-MM）", "syn": "type=\"month\"" },
+          { "key": "week", "val": "周选择器（YYYY-Www）", "syn": "type=\"week\"" },
+          { "key": "datetime-local", "val": "本地日期时间（无时区）", "syn": "type=\"datetime-local\"" },
+          { "key": "color", "val": "颜色选择器", "syn": "type=\"color\"" },
+          { "key": "range", "val": "滑块，需配 min/max", "syn": "type=\"range\" min=\"0\" max=\"100\"" },
+          { "key": "hidden", "val": "隐藏域，随表单一并提交", "syn": "type=\"hidden\" value=\"1\"" },
+          { "key": "submit", "val": "提交按钮", "syn": "type=\"submit\" value=\"提交\"" },
+          { "key": "reset", "val": "重置按钮，把表单恢复初始值", "syn": "type=\"reset\" value=\"重置\"" },
+          { "key": "button", "val": "普通按钮，无默认行为", "syn": "type=\"button\" value=\"点我\"" },
+          { "key": "image", "val": "图像提交按钮（src/alt 模拟提交按钮）", "syn": "type=\"image\" src=\"go.png\" alt=\"提交\"" }
+        ]
+      },
+      {
+        "key": "name",
+        "val": "必填（若需提交）。提交表单时的字段名。",
+        "syn": "name=\"username\""
+      },
+      {
+        "key": "value",
+        "val": "输入框的初始值；checkbox/radio 中表示选中时提交的值。",
+        "syn": "value=\"默认值\""
+      },
+      {
+        "key": "placeholder",
+        "val": "输入为空时显示的浅色提示文字，不参与提交。",
+        "syn": "placeholder=\"请输入用户名\""
+      },
+      {
+        "key": "autocomplete",
+        "val": "自动填充行为，可配合具体语义（如 username / email）。",
+        "syn": "autocomplete=\"username\"",
+        "options": [
+          { "key": "on / off", "val": "开 / 关", "syn": "autocomplete=\"off\"" },
+          { "key": "username / email", "val": "常见语义值，便于浏览器正确回填", "syn": "autocomplete=\"email\"" },
+          { "key": "new-password", "val": "注册场景，避免浏览器误填旧密码", "syn": "autocomplete=\"new-password\"" }
+        ]
+      },
+      {
+        "key": "校验属性",
+        "val": "原生表单校验相关属性。",
+        "options": [
+          { "key": "required", "val": "必填，为空时阻止提交", "syn": "required" },
+          { "key": "pattern", "val": "正则校验，需整体匹配", "syn": "pattern=\"[0-9]{6}\"" },
+          { "key": "min / max", "val": "数值或日期范围", "syn": "min=\"1\" max=\"100\"" },
+          { "key": "step", "val": "数值/日期步进", "syn": "step=\"0.1\"" },
+          { "key": "maxlength / minlength", "val": "最大 / 最小字符数", "syn": "maxlength=\"20\"" }
+        ]
+      },
+      {
+        "key": "状态属性",
+        "val": "控制控件是否可用或只读。",
+        "options": [
+          { "key": "disabled", "val": "禁用，不可交互且不参与提交", "syn": "disabled" },
+          { "key": "readonly", "val": "只读，可选中复制但不可修改，会参与提交", "syn": "readonly" },
+          { "key": "checked", "val": "checkbox/radio 默认选中", "syn": "checked" },
+          { "key": "multiple", "val": "file 允许多文件；email 允许多地址", "syn": "multiple" }
+        ]
+      },
+      {
+        "key": "list",
+        "val": "关联一个 <datalist> 提供预选建议。",
+        "syn": "list=\"cities\""
+      },
+      {
+        "key": "form",
+        "val": "关联到指定 id 的表单（控件可位于 form 之外）。",
+        "syn": "form=\"loginForm\""
+      }
+    ]
+  },
+  {
+    "name": "<textarea> 多行文本框",
+    "desc": "创建可输入多行文本的表单控件。",
+    "syn": "<textarea name=\"content\" rows=\"5\" cols=\"40\"></textarea>",
+    "use": "用于留言、简介等长文本输入。内容写在标签之间而非 value 属性中。",
+    "parse": "非空元素，标签之间的文本即为初始值，其中的空白与换行会原样保留。",
+    "props": [
+      {
+        "key": "rows / cols",
+        "val": "以字符行数 / 列数表示的初始尺寸，建议改用 CSS 控制。",
+        "syn": "rows=\"6\" cols=\"40\""
+      },
+      {
+        "key": "maxlength / minlength",
+        "val": "允许输入的最大 / 最小字符数。",
+        "syn": "maxlength=\"500\""
+      },
+      {
+        "key": "placeholder",
+        "val": "空值时显示的提示文字。",
+        "syn": "placeholder=\"请输入内容\""
+      },
+      {
+        "key": "required",
+        "val": "必填，为空时阻止提交。",
+        "syn": "required"
+      },
+      {
+        "key": "wrap",
+        "val": "控制文本换行提交策略。",
+        "syn": "wrap=\"soft\"",
+        "options": [
+          { "key": "soft", "val": "视觉换行，提交时不插入换行符（默认）", "syn": "wrap=\"soft\"" },
+          { "key": "hard", "val": "提交时把视觉换行转为 \\n（必须同时设 cols）", "syn": "wrap=\"hard\"" },
+          { "key": "off", "val": "不自动换行", "syn": "wrap=\"off\"" }
+        ]
+      },
+      {
+        "key": "spellcheck",
+        "val": "是否拼写检查。",
+        "syn": "spellcheck=\"false\""
+      },
+      {
+        "key": "resize",
+        "val": "CSS 属性，控制用户能否拖拽改变大小。",
+        "syn": "resize: vertical;",
+        "options": [
+          { "key": "both", "val": "可水平垂直拖拽（默认）", "syn": "resize: both;" },
+          { "key": "vertical", "val": "仅垂直方向可拖拽", "syn": "resize: vertical;" },
+          { "key": "none", "val": "禁止拖拽", "syn": "resize: none;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "<select> 下拉选择",
+    "desc": "创建下拉列表框。",
+    "syn": "<select name=\"city\">\n  <option value=\"bj\">北京</option>\n</select>",
+    "use": "用于从预定义选项中选择。配合 multiple 可多选，配合 size 可展开为列表框。",
+    "parse": "可点击展开选项列表，提交时发送选中项 option 的 value；未设置 value 时提交其文本内容。",
+    "props": [
+      {
+        "key": "multiple",
+        "val": "布尔属性，允许多选（用户需按住 Ctrl/Cmd）。",
+        "syn": "multiple"
+      },
+      {
+        "key": "size",
+        "val": "同时可见的选项行数，配合 multiple 使用。",
+        "syn": "size=\"5\""
+      },
+      {
+        "key": "required",
+        "val": "必须选择一项，否则阻止提交。",
+        "syn": "required"
+      },
+      {
+        "key": "disabled",
+        "val": "禁用整个下拉，且不参与提交。",
+        "syn": "disabled"
+      },
+      {
+        "key": "name / form",
+        "val": "字段名 / 关联外部表单 id。",
+        "syn": "name=\"city\" form=\"loginForm\""
+      }
+    ]
+  },
+  {
+    "name": "<optgroup> 选项分组",
+    "desc": "在 <select> 内将 option 分组，并以 label 显示组标题。",
+    "syn": "<select name=\"city\">\n  <optgroup label=\"华北\">\n    <option value=\"bj\">北京</option>\n  </optgroup>\n  <optgroup label=\"华东\">\n    <option value=\"sh\">上海</option>\n  </optgroup>\n</select>",
+    "use": "当选项较多时按语义分组，显著提升可读性。一个 select 内可包含多个 optgroup。",
+    "parse": "optgroup 只能包含 option，且 label 为必填。禁用 optgroup 会同时禁用组内所有 option。",
+    "props": [
+      {
+        "key": "label",
+        "val": "分组标题，必填。",
+        "syn": "label=\"华北\""
+      },
+      {
+        "key": "disabled",
+        "val": "禁用整个分组。",
+        "syn": "disabled"
+      }
+    ]
+  },
+  {
+    "name": "<option> 选项",
+    "desc": "定义下拉列表中的一个选项。",
+    "syn": "<option value=\"bj\" selected>北京</option>",
+    "use": "作为 select 或 datalist 的子元素。value 用于提交，标签之间的文本用于展示。",
+    "parse": "若省略 value，提交时使用元素内的文本内容；selected 控制默认选中项。",
+    "props": [
+      {
+        "key": "value",
+        "val": "提交到服务器的值。",
+        "syn": "value=\"bj\""
+      },
+      {
+        "key": "selected",
+        "val": "布尔属性，默认选中该项。",
+        "syn": "selected"
+      },
+      {
+        "key": "disabled",
+        "val": "禁用该项，不可被选择。",
+        "syn": "disabled"
+      },
+      {
+        "key": "label",
+        "val": "代替文本内容作为显示（部分浏览器支持）。",
+        "syn": "label=\"北京\""
+      }
+    ]
+  },
+  {
+    "name": "<button> 按钮",
+    "desc": "创建可点击的按钮控件。",
+    "syn": "<button type=\"button\" class=\"btn\">点击</button>",
+    "use": "可包含文本、图标甚至 HTML 结构。表单内使用时务必显式指定 type，否则默认为 submit。",
+    "parse": "非空元素。type=\"submit\" 时点击会提交所在表单；type=\"button\" 时仅响应 JS 事件。",
+    "props": [
+      {
+        "key": "type",
+        "val": "按钮的行为类型。",
+        "syn": "type=\"button\"",
+        "options": [
+          { "key": "submit", "val": "提交所在表单（表单内默认值）", "syn": "type=\"submit\"" },
+          { "key": "button", "val": "普通按钮，无默认行为", "syn": "type=\"button\"" },
+          { "key": "reset", "val": "重置表单到初始值", "syn": "type=\"reset\"" }
+        ]
+      },
+      {
+        "key": "name / value",
+        "val": "按钮名与提交时携带的值（仅 submit 生效）。",
+        "syn": "name=\"action\" value=\"save\""
+      },
+      {
+        "key": "disabled",
+        "val": "布尔属性，禁用按钮。",
+        "syn": "disabled"
+      },
+      {
+        "key": "form",
+        "val": "关联到页面上的某个表单 id（按钮可位于表单外）。",
+        "syn": "form=\"loginForm\""
+      },
+      {
+        "key": "覆盖提交行为",
+        "val": "submit 按钮上覆盖表单默认提交设置。",
+        "options": [
+          { "key": "formaction", "val": "覆盖 form.action", "syn": "formaction=\"/api/v2\"" },
+          { "key": "formmethod", "val": "覆盖 form.method", "syn": "formmethod=\"post\"" },
+          { "key": "formenctype", "val": "覆盖 form.enctype", "syn": "formenctype=\"multipart/form-data\"" },
+          { "key": "formtarget", "val": "覆盖 form.target", "syn": "formtarget=\"_blank\"" },
+          { "key": "formnovalidate", "val": "提交时跳过原生校验", "syn": "formnovalidate" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "<label> 表单标签",
+    "desc": "为表单控件提供说明文字，并与之建立关联。",
+    "syn": "<label for=\"user\">用户名</label>\n<input id=\"user\" type=\"text\">",
+    "use": "点击 label 会自动聚焦对应控件，提升可用性与无障碍体验。两种关联方式：for 属性或包裹控件。",
+    "parse": "for 的值必须与目标控件的 id 完全一致；包裹方式则无需 for。一个控件只能有一个 label（多 label 会拼接为可访问名称）。",
+    "props": [
+      {
+        "key": "for",
+        "val": "关联控件的 id 值。",
+        "syn": "for=\"user\""
+      }
+    ]
+  },
+  {
+    "name": "<fieldset> / <legend> 表单分组",
+    "desc": "将表单内相关控件分组，并为其提供组标题。",
+    "syn": "<fieldset>\n  <legend>账号信息</legend>\n  <input name=\"user\">\n</fieldset>",
+    "use": "用于长表单的逻辑分组。<legend> 必须是 fieldset 的第一个子元素。",
+    "parse": "浏览器默认绘制一圈内嵌边框，可用 CSS 覆盖。禁用 fieldset 会同时禁用内部所有控件。",
+    "props": [
+      {
+        "key": "disabled",
+        "val": "布尔属性，禁用组内全部表单控件。",
+        "syn": "disabled"
+      },
+      {
+        "key": "name",
+        "val": "为分组命名，便于 JS 按组访问。",
+        "syn": "name=\"account\""
+      }
+    ]
+  },
+  {
+    "name": "<datalist> 数据列表",
+    "desc": "为输入框提供一组预选建议值。",
+    "syn": "<input list=\"cities\">\n<datalist id=\"cities\">\n  <option value=\"北京\">\n</datalist>",
+    "use": "实现带自动补全的输入框。用户仍可输入列表之外的内容，与 select 不同。",
+    "parse": "本身不渲染，仅通过 input 的 list 属性与之绑定，浏览器在输入时弹出匹配建议。",
+    "props": []
+  },
+  {
+    "name": "<output> 输出结果",
+    "desc": "表示计算或用户操作的结果区域。",
+    "syn": "<form oninput=\"sum.value = a.valueAsNumber + b.valueAsNumber\">\n  <input name=\"a\" type=\"number\" value=\"1\">\n  <input name=\"b\" type=\"number\" value=\"2\">\n  <output name=\"sum\">3</output>\n</form>",
+    "use": "适合显示计算结果、表单校验结果等由脚本或表单内部逻辑产出的值，浏览器可将其作为表单数据一部分。",
+    "parse": "默认渲染为行内元素。for 属性可声明其依赖的源控件 id 列表，便于无障碍使用。",
+    "props": [
+      {
+        "key": "for",
+        "val": "声明该输出依赖的控件 id 列表。",
+        "syn": "for=\"a b\""
+      },
+      {
+        "key": "name / form",
+        "val": "字段名 / 关联外部表单。",
+        "syn": "name=\"sum\" form=\"calcForm\""
+      }
+    ]
+  }
+]

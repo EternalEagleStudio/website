@@ -1,0 +1,38 @@
+[
+  {
+    "name": "cursor 鼠标指针",
+    "desc": "控制鼠标移动到元素上时的指针形状。",
+    "syn": ".btn {\n  cursor: pointer;\n}",
+    "use": "按钮、可点击卡片常设置为 pointer；拖拽区域设置为 grab / grabbing。",
+    "parse": "虽然 CSS 可以改变鼠标形状，但千万不要用 cursor 来伪装元素的语义（如 div 写 cursor: pointer），请配合 ARIA 或直接使用 button。",
+    "props": [
+      {
+        "key": "常用枚举值",
+        "val": "标准指针形状。",
+        "options": [
+          { "key": "pointer", "val": "小手（表示可点击）", "syn": "cursor: pointer;" },
+          { "key": "default", "val": "默认箭头", "syn": "cursor: default;" },
+          { "key": "not-allowed", "val": "禁止符号（常用于禁用状态）", "syn": "cursor: not-allowed;" },
+          { "key": "grab / grabbing", "val": "抓手（拖拽）", "syn": "cursor: grab;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "pointer-events / user-select",
+    "desc": "控制元素是否响应鼠标事件，以及文本是否可被选中。",
+    "syn": ".mask {\n  pointer-events: none;\n}\n.no-select {\n  user-select: none;\n}",
+    "use": "pointer-events: none 常用于蒙层穿透、装饰性图标不阻挡点击；user-select: none 用于按钮文本防误选。",
+    "parse": "pointer-events: none 会让元素完全失去悬停、点击等交互能力，其子元素可通过设置 auto 恢复。",
+    "props": [
+      {
+        "key": "pointer-events",
+        "val": "是否作为鼠标事件的目标。",
+        "options": [
+          { "key": "auto", "val": "默认，正常响应", "syn": "pointer-events: auto;" },
+          { "key": "none", "val": "忽略鼠标事件（穿透）", "syn": "pointer-events: none;" }
+        ]
+      }
+    ]
+  }
+]

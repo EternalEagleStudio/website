@@ -1,0 +1,602 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+Object.defineProperty(exports, "TableRenderer", {
+    enumerable: true,
+    get: function() {
+        return TableRenderer;
+    }
+});
+const _exactRowHeight = require("./exactRowHeight");
+const _boxModel = require("../axisSizing/boxModel");
+const _constants = require("../overlay/constants");
+const _fixedColumnsEnd = require("../settings/fixedColumnsEnd");
+function _check_private_redeclaration(obj, privateCollection) {
+    if (privateCollection.has(obj)) {
+        throw new TypeError("Cannot initialize the same private elements twice on an object");
+    }
+}
+function _class_apply_descriptor_get(receiver, descriptor) {
+    if (descriptor.get) {
+        return descriptor.get.call(receiver);
+    }
+    return descriptor.value;
+}
+function _class_apply_descriptor_set(receiver, descriptor, value) {
+    if (descriptor.set) {
+        descriptor.set.call(receiver, value);
+    } else {
+        if (!descriptor.writable) {
+            throw new TypeError("attempted to set read only private field");
+        }
+        descriptor.value = value;
+    }
+}
+function _class_extract_field_descriptor(receiver, privateMap, action) {
+    if (!privateMap.has(receiver)) {
+        throw new TypeError("attempted to " + action + " private field on non-instance");
+    }
+    return privateMap.get(receiver);
+}
+function _class_private_field_get(receiver, privateMap) {
+    var descriptor = _class_extract_field_descriptor(receiver, privateMap, "get");
+    return _class_apply_descriptor_get(receiver, descriptor);
+}
+function _class_private_field_init(obj, privateMap, value) {
+    _check_private_redeclaration(obj, privateMap);
+    privateMap.set(obj, value);
+}
+function _class_private_field_set(receiver, privateMap, value) {
+    var descriptor = _class_extract_field_descriptor(receiver, privateMap, "set");
+    _class_apply_descriptor_set(receiver, descriptor, value);
+    return value;
+}
+function _class_private_method_get(receiver, privateSet, fn) {
+    if (!privateSet.has(receiver)) {
+        throw new TypeError("attempted to get private field on non-instance");
+    }
+    return fn;
+}
+function _class_private_method_init(obj, privateSet) {
+    _check_private_redeclaration(obj, privateSet);
+    privateSet.add(obj);
+}
+var /**
+   * When `true`, the column-header pass (THEAD) may be skipped for this draw if the column render
+   * window is unchanged. Set once per draw by the draw cycle; only a pure vertical scroll (no data,
+   * settings, selection, or column-window change) enables it. Defaults to `false` so every non-scroll
+   * draw renders the headers.
+   *
+   * @type {boolean}
+   */ _columnHeadersRenderSkippable = /*#__PURE__*/ new WeakMap(), /**
+   * `true` when this draw was entered as a scroll draw (`Overlays#isScrollDrivenDraw`). Set once per
+   * draw by the draw cycle; together with `#rowRecyclingAllowed` it decides whether the rows
+   * renderer may rotate the TR elements to follow the band.
+   *
+   * @type {boolean}
+   */ _scrollDrivenDraw = /*#__PURE__*/ new WeakMap(), /**
+   * `true` when the viewport allows row recycling on this draw (`Viewport#allowsRowRecycling`):
+   * element-scrolled on both axes. Set once per draw by the draw cycle.
+   *
+   * @type {boolean}
+   */ _rowRecyclingAllowed = /*#__PURE__*/ new WeakMap(), /**
+   * `true` once the column-header pass has rendered at least once and stored its render window.
+   *
+   * @type {boolean}
+   */ _hasStoredColumnHeaderWindow = /*#__PURE__*/ new WeakMap(), /**
+   * The first rendered column (column filter offset) captured on the last column-header render.
+   *
+   * @type {number}
+   */ _prevColumnHeaderOffset = /*#__PURE__*/ new WeakMap(), /**
+   * The number of rendered columns captured on the last column-header render.
+   *
+   * @type {number}
+   */ _prevColumnsToRender = /*#__PURE__*/ new WeakMap(), /**
+   * The column headers count captured on the last column-header render.
+   *
+   * @type {number}
+   */ _prevColumnHeadersCount = /*#__PURE__*/ new WeakMap(), /**
+   * The row headers count captured on the last column-header render.
+   *
+   * @type {number}
+   */ _prevRowHeadersCount = /*#__PURE__*/ new WeakMap(), /**
+   * Returns `true` when the column-header (THEAD) pass can be skipped for this draw because it is a
+   * pure vertical scroll and the exact same column render window (offset + counts) was rendered on
+   * the previous header render. The THEAD content is then identical to what is already in the DOM.
+   *
+   * @returns {boolean}
+   */ _canSkipColumnHeadersRender = /*#__PURE__*/ new WeakSet(), /**
+   * Stores the current column render window so the next draw can detect whether it is unchanged.
+   */ _storeColumnHeaderRenderWindow = /*#__PURE__*/ new WeakSet();
+class TableRenderer {
+    /**
+   * Sets the overlay that is currently rendered. If `null` is provided, the master overlay is set.
+   *
+   * @param {'inline_start'|'inline_end'|'top'|'top_inline_start_corner'|'top_inline_end_corner'|'bottom'|'bottom_inline_start_corner'|'bottom_inline_end_corner'|'master'} overlayName The overlay name.
+   */ setActiveOverlayName(overlayName) {
+        this.activeOverlayName = overlayName;
+    }
+    /**
+   * Set row and column util classes.
+   *
+   * @param {RowUtils} rowUtils RowUtils instance which provides useful methods related to row sizes.
+   * @param {ColumnUtils} columnUtils ColumnUtils instance which provides useful methods related to row sizes.
+   */ setAxisUtils(rowUtils, columnUtils) {
+        this.rowUtils = rowUtils;
+        this.columnUtils = columnUtils;
+    }
+    /**
+   * Sets viewport size of the table.
+   *
+   * @param {number} rowsCount An amount of rows to render.
+   * @param {number} columnsCount An amount of columns to render.
+   */ setViewportSize(rowsCount, columnsCount) {
+        this.rowsToRender = rowsCount;
+        this.columnsToRender = columnsCount;
+    }
+    /**
+   * Restricts the next `render()`'s cell and row-header repaint to the rows at and after
+   * `fromVisibleRow`. The caller guarantees that every row before it holds the same source row, in
+   * the same column band, as on the previous render: the TR nodes are reused in place, so a band
+   * whose start row or column band moved re-identifies every element and must repaint everything.
+   * The window applies to one render only; `render()` clears it.
+   *
+   * @param {number} fromVisibleRow The first visible row index to repaint; `0` repaints the whole band.
+   * @returns {TableRenderer}
+   */ setPaintWindow(fromVisibleRow) {
+        this.paintFromRow = Math.max(0, fromVisibleRow);
+        return this;
+    }
+    /**
+   * Marks this draw as one where the column-header (THEAD) pass may be skipped, provided the column
+   * render window is unchanged since the last header render. The draw cycle sets this to `true` only
+   * for a pure vertical scroll (nothing but the vertical scroll position changed), and to `false`
+   * otherwise, so any data, settings, selection, or column-window change re-renders the headers.
+   *
+   * @param {boolean} skippable Whether the column-header pass may be skipped for this draw.
+   */ setColumnHeadersRenderSkippable(skippable) {
+        _class_private_field_set(this, _columnHeadersRenderSkippable, skippable);
+    }
+    /**
+   * Records whether this draw was entered as a scroll draw.
+   *
+   * @param {boolean} scrollDriven Whether the draw is scroll-driven.
+   */ setScrollDrivenDraw(scrollDriven) {
+        _class_private_field_set(this, _scrollDrivenDraw, scrollDriven);
+    }
+    /**
+   * Records whether the viewport allows row recycling on this draw.
+   *
+   * @param {boolean} allowed Whether row recycling is allowed.
+   */ setRowRecyclingAllowed(allowed) {
+        _class_private_field_set(this, _rowRecyclingAllowed, allowed);
+    }
+    /**
+   * Records the host's render epoch this draw started from.
+   *
+   * @param {number} epoch The `renderEpoch` setting at draw start.
+   */ setRenderEpoch(epoch) {
+        this.renderEpoch = epoch;
+    }
+    /**
+   * Whether the cells renderer may offer the host a stable paint identity for a cell: the overlay name
+   * alone instead of the band's offsets and sizes (see `CellsRenderer#render`). `true` for every draw
+   * of a table whose rows recycle, scroll-driven or not: the host compares a cell's stamp against the
+   * one the previous draw wrote, so the identity has to be the same kind on consecutive draws, or a
+   * full draw after a scroll draw would read every cell as changed. The rotation itself is what only
+   * a scroll-driven draw performs (`isRowRecyclingAllowed()`). The host still decides per cell,
+   * because it knows which cells paint something that depends on where the band starts or ends:
+   * MergeCells clamps a merged block's span to the rendered band, and the block's cells keep the
+   * full identity.
+   *
+   * @returns {boolean}
+   */ hasStableCellIdentity() {
+        return _class_private_field_get(this, _rowRecyclingAllowed);
+    }
+    /**
+   * Whether the rows renderer may rotate the TR elements on this draw, so a row that stays in the
+   * band keeps its element. Only on a scroll-driven draw (any other draw keeps the band where it is
+   * or rebuilds it) and only where the viewport allows it (element-scrolled on both axes).
+   *
+   * @returns {boolean}
+   */ isRowRecyclingAllowed() {
+        return _class_private_field_get(this, _scrollDrivenDraw) && _class_private_field_get(this, _rowRecyclingAllowed);
+    }
+    /**
+   * Sets row and column filter instances.
+   *
+   * @param {RowFilter} rowFilter Row filter instance which contains all necessary information about row index transformation.
+   * @param {ColumnFilter} columnFilter Column filter instance which contains all necessary information about row
+   * index transformation.
+   */ setFilters(rowFilter, columnFilter) {
+        this.rowFilter = rowFilter;
+        this.columnFilter = columnFilter;
+    }
+    /**
+   * Sets row and column header functions.
+   *
+   * @param {Function[]} rowHeaders Row header functions. Factories for creating content for row headers.
+   * @param {Function[]} columnHeaders Column header functions. Factories for creating content for column headers.
+   */ setHeaderContentRenderers(rowHeaders, columnHeaders) {
+        this.rowHeaderFunctions = rowHeaders;
+        this.rowHeadersCount = rowHeaders.length;
+        this.columnHeaderFunctions = columnHeaders;
+        this.columnHeadersCount = columnHeaders.length;
+    }
+    /**
+   * Sets table renderers.
+   *
+   * @param {renderers} renderers The renderer units.
+   * @param {RowHeadersRenderer} renderers.rowHeaders Row headers renderer.
+   * @param {ColumnHeaderRowsRenderer} renderers.columnHeaderRows Column header rows renderer.
+   * @param {ColumnHeadersRenderer} renderers.columnHeaders Column headers renderer.
+   * @param {ColGroupRenderer} renderers.colGroup Col group renderer.
+   * @param {RowsRenderer} renderers.rows Rows renderer.
+   * @param {CellsRenderer} renderers.cells Cells renderer.
+   */ setRenderers({ rowHeaders, columnHeaderRows, columnHeaders, colGroup, rows, cells }) {
+        rowHeaders.setTable(this);
+        columnHeaderRows.setTable(this);
+        columnHeaders.setTable(this);
+        colGroup.setTable(this);
+        rows.setTable(this);
+        cells.setTable(this);
+        this.rowHeaders = rowHeaders;
+        this.columnHeaderRows = columnHeaderRows;
+        this.columnHeaders = columnHeaders;
+        this.colGroup = colGroup;
+        this.rows = rows;
+        this.cells = cells;
+    }
+    /**
+   * Transforms visual/rendered row index to source index.
+   *
+   * @param {number} rowIndex Rendered index.
+   * @returns {number}
+   */ renderedRowToSource(rowIndex) {
+        return this.rowFilter.renderedToSource(rowIndex);
+    }
+    /**
+   * Transforms visual/rendered column index to source index.
+   *
+   * @param {number} columnIndex Rendered index.
+   * @returns {number}
+   */ renderedColumnToSource(columnIndex) {
+        return this.columnFilter.renderedToSource(columnIndex);
+    }
+    /**
+   * Returns `true` if the accessibility-related ARIA tags should be added to the table, `false` otherwise.
+   *
+   * @returns {boolean}
+   */ isAriaEnabled() {
+        return this.rowUtils.wtSettings.getSetting('ariaTags');
+    }
+    /**
+   * Returns the instance-unique prefix a column-header id is built from (`${prefix}${columnIndex}`),
+   * or an empty string when the host supplied no instance id. The column-header renderer stamps the id
+   * on the owning overlay's header and the cells renderer points at it through `aria-describedby`, so
+   * the header label is announced together with the cell. Keyed by the rendered column index (the
+   * Walkontable column, which core has already collapsed from physical to renderable space), the
+   * reference stays valid across horizontal scroll and pooled-node reuse; the instance id keeps it
+   * unique when several grids share a page. Draw-constant, so both renderers resolve it once per draw
+   * and append the column index per element instead of reading the setting on every one.
+   *
+   * @returns {string}
+   */ getAriaColumnHeaderIdPrefix() {
+        const guid = this.rowUtils.wtSettings.getSetting('guid');
+        return guid ? `${guid}-colheader-` : '';
+    }
+    /**
+   * Returns the number of frozen start columns. Draw-constant; in core the setting is a function that
+   * walks the index mapper, so the column-header renderer reads it once per draw and passes it to
+   * `ownsAriaColumnHeaderId` rather than resolving it per header cell.
+   *
+   * @returns {number}
+   */ getFixedColumnsStart() {
+        return this.rowUtils.wtSettings.getSetting('fixedColumnsStart');
+    }
+    /**
+   * Returns the renderable index of the first of the frozen end columns, or `Infinity` when none is
+   * frozen. Draw-constant, for the same reason as {@link TableRenderer#getFixedColumnsStart}.
+   *
+   * @returns {number}
+   */ getFirstFixedEndColumn() {
+        const { wtSettings } = this.rowUtils;
+        const fixedColumnsEnd = wtSettings.getSetting('fixedColumnsEnd');
+        return fixedColumnsEnd > 0 ? wtSettings.getSetting('totalColumns') - fixedColumnsEnd : Infinity;
+    }
+    /**
+   * Returns how many pixels the first column of this table reaches over the freeze line: the end band's
+   * overlap (`getFreezeLineOverlap()` in `settings/fixedColumnsEnd.ts`) in the three end clones, `0` in every
+   * other table. Draw-constant.
+   *
+   * @returns {number}
+   */ getFreezeLineOverlap() {
+        if (!_constants.INLINE_END_CLONE_TYPES.includes(this.activeOverlayName)) {
+            return 0;
+        }
+        const { wtSettings } = this.rowUtils;
+        return (0, _fixedColumnsEnd.getFreezeLineOverlap)(wtSettings.getSetting('fixedColumnsEnd'), wtSettings.getSetting('totalColumns'));
+    }
+    /**
+   * Returns the 1-based `aria-colindex` of a column header cell. A column header names its column by
+   * its place in the grid (row headers counted in), exactly as the body cells of that column do, in
+   * every table: counted from the table's own first rendered cell, the headers of a scrolled master or
+   * top clone, or of an end clone, would all claim the first columns, and a screen reader would meet
+   * two headers with different indexes for one column. A row header cell of the header row keeps the
+   * position it has in the row.
+   *
+   * @param {number} visibleColumnIndex The cell's index in the rendered header row (row headers included).
+   * @param {number} sourceColumnIndex The rendered (renderable) column index, or a negative number for
+   *                                   a row header cell.
+   * @returns {number}
+   */ getAriaColumnHeaderIndex(visibleColumnIndex, sourceColumnIndex) {
+        if (sourceColumnIndex >= 0) {
+            const rowHeadersCount = this.rowUtils?.deps?.getRowHeaders()?.length ?? 0;
+            return sourceColumnIndex + rowHeadersCount + 1;
+        }
+        return visibleColumnIndex + 1;
+    }
+    /**
+   * Returns `true` when the currently rendered overlay is the single owner of the `aria-describedby`
+   * id for the given column, so exactly one header in the whole grid carries it. A frozen
+   * (inline-start) column is owned by the inline-start overlay, which always renders it, and a frozen
+   * end column by the inline-end overlay; every other column is owned by the master. The master also
+   * renders the frozen columns when the band reaches them, so it must decline them there to avoid a
+   * duplicate id; the sticky clones (top, bottom, corners) never own an id - they are duplicate copies
+   * of a header the master or an inline overlay already carries.
+   *
+   * @param {number} sourceColumnIndex The rendered (renderable) column index.
+   * @param {number} fixedColumnsStart The number of frozen start columns, read once per draw by the
+   *                                   caller - in core it is a function that walks the index mapper, so
+   *                                   it must not be read per header cell.
+   * @param {number} [firstFixedEndColumn=Infinity] The index of the first frozen end column, read once
+   *                                   per draw by the caller (see {@link TableRenderer#getFirstFixedEndColumn}).
+   * @returns {boolean}
+   */ ownsAriaColumnHeaderId(sourceColumnIndex, fixedColumnsStart, firstFixedEndColumn = Infinity) {
+        const isFrozenStartColumn = sourceColumnIndex < fixedColumnsStart;
+        const isFrozenEndColumn = sourceColumnIndex >= firstFixedEndColumn;
+        if (this.activeOverlayName === _constants.CLONE_INLINE_START) {
+            return isFrozenStartColumn;
+        }
+        if (this.activeOverlayName === _constants.CLONE_INLINE_END) {
+            return isFrozenEndColumn;
+        }
+        // 'master' is the master table's own name (`baseTable.ts`); it is not a clone type, so there is no
+        // `CLONE_*` constant for it.
+        if (this.activeOverlayName === 'master') {
+            return !isFrozenStartColumn && !isFrozenEndColumn;
+        }
+        return false;
+    }
+    /**
+   * Returns `true` when the grid has at least one column-header row. Read grid-wide from the settings
+   * rather than from this table's own `columnHeadersCount`, because a clone that renders no header row
+   * (the bottom overlays) reports `0` while the grid still has headers its cells should reference.
+   *
+   * @returns {boolean}
+   */ hasColumnHeaders() {
+        return this.rowUtils.wtSettings.getSetting('columnHeaders').length > 0;
+    }
+    /**
+   * Renders the table.
+   */ render() {
+        try {
+            // On a pure vertical scroll the THEAD (column header rows + cells) is identical draw-to-draw, so
+            // skip re-rendering it. The selection highlight classes on headers are (re)applied by the
+            // separate selection pass, and are unchanged while only the vertical scroll position moves.
+            if (!_class_private_method_get(this, _canSkipColumnHeadersRender, canSkipColumnHeadersRender).call(this)) {
+                this.columnHeaderRows.render();
+                this.columnHeaders.render();
+                _class_private_method_get(this, _storeColumnHeaderRenderWindow, storeColumnHeaderRenderWindow).call(this);
+            }
+            // Stationary bands: the TR/TD/TH nodes keep their DOM positions on every draw — the
+            // `OrderView`s reuse the children in place and the renderers below overwrite their content.
+            // Rows and cells are never inserted or removed while a band merely shifts (the draw cycle keeps
+            // both band sizes stable on scroll-driven draws — see `stabilizeRenderedRowsBand`/
+            // `stabilizeRenderedColumnsBand`). Structural DOM mutations here would trigger the host page's
+            // `:has()` style invalidation on every scroll, at a cost that scales with the host document.
+            //
+            // The one move: on a scroll-driven draw where row recycling is allowed
+            // (`isRowRecyclingAllowed()`) the rows renderer rotates the TR elements by the band's offset
+            // delta, so a row that stays in the band keeps its TR and its TDs, and the host can then leave
+            // those cells untouched (`renderMode: 'onChange'`, through `shouldPaintCell`). That is one
+            // `DocumentFragment` move of `delta` rows per full draw, not a per-frame re-insertion of the
+            // band: measured against the `:has()` cost above (a host document of 30,000 nodes and three
+            // `:has()` rules) style recalculation stayed flat.
+            this.rows.render();
+            this.rowHeaders.render();
+            this.cells.render();
+            // After the cells are rendered calculate columns width to prepare proper values
+            // for colGroup renderer (which renders COL elements).
+            this.columnUtils.calculateWidths();
+            this.colGroup.render();
+            const { rowsToRender, rows } = this;
+            // Fix for multi-line content and for supporting `rowHeights` option. Must stay after
+            // `cells.render()`: the cell renderer resets every cell's inline style and class on each draw.
+            const rowUtils = this.rowUtils;
+            // Asked once per draw, not once per row: on a grid that never sets the mode this is one
+            // constant settings read for the whole band instead of one per rendered row. Kept behind the
+            // row count so a table with nothing to render still touches nothing.
+            const mayHaveExactRows = rowsToRender > 0 && rowUtils.mayHaveExactRows();
+            const firstRowTopBorder = (0, _boxModel.firstRowDrawsTopBorder)(this.rootNode.tHead);
+            for(let visibleRowIndex = 0; visibleRowIndex < rowsToRender; visibleRowIndex++){
+                const TR = rows.getRenderedNode(visibleRowIndex);
+                if (TR) {
+                    const sourceRowIndex = this.renderedRowToSource(visibleRowIndex);
+                    const isExact = mayHaveExactRows && rowUtils.isExact(sourceRowIndex);
+                    (0, _exactRowHeight.applyRowHeight)(TR, rowUtils.getHeightByOverlayName(sourceRowIndex, this.activeOverlayName, isExact), isExact, this.stylesHandler.areCellsBorderBox(), rowUtils, sourceRowIndex, visibleRowIndex === 0 && firstRowTopBorder);
+                }
+            }
+        } finally{
+            // One render only — the next draw (or the next refill pass) decides its own window. In a
+            // `finally` so a throwing `cellRenderer` (or an `afterRenderer` hook) cannot leave the window
+            // armed and make the next render silently skip the top of the band.
+            this.paintFromRow = 0;
+        }
+    }
+    /**
+   * Creates a new TableRenderer instance.
+   *
+   * @param {HTMLTableElement} rootNode The HTML table element to use as the root node for rendering.
+   * @param {object} options The configuration options.
+   * @param {Function} [options.cellRenderer] The cell renderer function.
+   * @param {Function} [options.shouldPaintCell] The per-cell paint gate.
+   * @param {StylesHandler} [options.stylesHandler] The styles handler instance.
+   */ constructor(rootNode, { cellRenderer, shouldPaintCell, stylesHandler } = {}){
+        _class_private_method_init(this, _canSkipColumnHeadersRender);
+        _class_private_method_init(this, _storeColumnHeaderRenderWindow);
+        _class_private_field_init(this, _columnHeadersRenderSkippable, {
+            writable: true,
+            value: void 0
+        });
+        _class_private_field_init(this, _scrollDrivenDraw, {
+            writable: true,
+            value: void 0
+        });
+        _class_private_field_init(this, _rowRecyclingAllowed, {
+            writable: true,
+            value: void 0
+        });
+        _class_private_field_init(this, _hasStoredColumnHeaderWindow, {
+            writable: true,
+            value: void 0
+        });
+        _class_private_field_init(this, _prevColumnHeaderOffset, {
+            writable: true,
+            value: void 0
+        });
+        _class_private_field_init(this, _prevColumnsToRender, {
+            writable: true,
+            value: void 0
+        });
+        _class_private_field_init(this, _prevColumnHeadersCount, {
+            writable: true,
+            value: void 0
+        });
+        _class_private_field_init(this, _prevRowHeadersCount, {
+            writable: true,
+            value: void 0
+        });
+        /**
+   * Renderer class responsible for rendering row headers.
+   *
+   * @type {RowHeadersRenderer}
+   */ this.rowHeaders = null;
+        /**
+   * Renderer class responsible for rendering column header rows (TR elements in THEAD).
+   *
+   * @type {ColumnHeaderRowsRenderer}
+   */ this.columnHeaderRows = null;
+        /**
+   * Renderer class responsible for rendering column headers (TH elements in TR).
+   *
+   * @type {ColumnHeadersRenderer}
+   */ this.columnHeaders = null;
+        /**
+   * Renderer class responsible for rendering col in colgroup.
+   *
+   * @type {ColGroupRenderer}
+   */ this.colGroup = null;
+        /**
+   * Renderer class responsible for rendering rows in tbody.
+   *
+   * @type {RowsRenderer}
+   */ this.rows = null;
+        /**
+   * Renderer class responsible for rendering cells.
+   *
+   * @type {CellsRenderer}
+   */ this.cells = null;
+        /**
+   * Row filter which contains all necessary information about row index transformation.
+   *
+   * @type {RowFilter}
+   */ this.rowFilter = null;
+        /**
+   * Column filter which contains all necessary information about column index transformation.
+   *
+   * @type {ColumnFilter}
+   */ this.columnFilter = null;
+        /**
+   * Row utils class which contains all necessary information about sizes of the rows.
+   *
+   * @type {RowUtils}
+   */ this.rowUtils = null;
+        /**
+   * Column utils class which contains all necessary information about sizes of the columns.
+   *
+   * @type {ColumnUtils}
+   */ this.columnUtils = null;
+        /**
+   * Indicates how much rows should be rendered to fill whole table viewport.
+   *
+   * @type {number}
+   */ this.rowsToRender = 0;
+        /**
+   * Indicates how much columns should be rendered to fill whole table viewport.
+   *
+   * @type {number}
+   */ this.columnsToRender = 0;
+        /**
+   * The visible row index the cell and row-header renderers start painting from on this render.
+   * The rows before it keep their TR children exactly as the previous render left them: no reset,
+   * no `cellRenderer` call, no `shouldPaintCell` question, no header repaint. `0` paints the whole
+   * band — the default, and the state after every `render()`. Set per render through
+   * `setPaintWindow`; the row-band refill in `table/drawCycle.ts` is the one caller.
+   *
+   * @type {number}
+   */ this.paintFromRow = 0;
+        /**
+   * An array of functions to be used as a content factory to row headers.
+   *
+   * @type {Function[]}
+   */ this.rowHeaderFunctions = [];
+        /**
+   * Count of the function used to render row headers.
+   *
+   * @type {number}
+   */ this.rowHeadersCount = 0;
+        /**
+   * An array of functions to be used as a content factory to column headers.
+   *
+   * @type {Function[]}
+   */ this.columnHeaderFunctions = [];
+        /**
+   * Count of the function used to render column headers.
+   *
+   * @type {number}
+   */ this.columnHeadersCount = 0;
+        _class_private_field_set(this, _columnHeadersRenderSkippable, false);
+        _class_private_field_set(this, _scrollDrivenDraw, false);
+        _class_private_field_set(this, _rowRecyclingAllowed, false);
+        _class_private_field_set(this, _hasStoredColumnHeaderWindow, false);
+        _class_private_field_set(this, _prevColumnHeaderOffset, -1);
+        _class_private_field_set(this, _prevColumnsToRender, -1);
+        _class_private_field_set(this, _prevColumnHeadersCount, -1);
+        _class_private_field_set(this, _prevRowHeadersCount, -1);
+        /**
+   * The host's `renderEpoch` setting as this draw started (`DrawContext#renderEpochAtDrawStart`). The
+   * rows renderer records it with the band it rendered: a renderable row index means the same row
+   * only within one index-mapper state, so a rotation between two draws is sound only while the
+   * epoch did not move in between.
+   *
+   * @type {number}
+   */ this.renderEpoch = 0;
+        this.rootNode = rootNode;
+        this.rootDocument = this.rootNode.ownerDocument;
+        this.cellRenderer = cellRenderer;
+        this.shouldPaintCell = shouldPaintCell ?? (()=>true);
+        this.stylesHandler = stylesHandler;
+    }
+}
+function canSkipColumnHeadersRender() {
+    return _class_private_field_get(this, _columnHeadersRenderSkippable) && _class_private_field_get(this, _hasStoredColumnHeaderWindow) && _class_private_field_get(this, _prevColumnHeaderOffset) === (this.columnFilter ? this.columnFilter.offset : 0) && _class_private_field_get(this, _prevColumnsToRender) === this.columnsToRender && _class_private_field_get(this, _prevColumnHeadersCount) === this.columnHeadersCount && _class_private_field_get(this, _prevRowHeadersCount) === this.rowHeadersCount;
+}
+function storeColumnHeaderRenderWindow() {
+    _class_private_field_set(this, _hasStoredColumnHeaderWindow, true);
+    _class_private_field_set(this, _prevColumnHeaderOffset, this.columnFilter ? this.columnFilter.offset : 0);
+    _class_private_field_set(this, _prevColumnsToRender, this.columnsToRender);
+    _class_private_field_set(this, _prevColumnHeadersCount, this.columnHeadersCount);
+    _class_private_field_set(this, _prevRowHeadersCount, this.rowHeadersCount);
+}

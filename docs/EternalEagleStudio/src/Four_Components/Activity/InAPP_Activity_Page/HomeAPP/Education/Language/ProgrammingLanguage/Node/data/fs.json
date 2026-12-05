@@ -1,0 +1,27 @@
+[
+  {
+    "name": "fs.readFile / writeFile 读写文件",
+    "desc": "异步读取或写入文件的基础方法。",
+    "syn": "const fs = require('fs/promises');\n\nawait fs.writeFile('a.txt', 'Hello');\nconst data = await fs.readFile('a.txt', 'utf-8');",
+    "use": "处理配置文件、读取静态资源、保存用户上传的数据。",
+    "parse": "推荐使用 fs/promises 或 fs 的 Promise API，避免回调地狱。不传第二个参数 encoding 时，readFile 返回的是 Buffer。",
+    "props": [
+      {
+        "key": "替代方案",
+        "val": "不同场景的读写方式。",
+        "options": [
+          { "key": "同步", "val": "fs.readFileSync（会阻塞主线程，仅用于启动时读取配置）", "syn": "fs.readFileSync('a.txt', 'utf8')" },
+          { "key": "流式", "val": "大文件读写，防止内存溢出（见 Stream 卡片）", "syn": "fs.createReadStream('a.txt')" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "fs 目录操作",
+    "desc": "创建、读取、删除文件夹。",
+    "syn": "const fs = require('fs/promises');\n\nawait fs.mkdir('dir', { recursive: true });\nconst files = await fs.readdir('dir');\nawait fs.rm('dir', { recursive: true, force: true });",
+    "use": "处理文件上传目录、清理临时文件、扫描组件目录。",
+    "parse": "mkdir 的 { recursive: true } 可以像 mkdir -p 一样创建多级目录。rm 是删除文件或目录的统一 API（替代废弃的 unlink/rmdir）。",
+    "props": []
+  }
+]

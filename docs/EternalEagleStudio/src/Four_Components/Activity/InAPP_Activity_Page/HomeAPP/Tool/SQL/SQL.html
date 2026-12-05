@@ -1,22 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
+ <head>
+  <!-- 编码 -->
   <meta charset="utf-8">
-  <base href="/website/EternalEagleStudio/src/">
+  <!-- CSP安全策略 -->
+  <meta http-equiv="Content-Security-Policy" content="
+   upgrade-insecure-requests
+  ">
+  <!-- 网页基准地址 -->
+  <base href="/website/EternalEagleStudio/src/"> <!-- 适配环境 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 机器人策略 -->
+  <!-- 缓存策略 -->
+  <meta http-equiv="cache-control" content="no-cache">
+  <!-- 跳转 -->
+  <!-- 声明其他信息 -->
+  <meta name="author" content="衡鹰工作室 (EternalEagleStudio)">
+  <meta name="description" content="SQL工具">
   <title>终极版：外键可视化与 SQL 控制台</title>
-  
   <!-- 【修复】Handsontable 18 新版样式表 (必须同时引入核心样式和主题样式) -->
   <link rel="stylesheet" href="Tool/npm/handsontable@18.1.2/styles/handsontable.min.css">
   <link rel="stylesheet" href="Tool/npm/handsontable@18.1.2/styles/ht-theme-main.min.css">
-  
   <!-- Handsontable 核心 JS (路径未变) -->
   <script src="Tool/npm/handsontable@18.1.2/dist/handsontable.full.min.js"></script>
-  
   <!-- 其他依赖保持不变 -->
   <script src="Tool/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="Tool/npm/alasql@4.21.0/dist/alasql.min.js"></script>
-
   <style>
 	body { font-family: system-ui, sans-serif; margin: 10px; background: #f4f4f4; padding-bottom: 50px; }
 	.panel { background: #fff; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
@@ -46,84 +55,65 @@
 	.modal-content { background: #fff; padding: 20px; border-radius: 8px; width: 80%; max-width: 400px; text-align: center; }
 	.modal-btn { display: block; width: 100%; padding: 12px; margin: 10px 0; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
   </style>
-</head>
-<body>
-
+ </head>
+ <body>
   <div class="panel">
-	<div class="toolbar">
-	  <label for="fileInput" class="btn">1. 导入 Excel</label>
-	  <input type="file" id="fileInput" accept=".xlsx">
-	  
-	  <select id="sheetSelector" style="display:none; padding:8px; border-radius:4px;"></select>
-	  
-	  <label style="display:flex; align-items:center; gap:5px; font-size:14px;">
-		<input type="checkbox" id="headerCheckbox"> 第一行是表头
-	  </label>
-
-	  <button id="openExportBtn" class="btn green" style="display:none;">导出数据...</button>
-	</div>
-	
-	<!-- 外键配置区 -->
-	<div class="fk-builder" id="fkBuilder">
-	  <div style="font-weight:bold; margin-bottom:10px; color:#0969da;">🔗 配置外键 (在表格中生成下拉框)</div>
-	  <div class="fk-row">
-		<span>当前表：</span> <select id="fkFromSheet"></select>
-		<span> 列：</span> <select id="fkFromCol"></select>
-	  </div>
-	  <div class="fk-row">
-		<span>指向表：</span> <select id="fkToSheet"></select>
-		<span> 列：</span> <select id="fkToCol"></select>
-	  </div>
-	  <button class="btn purple" id="addFkBtn">➕ 建立关联</button>
-	  <div class="fk-list" id="fkList">暂无外键规则</div>
-	</div>
-
-	<div id="status" style="font-size:13px; color:#666;">等待导入...</div>
+   <div class="toolbar">
+    <label for="fileInput" class="btn">1. 导入 Excel</label> <input type="file" id="fileInput" accept=".xlsx"> <select id="sheetSelector" style="display:none; padding:8px; border-radius:4px;"></select> <label style="display:flex; align-items:center; gap:5px; font-size:14px;"> <input type="checkbox" id="headerCheckbox"> 第一行是表头 </label>
+    <button id="openExportBtn" class="btn green" style="display:none;">导出数据...</button>
+   </div>
+   <!-- 外键配置区 -->
+   <div class="fk-builder" id="fkBuilder">
+    <div style="font-weight:bold; margin-bottom:10px; color:#0969da;">🔗 配置外键 (在表格中生成下拉框)</div>
+    <div class="fk-row">
+     <span>当前表：</span> <select id="fkFromSheet"></select> <span> 列：</span> <select id="fkFromCol"></select>
+    </div>
+    <div class="fk-row">
+     <span>指向表：</span> <select id="fkToSheet"></select> <span> 列：</span> <select id="fkToCol"></select>
+    </div>
+    <button class="btn purple" id="addFkBtn">➕ 建立关联</button>
+    <div class="fk-list" id="fkList">暂无外键规则</div>
+   </div>
+   <div id="status" style="font-size:13px; color:#666;">等待导入...</div>
   </div>
-
   <!-- 标签页切换 -->
   <div class="tab-container" id="tabContainer" style="display:none;">
-	<div class="tab active" id="tabVisual" onclick="switchTab('visual')">📊 可视化编辑</div>
-	<div class="tab" id="tabSql" onclick="switchTab('sql')">💻 SQL 查询控制台</div>
+   <div class="tab active" id="tabVisual" onclick="switchTab('visual')">📊 可视化编辑</div>
+   <div class="tab" id="tabSql" onclick="switchTab('sql')">💻 SQL 查询控制台</div>
   </div>
-
   <!-- 可视化编辑区 -->
   <div id="visualArea" style="display:none;">
-	<div class="panel">
-	  <div class="header-display" id="currentSheetName">当前工作表：无</div>
-	  <div style="font-size:12px; color:#666; margin-bottom:10px;">设置了外键的列会有下拉箭头。点击单元格，下方展示关联数据。</div>
-	  <div id="hot"></div>
-	</div>
-
-	<div class="panel">
-	  <div class="header-display" style="color: #8250df; border-left-color: #8250df;" id="relatedTitle">🔗 外键关联详情</div>
-	  <div id="hot-related"></div>
-	</div>
+   <div class="panel">
+    <div class="header-display" id="currentSheetName">当前工作表：无</div>
+    <div style="font-size:12px; color:#666; margin-bottom:10px;">设置了外键的列会有下拉箭头。点击单元格，下方展示关联数据。</div>
+    <div id="hot"></div>
+   </div>
+   <div class="panel">
+    <div class="header-display" style="color: #8250df; border-left-color: #8250df;" id="relatedTitle">🔗 外键关联详情</div>
+    <div id="hot-related"></div>
+   </div>
   </div>
-
   <!-- SQL 查询区 -->
   <div id="sqlArea" style="display:none;">
-	<div class="panel">
-	  <div class="header-display">💻 执行 SQL (支持 JOIN 联表)</div>
-	  <textarea id="sqlInput" placeholder="例如：SELECT * FROM [索引] JOIN [分类] ON [索引].A = [分类].A"></textarea>
-	  <button id="runSqlBtn" class="btn purple" style="width:100%; margin-top:10px;">▶ 运行查询</button>
-	</div>
-	<div class="panel">
-	  <div class="header-display">查询结果</div>
-	  <div id="hot-sql-result" style="width:100%; height:300px; overflow:hidden;"></div>
-	</div>
+   <div class="panel">
+    <div class="header-display">💻 执行 SQL (支持 JOIN 联表)</div>
+    <textarea id="sqlInput" placeholder="例如：SELECT * FROM [索引] JOIN [分类] ON [索引].A = [分类].A"></textarea>
+    <button id="runSqlBtn" class="btn purple" style="width:100%; margin-top:10px;">▶ 运行查询</button>
+   </div>
+   <div class="panel">
+    <div class="header-display">查询结果</div>
+    <div id="hot-sql-result" style="width:100%; height:300px; overflow:hidden;"></div>
+   </div>
   </div>
-
   <!-- 导出选择弹窗 -->
   <div class="modal" id="exportModal">
-	<div class="modal-content">
-	  <h3>选择导出格式</h3>
-	  <button class="modal-btn btn" style="background:#1f883d;" onclick="exportData('csv')">导出为 CSV 表格</button>
-	  <button class="modal-btn btn" style="background:#8250df;" onclick="exportData('sql')">导出为 SQL 脚本</button>
-	  <button class="modal-btn" style="background:#ccc; color:#333;" onclick="document.getElementById('exportModal').style.display='none'">取消</button>
-	</div>
+   <div class="modal-content">
+    <h3>选择导出格式</h3>
+    <button class="modal-btn btn" style="background:#1f883d;" onclick="exportData('csv')">导出为 CSV 表格</button>
+    <button class="modal-btn btn" style="background:#8250df;" onclick="exportData('sql')">导出为 SQL 脚本</button>
+    <button class="modal-btn" style="background:#ccc; color:#333;" onclick="document.getElementById('exportModal').style.display='none'">取消</button>
+   </div>
   </div>
-
   <script>
 	let workbookData = {}; 
 	let allSheetNames = []; 
@@ -430,5 +420,5 @@
 	  URL.revokeObjectURL(a.href);
 	}
   </script>
-</body>
+ </body>
 </html>

@@ -1,0 +1,206 @@
+[
+  {
+    "name": "<img> 图像",
+    "desc": "在文档中嵌入外部图片，属于空元素。",
+    "syn": "<img src=\"logo.png\" alt=\"站点 Logo\" width=\"80\" height=\"80\" loading=\"lazy\" decoding=\"async\" fetchpriority=\"high\">",
+    "use": "展示图片。alt 为无障碍与 SEO 必填项；指定宽高可避免布局抖动（CLS）。",
+    "parse": "替换元素。图片加载成功前占位为 alt 文本或空白，加载失败时显示 alt 内容。",
+    "props": [
+      {
+        "key": "src",
+        "val": "必填。图片的 URL。",
+        "syn": "src=\"/img/a.png\""
+      },
+      {
+        "key": "alt",
+        "val": "必填。图片的替代文本，图片无法显示时展示，屏幕阅读器会朗读。纯装饰图应设置 alt=\"\"。",
+        "syn": "alt=\"用户头像\""
+      },
+      {
+        "key": "loading",
+        "val": "控制图片加载时机，优化首屏性能。",
+        "syn": "loading=\"lazy\"",
+        "options": [
+          { "key": "lazy", "val": "懒加载，进入视口附近才请求", "syn": "loading=\"lazy\"" },
+          { "key": "eager", "val": "立即加载（默认）", "syn": "loading=\"eager\"" }
+        ]
+      },
+      {
+        "key": "decoding",
+        "val": "解码时机建议，帮助浏览器调度。",
+        "syn": "decoding=\"async\"",
+        "options": [
+          { "key": "sync", "val": "同步解码（阻塞主线程）", "syn": "decoding=\"sync\"" },
+          { "key": "async", "val": "异步解码", "syn": "decoding=\"async\"" },
+          { "key": "auto", "val": "由浏览器决定（默认）", "syn": "decoding=\"auto\"" }
+        ]
+      },
+      {
+        "key": "fetchpriority",
+        "val": "加载优先级提示（Chromium 系浏览器支持）。",
+        "syn": "fetchpriority=\"high\"",
+        "options": [
+          { "key": "high", "val": "高优先级", "syn": "fetchpriority=\"high\"" },
+          { "key": "low", "val": "低优先级", "syn": "fetchpriority=\"low\"" },
+          { "key": "auto", "val": "浏览器自动", "syn": "fetchpriority=\"auto\"" }
+        ]
+      },
+      {
+        "key": "srcset / sizes",
+        "val": "提供多分辨率图源，由浏览器按需选择，实现响应式图片。",
+        "syn": "srcset=\"a-480.jpg 480w, a-960.jpg 960w\" sizes=\"(max-width:600px) 480px, 960px\""
+      },
+      {
+        "key": "usemap",
+        "val": "关联一个 <map> 图像热区映射（以 # 开头）。",
+        "syn": "usemap=\"#navmap\""
+      },
+      {
+        "key": "referrerpolicy",
+        "val": "加载图片时的 Referer 发送策略。",
+        "syn": "referrerpolicy=\"no-referrer\""
+      }
+    ]
+  },
+  {
+    "name": "<video> 视频",
+    "desc": "在页面中嵌入视频播放器。",
+    "syn": "<video src=\"a.mp4\" controls poster=\"cover.jpg\" width=\"640\" preload=\"metadata\"></video>",
+    "use": "播放视频。移动端自动播放需同时设置 muted 与 playsinline；多格式兼容请使用 <source>。",
+    "parse": "替换元素。标签之间的文本为降级提示，仅在浏览器不支持 video 时显示。",
+    "props": [
+      {
+        "key": "controls",
+        "val": "布尔属性，显示浏览器原生播放控件。",
+        "syn": "controls"
+      },
+      {
+        "key": "autoplay / muted",
+        "val": "自动播放相关属性，现代浏览器要求静音才能自动播放。",
+        "syn": "autoplay muted playsinline"
+      },
+      {
+        "key": "playsinline",
+        "val": "iOS Safari 上允许内联播放（不自动全屏），是移动端自动播放的必需项。",
+        "syn": "playsinline"
+      },
+      {
+        "key": "loop",
+        "val": "布尔属性，循环播放。",
+        "syn": "loop"
+      },
+      {
+        "key": "poster",
+        "val": "视频加载前或未播放时显示的封面图。",
+        "syn": "poster=\"cover.jpg\""
+      },
+      {
+        "key": "preload",
+        "val": "预加载策略。",
+        "syn": "preload=\"metadata\"",
+        "options": [
+          { "key": "none", "val": "不预加载", "syn": "preload=\"none\"" },
+          { "key": "metadata", "val": "仅加载元数据（时长、尺寸）", "syn": "preload=\"metadata\"" },
+          { "key": "auto", "val": "尽可能预加载", "syn": "preload=\"auto\"" }
+        ]
+      },
+      {
+        "key": "crossorigin",
+        "val": "跨域加载视频/字幕时的凭据策略。",
+        "syn": "crossorigin=\"anonymous\""
+      },
+      {
+        "key": "width / height",
+        "val": "初始尺寸属性，建议同时设置，避免 CLS。",
+        "syn": "width=\"640\" height=\"360\""
+      }
+    ]
+  },
+  {
+    "name": "<audio> 音频",
+    "desc": "在页面中嵌入音频播放器。",
+    "syn": "<audio src=\"a.mp3\" controls></audio>",
+    "use": "播放音频。不同浏览器支持的格式不同，建议用 <source> 提供多种格式兜底。",
+    "parse": "替换元素，无 controls 属性时播放器不可见。标签之间的文本为降级提示。",
+    "props": [
+      {
+        "key": "controls",
+        "val": "布尔属性，显示原生播放控件。",
+        "syn": "controls"
+      },
+      {
+        "key": "loop / autoplay / muted",
+        "val": "循环、自动播放、静音（自动播放通常需静音）。",
+        "syn": "loop autoplay muted"
+      },
+      {
+        "key": "preload",
+        "val": "预加载策略。",
+        "syn": "preload=\"none\""
+      }
+    ]
+  },
+  {
+    "name": "<source> 媒体资源",
+    "desc": "为 video、audio、picture 提供多个候选资源，属于空元素。",
+    "syn": "<video controls>\n  <source src=\"a.webm\" type=\"video/webm\">\n  <source src=\"a.mp4\" type=\"video/mp4\">\n</video>",
+    "use": "浏览器按顺序选择第一个它支持的资源。type 属性可让浏览器提前跳过不支持的格式。",
+    "parse": "必须位于 video/audio/picture 内部，标签本身不渲染任何内容。",
+    "props": [
+      {
+        "key": "src",
+        "val": "资源地址。",
+        "syn": "src=\"a.mp4\""
+      },
+      {
+        "key": "type",
+        "val": "资源的 MIME 类型，帮助浏览器快速筛选。",
+        "syn": "type=\"video/mp4\""
+      },
+      {
+        "key": "srcset / media",
+        "val": "仅用于 picture 中，提供响应式图源与媒体条件。",
+        "syn": "srcset=\"a-800.jpg\" media=\"(min-width:800px)\""
+      }
+    ]
+  },
+  {
+    "name": "<track> 字幕轨道",
+    "desc": "为音视频添加字幕、说明或章节信息，属于空元素。",
+    "syn": "<video controls>\n  <track kind=\"subtitles\" src=\"zh.vtt\" srclang=\"zh\" label=\"中文\" default>\n</video>",
+    "use": "需配合 WebVTT（.vtt）文件使用，可提升无障碍体验与多语言支持。",
+    "parse": "浏览器在播放时按 kind 渲染对应的文字轨道，default 表示默认开启。",
+    "props": [
+      {
+        "key": "kind",
+        "val": "轨道类型。",
+        "syn": "kind=\"subtitles\"",
+        "options": [
+          { "key": "subtitles", "val": "翻译字幕", "syn": "kind=\"subtitles\"" },
+          { "key": "captions", "val": "包含音效描述的听障字幕", "syn": "kind=\"captions\"" },
+          { "key": "descriptions", "val": "画面描述（供视障用户）", "syn": "kind=\"descriptions\"" },
+          { "key": "chapters", "val": "章节导航", "syn": "kind=\"chapters\"" },
+          { "key": "metadata", "val": "供 JS 读取的元数据轨道", "syn": "kind=\"metadata\"" }
+        ]
+      },
+      {
+        "key": "srclang / label",
+        "val": "字幕语言代码与显示名称。",
+        "syn": "srclang=\"zh\" label=\"中文\""
+      },
+      {
+        "key": "default",
+        "val": "布尔属性，设为默认开启轨道（同一媒体仅一条）。",
+        "syn": "default"
+      }
+    ]
+  },
+  {
+    "name": "<picture> 响应式图片",
+    "desc": "根据设备条件自动选择合适的图片源。",
+    "syn": "<picture>\n  <source srcset=\"a.avif\" type=\"image/avif\">\n  <source srcset=\"a.webp\" type=\"image/webp\">\n  <img src=\"a.jpg\" alt=\"图片\">\n</picture>",
+    "use": "实现格式降级（AVIF/WebP → JPG）或按视口宽度切换不同构图的图片。",
+    "parse": "浏览器依次检查 source 的 type 与 media 条件，选中即加载；都不满足时回退到内部的 img。img 为必需项。",
+    "props": []
+  }
+]

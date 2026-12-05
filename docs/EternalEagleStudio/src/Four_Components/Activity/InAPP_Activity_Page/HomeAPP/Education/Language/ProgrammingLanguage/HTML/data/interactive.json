@@ -1,0 +1,78 @@
+[
+  {
+    "name": "<details> / <summary> 折叠面板",
+    "desc": "创建可展开与收起的原生折叠控件。",
+    "syn": "<details>\n  <summary>点击展开</summary>\n  <p>隐藏的内容</p>\n</details>",
+    "use": "无需 JS 即可实现折叠问答、设置面板。summary 必须是第一个子元素。",
+    "parse": "浏览器原生维护 open 状态，展开时触发 toggle 事件，展开动画可用 CSS 实现。",
+    "props": [
+      {
+        "key": "open",
+        "val": "布尔属性，默认展开。",
+        "syn": "open"
+      },
+      {
+        "key": "name",
+        "val": "同名的 details 之间互斥展开（手风琴效果）。",
+        "syn": "name=\"faq\""
+      }
+    ]
+  },
+  {
+    "name": "<dialog> 对话框",
+    "desc": "创建原生模态或非模态对话框。",
+    "syn": "<dialog id=\"d\">\n  <p>确认删除？</p>\n  <button>确定</button>\n</dialog>",
+    "use": "通过 JS 的 showModal() / close() 控制显隐。模态模式自带遮罩与焦点陷阱。",
+    "parse": "未调用 showModal() 时 display: none。模态时自动置顶、锁定背景滚动、按 Esc 可关闭。",
+    "props": [
+      {
+        "key": "open",
+        "val": "布尔属性，非模态显示对话框。",
+        "syn": "open"
+      },
+      {
+        "key": "showModal()",
+        "val": "JS 方法，以模态方式打开（推荐）。",
+        "syn": "dialog.showModal();"
+      },
+      {
+        "key": "::backdrop",
+        "val": "伪元素，用于自定义模态遮罩层。",
+        "syn": "dialog::backdrop { background: rgba(0,0,0,.6); }"
+      }
+    ]
+  },
+  {
+    "name": "<progress> 进度条",
+    "desc": "表示任务的完成进度。",
+    "syn": "<progress value=\"30\" max=\"100\">30%</progress>",
+    "use": "用于文件上传、加载进度等可量化的场景。省略 value 时显示为不确定进度的动画条。",
+    "parse": "浏览器原生控件，样式在各浏览器差异较大，需用 ::-webkit-progress-bar 等伪元素统一。",
+    "props": [
+      {
+        "key": "value / max",
+        "val": "当前值与最大值，省略 value 表示不确定进度。",
+        "syn": "value=\"30\" max=\"100\""
+      }
+    ]
+  },
+  {
+    "name": "<meter> 度量衡",
+    "desc": "表示已知范围内的标量测量值（如磁盘占用、评分）。",
+    "syn": "<meter value=\"0.7\" min=\"0\" max=\"1\" low=\"0.3\" high=\"0.8\">70%</meter>",
+    "use": "与 progress 不同，meter 表示静态的度量而非任务进度。",
+    "parse": "浏览器会根据 low/high/optimum 自动着色（绿/黄/红），具体样式因浏览器而异。",
+    "props": [
+      {
+        "key": "value",
+        "val": "当前测量值。",
+        "syn": "value=\"0.7\""
+      },
+      {
+        "key": "min / max / low / high / optimum",
+        "val": "范围与区间阈值，用于自动着色。",
+        "syn": "min=\"0\" max=\"1\" low=\"0.3\" high=\"0.8\" optimum=\"1\""
+      }
+    ]
+  }
+]

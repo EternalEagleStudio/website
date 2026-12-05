@@ -1,27 +1,52 @@
+'use strict';
+
 alert("转义.js 已加载");
 
 //转义输入
-export function 转义(文本) {
-	'use strict';
-	if (typeof 文本 !=='string') return 文本;
-	return 文本
+
+/**
+ * 转义 HTML 特殊字符，防止 XSS 攻击
+ * @param {string} 文本 - 需要转义的文本
+ * @param {RegExp} 规则 - 选择使用哪种转义规则
+ * @returns {string} 转义后的安全文本
+ */
+
+// 1. 【转义表】：完整的字典，包含所有能转的字符
+const 转义表 = {
+	'&': '&amp;',	 // & 必须最先替换
+	'<': '&lt;',	  // <
+	'>': '&gt;',	  // >
+	'"': '&quot;',	// "
+	"'": '&#39;',	 // '
+	'©': '&copy;',	// ©
+	'#': '&num;',	 // #
+	'§': '&sect;',	// §
+	'¥': '&yen;',	 // ¥
+	'$': '&dollar;',  // $
+	'£': '&pound;',   // £
+	'¢': '&cent;',	// ¢
+	'%': '&percnt;',  // %
+	'*': '&ast;',	 // *
+	'@': '&commat;',  // @
+	'^': '&Hat;',	 // ^
+	'±': '&plusmn;'   // ±
+	// .replace(/ /g, '&nbsp;');   // 空格 | empty
+};
+
+// 2. 【XSS转义表】：这是精确的匹配规则，只抓最危险的 5 个
+const XSS转义表 = /[&<>"']/g;
+
+// 3. 【全选】：这是全量匹配规则，把你字典里有的全部抓出来
+const 全选 = /[&<>"'©#§¥$£¢%*@^±]/g;
+
+
+
+export default function 转义(文本, 规则 = XSS转义表) {
+	// 拦截非字符串
+	if (typeof 文本 !== 'string') return 文本;
 	
-	.replace(/&/g, '&amp;')     // & 必须最先替换
-	.replace(/</g, '&lt;')      // <
-	.replace(/>/g, '&gt;')      // >
-	.replace(/"/g, '&quot;')    // "
-	.replace(/'/g, '&#39;')     // '
-	.replace(/©/g, '&copy;')    // ©
-	.replace(/#/g, '&num;')     // #
-	.replace(/§/g, '&sect;')    // §
-	.replace(/¥/g, '&yen;')     // ¥
-	.replace(/\$/g, '&dollar;') // $
-	.replace(/£/g, '&pound;')   // £
-	.replace(/¢/g, '&cent;')    // ¢
-	.replace(/%/g, '&percnt;')  // %
-	.replace(/\*/g, '&ast;')    // *
-	.replace(/@/g, '&commat;')  // @
-	.replace(/\^/g, '&Hat;')     // ^
-	.replace(/±/g, '&plusmn;')  // ±
-	.replace(/ /g, '&nbsp;');   // 空格 | empty
+	// 核心逻辑：拿文本去匹配规则，匹配到了就去【转义表】里查，查不到就返回原字符
+	return 文本.replace(规则, (字符) => {
+		return 转义表[字符] || 字符;
+	});
 }

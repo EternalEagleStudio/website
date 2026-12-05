@@ -1,0 +1,238 @@
+/**
+ * @preserve
+ * Authors: Phyllis Yen
+ * Last updated: Mar 9, 2018
+ *
+ * Description: Definition file for Chinese - Taiwan language-country.
+ */ "use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+Object.defineProperty(exports, "default", {
+    enumerable: true,
+    get: function() {
+        return _default;
+    }
+});
+const _constants = /*#__PURE__*/ _interop_require_wildcard(require("../constants"));
+function _getRequireWildcardCache(nodeInterop) {
+    if (typeof WeakMap !== "function") return null;
+    var cacheBabelInterop = new WeakMap();
+    var cacheNodeInterop = new WeakMap();
+    return (_getRequireWildcardCache = function(nodeInterop) {
+        return nodeInterop ? cacheNodeInterop : cacheBabelInterop;
+    })(nodeInterop);
+}
+function _interop_require_wildcard(obj, nodeInterop) {
+    if (!nodeInterop && obj && obj.__esModule) {
+        return obj;
+    }
+    if (obj === null || typeof obj !== "object" && typeof obj !== "function") {
+        return {
+            default: obj
+        };
+    }
+    var cache = _getRequireWildcardCache(nodeInterop);
+    if (cache && cache.has(obj)) {
+        return cache.get(obj);
+    }
+    var newObj = {
+        __proto__: null
+    };
+    var hasPropertyDescriptor = Object.defineProperty && Object.getOwnPropertyDescriptor;
+    for(var key in obj){
+        if (key !== "default" && Object.prototype.hasOwnProperty.call(obj, key)) {
+            var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key) : null;
+            if (desc && (desc.get || desc.set)) {
+                Object.defineProperty(newObj, key, desc);
+            } else {
+                newObj[key] = obj[key];
+            }
+        }
+    }
+    newObj.default = obj;
+    if (cache) {
+        cache.set(obj, newObj);
+    }
+    return newObj;
+}
+const dictionary = {
+    languageCode: 'zh-TW',
+    [_constants.OK]: '確認',
+    [_constants.CANCEL]: '取消',
+    [_constants.CONTEXTMENU_ITEMS_ROW_ABOVE]: '上方插入列',
+    [_constants.CONTEXTMENU_ITEMS_ROW_BELOW]: '下方插入列',
+    [_constants.CONTEXTMENU_ITEMS_INSERT_LEFT]: '左方插入欄',
+    [_constants.CONTEXTMENU_ITEMS_INSERT_RIGHT]: '右方插入欄',
+    [_constants.CONTEXTMENU_ITEMS_REMOVE_ROW]: [
+        '移除該列',
+        '移除多列'
+    ],
+    [_constants.CONTEXTMENU_ITEMS_REMOVE_COLUMN]: [
+        '移除該欄',
+        '移除多欄'
+    ],
+    [_constants.CONTEXTMENU_ITEMS_UNDO]: '復原',
+    [_constants.CONTEXTMENU_ITEMS_REDO]: '取消復原',
+    [_constants.CONTEXTMENU_ITEMS_READ_ONLY]: '唯讀',
+    [_constants.CONTEXTMENU_ITEMS_CLEAR_COLUMN]: '清空該欄',
+    [_constants.CONTEXTMENU_ITEMS_ALIGNMENT]: '對齊',
+    [_constants.CONTEXTMENU_ITEMS_ALIGNMENT_LEFT]: '靠左',
+    [_constants.CONTEXTMENU_ITEMS_ALIGNMENT_CENTER]: '水平置中',
+    [_constants.CONTEXTMENU_ITEMS_ALIGNMENT_RIGHT]: '靠右',
+    [_constants.CONTEXTMENU_ITEMS_ALIGNMENT_JUSTIFY]: '左右對齊',
+    [_constants.CONTEXTMENU_ITEMS_ALIGNMENT_TOP]: '靠上',
+    [_constants.CONTEXTMENU_ITEMS_ALIGNMENT_MIDDLE]: '垂直置中',
+    [_constants.CONTEXTMENU_ITEMS_ALIGNMENT_BOTTOM]: '靠下',
+    [_constants.CONTEXTMENU_ITEMS_FREEZE_COLUMN]: '凍結欄位',
+    [_constants.CONTEXTMENU_ITEMS_UNFREEZE_COLUMN]: '取消凍結欄位',
+    [_constants.CONTEXTMENU_ITEMS_BORDERS]: '邊界',
+    [_constants.CONTEXTMENU_ITEMS_BORDERS_TOP]: '上',
+    [_constants.CONTEXTMENU_ITEMS_BORDERS_RIGHT]: '右',
+    [_constants.CONTEXTMENU_ITEMS_BORDERS_BOTTOM]: '下',
+    [_constants.CONTEXTMENU_ITEMS_BORDERS_LEFT]: '左',
+    [_constants.CONTEXTMENU_ITEMS_REMOVE_BORDERS]: '移除邊界',
+    [_constants.CONTEXTMENU_ITEMS_ADD_COMMENT]: '加入評論',
+    [_constants.CONTEXTMENU_ITEMS_EDIT_COMMENT]: '編輯評論',
+    [_constants.CONTEXTMENU_ITEMS_REMOVE_COMMENT]: '刪除評論',
+    [_constants.CONTEXTMENU_ITEMS_READ_ONLY_COMMENT]: '唯讀評論',
+    [_constants.CONTEXTMENU_ITEMS_MERGE_CELLS]: '合併欄位',
+    [_constants.CONTEXTMENU_ITEMS_UNMERGE_CELLS]: '取消合併欄位',
+    [_constants.CONTEXTMENU_ITEMS_COPY]: '複製',
+    [_constants.CONTEXTMENU_ITEMS_CUT]: '剪下',
+    [_constants.CONTEXTMENU_ITEMS_EXPORT]: '匯出',
+    [_constants.CONTEXTMENU_ITEMS_EXPORT_FILE_CSV]: '為 CSV',
+    [_constants.CONTEXTMENU_ITEMS_EXPORT_FILE_XLSX]: '為 Excel',
+    [_constants.EXPORT_FILE_DIALOG_TITLE]: '正在匯出…',
+    [_constants.CONTEXTMENU_ITEMS_NESTED_ROWS_INSERT_CHILD]: '插入子列',
+    [_constants.CONTEXTMENU_ITEMS_NESTED_ROWS_DETACH_CHILD]: '與母列分離',
+    [_constants.CONTEXTMENU_ITEMS_HIDE_COLUMN]: [
+        '隱藏該欄',
+        '隱藏多欄'
+    ],
+    [_constants.CONTEXTMENU_ITEMS_SHOW_COLUMN]: [
+        '顯示該欄',
+        '顯示多欄'
+    ],
+    [_constants.CONTEXTMENU_ITEMS_HIDE_ROW]: [
+        '隱藏該列',
+        '隱藏多列'
+    ],
+    [_constants.CONTEXTMENU_ITEMS_SHOW_ROW]: [
+        '顯示該列',
+        '顯示多列'
+    ],
+    [_constants.FILTERS_CONDITIONS_NONE]: '無',
+    [_constants.FILTERS_CONDITIONS_EMPTY]: '為空',
+    [_constants.FILTERS_CONDITIONS_NOT_EMPTY]: '不為空',
+    [_constants.FILTERS_CONDITIONS_EQUAL]: '等於',
+    [_constants.FILTERS_CONDITIONS_NOT_EQUAL]: '不等於',
+    [_constants.FILTERS_CONDITIONS_BEGINS_WITH]: '開頭是',
+    [_constants.FILTERS_CONDITIONS_ENDS_WITH]: '結尾是',
+    [_constants.FILTERS_CONDITIONS_CONTAINS]: '包含',
+    [_constants.FILTERS_CONDITIONS_NOT_CONTAIN]: '不包含',
+    [_constants.FILTERS_CONDITIONS_GREATER_THAN]: '大於',
+    [_constants.FILTERS_CONDITIONS_GREATER_THAN_OR_EQUAL]: '大於或等於',
+    [_constants.FILTERS_CONDITIONS_LESS_THAN]: '小於',
+    [_constants.FILTERS_CONDITIONS_LESS_THAN_OR_EQUAL]: '小於或等於',
+    [_constants.FILTERS_CONDITIONS_BETWEEN]: '在此範圍',
+    [_constants.FILTERS_CONDITIONS_NOT_BETWEEN]: '不在此範圍',
+    [_constants.FILTERS_CONDITIONS_AFTER]: '之後',
+    [_constants.FILTERS_CONDITIONS_AFTER_OR_EQUAL]: '之後或等於',
+    [_constants.FILTERS_CONDITIONS_BEFORE]: '之前',
+    [_constants.FILTERS_CONDITIONS_BEFORE_OR_EQUAL]: '之前或等於',
+    [_constants.FILTERS_CONDITIONS_TODAY]: '今天',
+    [_constants.FILTERS_CONDITIONS_TOMORROW]: '明天',
+    [_constants.FILTERS_CONDITIONS_YESTERDAY]: '昨天',
+    [_constants.FILTERS_VALUES_BLANK_CELLS]: '空白格',
+    [_constants.FILTERS_DIVS_FILTER_BY_CONDITION]: '依條件過濾',
+    [_constants.FILTERS_DIVS_FILTER_BY_VALUE]: '依值過濾',
+    [_constants.FILTERS_LABELS_CONJUNCTION]: '且',
+    [_constants.FILTERS_LABELS_DISJUNCTION]: '或',
+    [_constants.FILTERS_BUTTONS_SELECT_ALL]: '全選',
+    [_constants.FILTERS_BUTTONS_CLEAR]: '取消全選',
+    [_constants.FILTERS_BUTTONS_OK]: '確認',
+    [_constants.FILTERS_BUTTONS_CANCEL]: '取消',
+    [_constants.FILTERS_BUTTONS_PLACEHOLDER_SEARCH]: '搜尋',
+    [_constants.FILTERS_BUTTONS_PLACEHOLDER_VALUE]: '值',
+    [_constants.FILTERS_BUTTONS_PLACEHOLDER_SECOND_VALUE]: '第二值',
+    [_constants.PAGINATION_SECTION]: '分頁',
+    [_constants.PAGINATION_PAGE_SIZE_SECTION]: '每頁行數',
+    [_constants.PAGINATION_PAGE_SIZE_AUTO]: '自動',
+    [_constants.PAGINATION_COUNTER_SECTION]: '[start] - [end] 共 [total]',
+    [_constants.PAGINATION_NAV_SECTION]: '第 [currentPage] 頁，共 [totalPages] 頁',
+    [_constants.PAGINATION_FIRST_PAGE]: '轉到第一頁',
+    [_constants.PAGINATION_PREV_PAGE]: '轉到上一頁',
+    [_constants.PAGINATION_NEXT_PAGE]: '轉到下一頁',
+    [_constants.PAGINATION_LAST_PAGE]: '轉到最後一頁',
+    [_constants.SHEETS_BAR_SECTION]: '工作表',
+    [_constants.SHEETS_BAR_ADD_SHEET]: '新增工作表',
+    [_constants.SHEETS_BAR_ALL_SHEETS]: '所有工作表',
+    [_constants.SHEETS_BAR_SHEET_MENU]: '工作表操作：[name]',
+    [_constants.SHEETS_BAR_RENAME_SHEET]: '工作表名稱',
+    [_constants.SHEETS_BAR_ITEMS_DELETE]: '刪除',
+    [_constants.SHEETS_BAR_ITEMS_DUPLICATE]: '複製',
+    [_constants.SHEETS_BAR_ITEMS_RENAME]: '重新命名',
+    [_constants.SHEETS_BAR_ITEMS_MOVE_RIGHT]: '右移',
+    [_constants.SHEETS_BAR_ITEMS_MOVE_LEFT]: '左移',
+    [_constants.SHEETS_BAR_PAGE_PREV]: '向後捲動工作表',
+    [_constants.SHEETS_BAR_PAGE_NEXT]: '向前捲動工作表',
+    [_constants.SHEETS_BAR_SHEET_CHANGED]: '工作表 [name] 已啟用',
+    [_constants.SHEETS_BAR_RENAME_REJECTED]: '工作表名稱未變更：[name] 已被使用',
+    [_constants.SHEETS_BAR_RENAME_NOT_CHANGED]: '工作表名稱未變更',
+    [_constants.SHEETS_BAR_SHEET_DUPLICATED]: '工作表 [name] 已複製為 [copy]',
+    [_constants.SHEETS_BAR_SHEET_MOVED]: '工作表 [name] 已移至第 [position] 個位置（共 [count] 個）',
+    [_constants.SHEETS_BAR_DEFAULT_SHEET_NAME]: '工作表',
+    [_constants.LOADING_TITLE]: '載入中...',
+    [_constants.NOTIFICATION_BUTTONS_CLOSE]: '關閉',
+    [_constants.EMPTY_DATA_STATE_TITLE]: '暫無資料',
+    [_constants.EMPTY_DATA_STATE_DESCRIPTION]: '暫無內容可顯示。',
+    [_constants.EMPTY_DATA_STATE_TITLE_FILTERS]: '未找到結果',
+    [_constants.EMPTY_DATA_STATE_DESCRIPTION_FILTERS]: '看起來您目前的過濾器隱藏了所有結果。',
+    [_constants.EMPTY_DATA_STATE_BUTTONS_FILTERS_RESET]: '重設過濾器',
+    [_constants.EMPTY_DATA_STATE_TITLE_LOADING]: '正在載入資料',
+    [_constants.EMPTY_DATA_STATE_DESCRIPTION_LOADING]: '請稍候。',
+    [_constants.DATA_PROVIDER_ERRORS_FETCH]: '無法載入資料',
+    [_constants.DATA_PROVIDER_ERRORS_CREATE]: '無法建立列',
+    [_constants.DATA_PROVIDER_ERRORS_UPDATE]: '無法更新列',
+    [_constants.DATA_PROVIDER_ERRORS_REMOVE]: '無法刪除列',
+    [_constants.DATA_PROVIDER_ERRORS_REQUEST_FAILED]: '要求失敗',
+    [_constants.DATA_PROVIDER_BUTTONS_REFETCH]: '重新載入',
+    [_constants.ROW_SELECTION_SELECT_ROW]: '選取第 [row] 列',
+    [_constants.ROW_SELECTION_SELECT_ALL]: '選取所有列（已選取 [selected]/[total]）',
+    [_constants.CHECKBOX_HEADER_CHECK_ALL]: '全選（已勾選 [checked]/[total]）',
+    [_constants.ROW_SELECTION_ANNOUNCE_ROW_SELECTED]: '已選取第 [row] 列',
+    [_constants.ROW_SELECTION_ANNOUNCE_ROW_DESELECTED]: '已取消選取第 [row] 列',
+    [_constants.ROW_SELECTION_ANNOUNCE_COUNT]: '已選取 [selected]/[total] 列',
+    [_constants.ROW_SELECTION_MENU_REMOVE]: '刪除所選列 ([count])',
+    [_constants.ROW_SELECTION_MENU_CLEAR]: '清除列選取',
+    [_constants.FREEZE_BAR_ROWS_TOP]: '頂部凍結的列',
+    [_constants.FREEZE_BAR_ROWS_BOTTOM]: '底部凍結的列',
+    [_constants.FREEZE_BAR_COLUMNS_START]: '起始凍結的欄',
+    [_constants.FREEZE_BAR_COLUMNS_END]: '末尾凍結的欄',
+    [_constants.NESTED_ROWS_ANNOUNCEMENT_EXPANDED]: '已展開列 [label]，顯示的展開列數：[count]',
+    [_constants.NESTED_ROWS_ANNOUNCEMENT_COLLAPSED]: '已摺疊列 [label]',
+    [_constants.COLUMN_SORTING_ANNOUNCEMENT_ASCENDING]: '已依 [label] 升序排序',
+    [_constants.COLUMN_SORTING_ANNOUNCEMENT_DESCENDING]: '已依 [label] 降序排序',
+    [_constants.COLUMN_SORTING_ANNOUNCEMENT_REMOVED]: '已取消 [label] 的排序',
+    [_constants.FORMULA_BUILDER_EDITOR]: '公式編輯器',
+    [_constants.FORMULA_BUILDER_INPUT]: '公式輸入',
+    [_constants.FORMULA_BUILDER_CELL_ADDRESS]: '儲存格位址',
+    [_constants.FORMULA_BUILDER_SUGGESTIONS]: '公式建議',
+    [_constants.FORMULA_BUILDER_ACCEPT_HINT]: '接受。',
+    [_constants.FORMULA_BUILDER_NAVIGATE_HINT]: '瀏覽',
+    [_constants.FORMULA_BUILDER_FUNCTION_HELP]: '函數說明',
+    [_constants.FORMULA_BUILDER_FUNCTION_HELP_FOR]: '[name] 函數說明',
+    [_constants.FORMULA_BUILDER_FUNCTION_EXAMPLE]: '範例',
+    [_constants.FORMULA_BUILDER_FUNCTION_DESCRIPTION]: '說明',
+    [_constants.FORMULA_BUILDER_OPTIONAL_ARGUMENT]: '選用',
+    [_constants.FORMULA_BUILDER_REPEATABLE_ARGUMENT]: '可重複',
+    [_constants.FORMULA_BUILDER_LEARN_MORE]: '深入了解',
+    [_constants.FORMULA_BUILDER_CLOSE]: '關閉',
+    [_constants.FORMULA_BUILDER_INVALID_ADDRESS]: '無效的儲存格位址: [text]',
+    [_constants.FORMULA_BUILDER_CELL_UNAVAILABLE]: '無法選取 [text]',
+    [_constants.FORMULA_BUILDER_CELL_ERROR]: '[cell] 發生錯誤: [message]。',
+    [_constants.FORMULA_BUILDER_DEPENDENT_ERROR]: '另有 [count] 個儲存格現在包含錯誤。',
+    [_constants.FORMULA_BUILDER_DEPENDENT_ERRORS]: '另有 [count] 個儲存格現在包含錯誤。'
+};
+const _default = dictionary;

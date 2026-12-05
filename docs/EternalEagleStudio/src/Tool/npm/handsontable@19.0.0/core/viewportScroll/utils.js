@@ -1,0 +1,192 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+function _export(target, all) {
+    for(var name in all)Object.defineProperty(target, name, {
+        enumerable: true,
+        get: Object.getOwnPropertyDescriptor(all, name).get
+    });
+}
+_export(exports, {
+    get createScrollTargetCalculator () {
+        return createScrollTargetCalculator;
+    },
+    get scrollViewportThenWindow () {
+        return scrollViewportThenWindow;
+    },
+    get scrollWindowToCell () {
+        return scrollWindowToCell;
+    }
+});
+const _element = require("../../helpers/dom/element");
+function scrollWindowToCell(element) {
+    if ((0, _element.isHTMLElement)(element)) {
+        element.scrollIntoView({
+            block: 'nearest',
+            inline: 'nearest'
+        });
+    }
+}
+function scrollViewportThenWindow(hot, target, getWindowTarget) {
+    if (!getWindowTarget) {
+        hot.scrollViewportTo(target);
+        return;
+    }
+    let offsetAfterScroll = null;
+    hot.scrollViewportTo(target, ()=>{
+        const element = getWindowTarget();
+        if (offsetAfterScroll !== null && hasViewportMovedFrom(hot, offsetAfterScroll)) {
+            scrollWindowToCellKeepingGridScroll(hot, element);
+        } else {
+            scrollWindowToCell(element);
+        }
+    });
+    offsetAfterScroll = readViewportOffset(hot);
+}
+/**
+ * Reads the viewport's scroll offset.
+ *
+ * @param {Core} hot The Handsontable instance.
+ * @returns {ViewportOffset}
+ */ function readViewportOffset(hot) {
+    const { wtOverlays } = hot.view._wt;
+    return {
+        top: wtOverlays.topOverlay.getScrollPosition(),
+        left: wtOverlays.inlineStartOverlay.getScrollPosition()
+    };
+}
+/**
+ * Whether the viewport's scroll offset differs from the given one by a pixel or more on either axis. A zoomed
+ * page stores a fraction of a pixel for an integer write, and that is not a scroll.
+ *
+ * @param {Core} hot The Handsontable instance.
+ * @param {ViewportOffset} offset The offset to compare with.
+ * @returns {boolean}
+ */ function hasViewportMovedFrom(hot, offset) {
+    const { top, left } = readViewportOffset(hot);
+    return Math.abs(top - offset.top) >= 1 || Math.abs(left - offset.left) >= 1;
+}
+/**
+ * Scrolls the browser window, and any scrollable element of the page around the grid, to the element, and
+ * leaves every scroll offset inside the grid's container (`rootContainer`) where it was. The offsets are
+ * written back in the same task, before any scroll listener can read the moved values.
+ *
+ * @param {Core} hot The Handsontable instance.
+ * @param {HTMLElement} element The element to scroll the window to.
+ */ function scrollWindowToCellKeepingGridScroll(hot, element) {
+    if (!(0, _element.isHTMLElement)(element)) {
+        return;
+    }
+    const gridOffsets = readOffsetsUpTo(element, hot.rootContainer);
+    scrollWindowToCell(element);
+    gridOffsets.forEach(({ element: ancestor, top, left })=>{
+        if (ancestor.scrollTop !== top) {
+            ancestor.scrollTop = top;
+        }
+        if (ancestor.scrollLeft !== left) {
+            ancestor.scrollLeft = left;
+        }
+    });
+}
+/**
+ * Reads the scroll offsets of every ancestor of the element below the boundary. The boundary itself is left
+ * out: it is the container the application handed to the grid, and scrolling it is the application's call.
+ * Returns nothing when the element is not inside the boundary.
+ *
+ * @param {HTMLElement} element The element whose ancestors are read.
+ * @param {HTMLElement} boundary The element the walk stops at.
+ * @returns {ElementScrollOffsets[]}
+ */ function readOffsetsUpTo(element, boundary) {
+    const offsets = [];
+    if (!boundary.contains(element)) {
+        return offsets;
+    }
+    let ancestor = element.parentElement;
+    while(ancestor !== null && ancestor !== boundary){
+        offsets.push({
+            element: ancestor,
+            top: ancestor.scrollTop,
+            left: ancestor.scrollLeft
+        });
+        ancestor = ancestor.parentElement;
+    }
+    return offsets;
+}
+function createScrollTargetCalculator(hotInstance) {
+    const { selection, view } = hotInstance;
+    const cellRange = hotInstance.getSelectedRangeActive();
+    const source = selection.getSelectionSource();
+    const firstVisibleColumn = view.getFirstFullyVisibleColumn() ?? -1;
+    const lastVisibleColumn = view.getLastFullyVisibleColumn() ?? -1;
+    const selectionFirstColumn = cellRange?.getTopStartCorner().col ?? -1;
+    const selectionLastColumn = cellRange?.getBottomEndCorner().col ?? -1;
+    const isSelectionOutsideStartViewport = selectionFirstColumn <= firstVisibleColumn;
+    const isSelectionOutsideEndViewport = selectionLastColumn >= lastVisibleColumn;
+    const firstVisibleRow = view.getFirstFullyVisibleRow() ?? -1;
+    const lastVisibleRow = view.getLastFullyVisibleRow() ?? -1;
+    const selectionFirstRow = cellRange?.getTopStartCorner().row ?? -1;
+    const selectionLastRow = cellRange?.getBottomEndCorner().row ?? -1;
+    const isSelectionOutsideTopViewport = selectionFirstRow <= firstVisibleRow;
+    const isSelectionOutsideBottomViewport = selectionLastRow >= lastVisibleRow;
+    return {
+        /**
+     * Calculates the target column for scrolling.
+     *
+     * @param {CellCoords} lastSelectionCoords The last selection coordinates.
+     * @returns {number}
+     */ getComputedColumnTarget (lastSelectionCoords) {
+            if (source === 'mouse' || source === 'keyboard') {
+                // For mouse or keyboard selection, always scroll to the last column
+                // defined by the last selection coords
+                return lastSelectionCoords.col ?? -1;
+            }
+            if (isSelectionOutsideStartViewport && isSelectionOutsideEndViewport) {
+                // If the selection is outside both ends of the viewport, scroll to the
+                // column where the focused cell is located
+                return cellRange?.highlight.col ?? -1;
+            }
+            if (isSelectionOutsideStartViewport) {
+                // If the selection is outside the start (left) of the viewport, scroll to
+                // the first column of the selection range
+                return selectionFirstColumn;
+            }
+            if (isSelectionOutsideEndViewport) {
+                // If the selection is outside the end (right) of the viewport, scroll to
+                // the last column of the selection range
+                return selectionLastColumn;
+            }
+            // For other cases, scroll to the column defined by the last selection coords
+            return lastSelectionCoords.col ?? -1;
+        },
+        /**
+     * Calculates the target row for scrolling.
+     *
+     * @param {CellCoords} lastSelectionCoords The last selection coordinates.
+     * @returns {number}
+     */ getComputedRowTarget (lastSelectionCoords) {
+            if (source === 'mouse' || source === 'keyboard') {
+                // For mouse or keyboard selection, always scroll to the last row
+                // defined by the coords
+                return lastSelectionCoords.row ?? -1;
+            }
+            if (isSelectionOutsideTopViewport && isSelectionOutsideBottomViewport) {
+                // If the selection is outside both ends of the viewport, scroll to the
+                // row where the focused cell is located
+                return cellRange?.highlight.row ?? -1;
+            }
+            if (isSelectionOutsideTopViewport) {
+                // If the selection is outside the top of the viewport, scroll to
+                // the first row of the selection range
+                return selectionFirstRow;
+            }
+            if (isSelectionOutsideBottomViewport) {
+                // If the selection is outside the bottom of the viewport, scroll to
+                // the last row of the selection range
+                return selectionLastRow;
+            }
+            // For other cases, scroll to the row defined by the last selection coords
+            return lastSelectionCoords.row ?? -1;
+        }
+    };
+}

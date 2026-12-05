@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Error 类型与自定义错误",
+    "desc": "JS 内置多种错误类型；通过 class 继承 Error 可以定义业务错误。",
+    "syn": "throw new Error('出错了');\nthrow new TypeError('类型错误');\nthrow new RangeError('越界');\nthrow new SyntaxError('语法错误');\nthrow new ReferenceError('未定义');\n\nclass BizError extends Error {\n  constructor(msg, code) {\n    super(msg);\n    this.name = 'BizError';\n    this.code = code;\n    Error.captureStackTrace?.(this, BizError);\n  }\n}",
+    "use": "用不同错误类型区分异常来源；自定义错误携带 code / status 等业务信息，便于全局错误处理统一分发。",
+    "parse": "Error 实例有 message、name、stack 三个关键属性。继承内置错误时需手动修复原型链：Object.setPrototypeOf(this, BizError.prototype)，否则 instanceof 判断会失败（TypeScript 编译到 ES5 时尤其明显）。Error.captureStackTrace 是 V8 扩展，用于去除构造函数自身的栈帧。",
+    "props": [
+      {
+        "key": "内置错误类型",
+        "val": "按场景选择：",
+        "options": [
+          { "key": "TypeError", "val": "值的类型不符合预期", "syn": "null.foo" },
+          { "key": "ReferenceError", "val": "访问未声明的变量", "syn": "console.log(x)" },
+          { "key": "RangeError", "val": "数值超出允许范围", "syn": "new Array(-1)" },
+          { "key": "SyntaxError", "val": "语法错误，通常由 JSON.parse / eval 抛出", "syn": "JSON.parse('{')" },
+          { "key": "AggregateError", "val": "多个错误的聚合，Promise.any 全部失败时抛出", "syn": "new AggregateError([e1, e2])" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "try / catch / finally 与错误冒泡",
+    "desc": "同步错误用 try/catch 捕获；未捕获的错误会沿调用栈向上冒泡，最终成为全局错误。",
+    "syn": "try {\n  JSON.parse('{');\n} catch (e) {\n  console.error(e.name, e.message);\n} finally {\n  closeLoading();\n}\n\n// 重新抛出，保留原始错误\ntry { risky(); }\ncatch (e) { throw new Error('处理失败', { cause: e }); }",
+    "use": "只在能真正处理错误的层级 catch；其余情况应让错误冒泡到全局处理器统一上报。finally 用于释放资源（关闭 loading、断开连接）。",
+    "parse": "catch 参数可以省略（ES2019）。ES2022 起 Error 支持 cause 选项，能把底层错误挂到新错误上，便于排查。finally 中的 return 会覆盖 try 中的返回值。try 中只能捕获同步错误，异步回调里抛出的错误不会进入外层 catch。",
+    "props": []
+  },
+  {
+    "name": "全局错误捕获",
+    "desc": "未捕获的同步错误与 Promise 拒绝需要全局兜底，通常在此接入监控上报。",
+    "syn": "window.addEventListener('error', e => {\n  console.log(e.message, e.filename, e.lineno, e.colno, e.error);\n});\n\nwindow.addEventListener('unhandledrejection', e => {\n  console.error('未处理的 Promise 拒绝', e.reason);\n  e.preventDefault(); // 阻止默认的控制台报错\n});\n\nwindow.addEventListener('rejectionhandled', e => {\n  // 迟到的 catch 捕获了之前的 rejection\n});",
+    "use": "在应用入口注册一次，用于错误上报（Sentry 等）、白屏监控、以及给用户友好的兜底提示。",
+    "parse": "error 事件既能捕获脚本运行时错误，也能捕获资源加载失败（此时 e.target 是元素，需用捕获阶段监听）。跨域脚本的报错信息会被浏览器脱敏为 'Script error.'，需要服务端设置 Access-Control-Allow-Origin 并给 script 标签加 crossorigin。unhandledrejection 在 rejection 发生且当轮微任务结束后仍无 catch 时触发。",
+    "props": []
+  },
+  {
+    "name": "console 调试全家桶",
+    "desc": "console 不只是 log，还有分类、计时、断言、表格、堆栈等调试方法。",
+    "syn": "console.log('%c重点', 'color:red;font-size:20px');\nconsole.table([{a:1},{a:2}]);\nconsole.time('loop');\nconsole.timeEnd('loop');\nconsole.assert(x > 0, 'x 必须为正', x);\nconsole.count('click');\nconsole.group('详情');\nconsole.log('inside');\nconsole.groupEnd();\nconsole.trace('调用栈');\nconsole.dir(node, { depth: null });",
+    "use": "log 支持 %s/%d/%o/%c 占位符；table 适合数组与对象；time/timeEnd 测量耗时；trace 打印调用栈；group 折叠日志；dir 展开 DOM 节点与深层对象。",
+    "parse": "console 输出对象时是「引用快照」，展开看到的是当前值而非打印时的值，需要深拷贝或用 console.log(JSON.parse(JSON.stringify(obj))) 固化。生产环境应通过构建工具移除 console（如 terser 的 drop_console），避免性能开销和信息泄漏。",
+    "props": []
+  },
+  {
+    "name": "断点与 Performance 面板",
+    "desc": "Chrome DevTools 的 Sources 与 Performance 面板是定位复杂问题的核心工具。",
+    "syn": "debugger;                        // 代码断点\nconsole.log(document.body);       // 加断点的快捷入口\n\n// 条件断点：Sources 面板右键行号 → Add conditional breakpoint\n// 日志点：右键行号 → Add logpoint（不暂停，直接输出）\n\n// DOM 断点：Elements 面板右键元素 → Break on → subtree modifications\n// 事件断点：Sources → Event Listener Breakpoints → 勾选事件类型\n// XHR 断点：Sources → XHR/fetch Breakpoints",
+    "use": "debugger 用于临时暂停；条件断点用于循环中特定条件下暂停；DOM 断点用于追踪谁改了某个节点；XHR 断点用于定位谁发起了某个请求。",
+    "parse": "debugger 语句在 DevTools 打开时生效，生产构建应移除。Performance 面板录制后可看主线程火焰图、长任务（>50ms）、强制重排（Layout Forced）与内存走势。Sources 面板的 Call Stack 可逐帧查看作用域链、闭包变量。",
+    "props": []
+  },
+  {
+    "name": "Source Map 与生产调试",
+    "desc": "构建压缩后的代码行号、变量名与源码不一致，Source Map 建立映射，让 DevTools 能定位到原始源码。",
+    "syn": "// webpack / vite 配置\n// devtool: 'source-map' 或 'hidden-source-map'\n\n// 上传到错误监控平台\n// Sentry: sourceMap 上传后可在堆栈中显示原始代码行\n\n// 浏览器中开启\n// DevTools → Settings → Sources → Enable JavaScript source maps",
+    "use": "生产环境错误定位、线上堆栈还原、性能火焰图对应源码。",
+    "parse": "sourceMappingURL 注释指向 .map 文件，map 中包含 sources、names、mappings 等字段。生产环境常使用 hidden-source-map：生成 map 但不在 JS 末尾加注释，防止被外部直接还原源码，同时供监控平台私有上传。注意不要把带源码的 .map 公开部署，可能泄露业务代码。",
+    "props": []
+  }
+]

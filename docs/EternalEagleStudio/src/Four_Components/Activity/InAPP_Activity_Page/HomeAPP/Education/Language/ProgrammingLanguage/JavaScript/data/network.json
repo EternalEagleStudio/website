@@ -1,0 +1,31 @@
+[
+  {
+    "name": "fetch() 网络请求",
+    "desc": "浏览器原生的 HTTP 请求方法，返回 Promise。",
+    "syn": "const res = await fetch(\"/api/data\", {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" }\n});",
+    "use": "用于获取后端数据或提交表单，替代老旧的 XMLHttpRequest。",
+    "parse": "遇到 404/500 等 HTTP 错误状态码时，仍会 resolve，需手动检查 res.ok。",
+    "props": [
+      {
+        "key": "method",
+        "val": "指定 HTTP 请求方法。",
+        "options": [
+          { "key": "GET", "val": "默认值。请求数据，参数拼接在 URL 上", "syn": "method: 'GET'" },
+          { "key": "POST", "val": "提交数据，参数放在请求体中", "syn": "method: 'POST'" },
+          { "key": "PUT", "val": "更新资源（全量覆盖）", "syn": "method: 'PUT'" },
+          { "key": "DELETE", "val": "删除指定资源", "syn": "method: 'DELETE'" }
+        ]
+      },
+      {
+        "key": "headers",
+        "val": "请求头对象。常用于声明数据格式或携带 Token。",
+        "syn": "headers: {\n  'Content-Type': 'application/json',\n  'Authorization': 'Bearer token...'\n}"
+      },
+      {
+        "key": "body",
+        "val": "请求体数据。GET/HEAD 请求不能包含 body。",
+        "syn": "body: JSON.stringify({ id: 1 })"
+      }
+    ]
+  }
+]

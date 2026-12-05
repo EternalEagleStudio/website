@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "updated": "2026-10-27",
+  "title": "Node.js 使用大全",
+  "color": "#3c873a",
+  "placeholder": "搜索模块、API、核心概念...",
+  "categories": [
+    { "id": "basics",        "name": "全局对象与基础", "file": "data/basics.json" },
+    { "id": "module",        "name": "模块系统 (Module)", "file": "data/module.json" },
+    { "id": "fs",            "name": "文件系统 (fs)",   "file": "data/fs.json" },
+    { "id": "path_url",      "name": "路径与 URL",      "file": "data/path_url.json" },
+    { "id": "http",          "name": "HTTP 与网络",     "file": "data/http.json" },
+    { "id": "events_stream", "name": "事件与流 (Stream)", "file": "data/events_stream.json" },
+    { "id": "crypto",        "name": "加密与安全",      "file": "data/crypto.json" },
+    { "id": "process_os",    "name": "进程与系统操作",  "file": "data/process_os.json" }
+  ]
+}

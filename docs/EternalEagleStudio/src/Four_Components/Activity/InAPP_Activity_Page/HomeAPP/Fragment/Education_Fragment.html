@@ -1,24 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
  <head>
+  <!-- 编码 -->
   <meta charset="utf-8">
-  <base href="/website/EternalEagleStudio/src/">
+  <!-- CSP安全策略 -->
+  <meta http-equiv="Content-Security-Policy" content="
+   upgrade-insecure-requests
+  ">
+  <!-- 网页基准地址 -->
+  <base href="/website/EternalEagleStudio/src/"> <!-- 适配环境 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 机器人策略 -->
+  <!-- 缓存策略 -->
   <meta http-equiv="cache-control" content="no-cache">
+  <!-- 跳转 -->
+  <!-- 声明其他信息 -->
+  <meta name="author" content="衡鹰工作室 (EternalEagleStudio)">
+  <meta name="description" content="教育子碎片">
   <title>衡鹰工作室</title>
-  
+  <!-- 引用 CSS 样式 
+   页面重置与布局：让整个页面变成垂直的弹性盒子
+  -->
+  <link rel="stylesheet" type="text/css" href="UI/Layout/Centre_Style.css" blocking="render">
+  <link rel="stylesheet" type="text/css" href="UI/View/ViewBinding.css" blocking="render">
+  <!-- 引用 CSS 样式 -->
+  <link rel="stylesheet" href="Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Fragment/Education_Fragment.css">
   <!-- 浏览器不支持或关闭 JavaScript -->
-  <noscript>
-   您的浏览器不能执行 JavaScript 语言，页面无法正常显示。
-  </noscript>
+  <noscript>您的浏览器不能执行 JavaScript 语言，页面无法正常显示。</noscript>
  </head>
- 
- 
- 
- <body style="text-align: center;">
-  
-  
-  
+ <body>
   <script type="text/javascript">
 	 if (!('blocking' in document.createElement('link'))) {
 	 // 轻提示：建议升级浏览器以获得最佳体验
@@ -28,9 +38,6 @@
 	 document.body.prepend(banner);
 	}
   </script>
-  
-  
-  
   <header>教育子碎片</header>
   <div>
    时间：<span id="时间"></span>
@@ -42,9 +49,29 @@
 	 }, 1000);
    </script>
   </div>
-  
-  
-  
   <hr>
+  <div class="tool-grid" id="toolGrid"></div>
+  <script>
+  'use strict';
+  
+  const tools = [
+	{ icon: 'HTML', name: 'HTML', desc: 'HTML 知识', href: 'Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Education/Language/ProgrammingLanguage/HTML/HTML.html' },
+	{ icon: 'CSS', name: 'CSS', desc: 'CSS 知识', href: 'Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Education/Language/ProgrammingLanguage/CSS/CSS.html' },
+	{ icon: 'JavaScript', name: 'JavaScript', desc: 'JavaScript 知识', href: 'Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Education/Language/ProgrammingLanguage/JavaScript/JavaScript.html' },
+	{ icon: 'PHP', name: 'PHP', desc: 'PHP 知识', href: 'Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Education/Language/ProgrammingLanguage/PHP/PHP.html' },
+	{ icon: 'Node', name: 'Node', desc: 'Node 知识', href: 'Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Education/Language/ProgrammingLanguage/Node/Node.html' },
+	{ icon: 'English', name: 'English', desc: 'English 知识', href: 'Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Education/Language/NatureLanguage/English/English.html' },
+	{ icon: 'Math', name: 'Math', desc: 'Math 知识', href: 'Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Education/Language/NatureLanguage/Math/Math.html' },
+  ];
+  
+  const grid = document.getElementById('toolGrid');
+  grid.innerHTML = tools.map(t => 
+	`<a class="tool-card" href="${t.href}">
+	<div class="icon">${t.icon}</div>
+	<div class="name">${t.name}</div>
+	<div class="desc">${t.desc}</div>
+	</a>
+  `).join('');
+  </script>
  </body>
 </html>

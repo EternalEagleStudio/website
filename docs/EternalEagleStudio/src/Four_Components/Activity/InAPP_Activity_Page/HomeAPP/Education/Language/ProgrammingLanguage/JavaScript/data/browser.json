@@ -1,0 +1,119 @@
+[
+  {
+    "name": "fetch() 网络请求",
+    "desc": "浏览器原生的 HTTP 请求方法，返回 Promise。",
+    "syn": "const res = await fetch('/api/data', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ id: 1 })\n});\nif (!res.ok) throw new Error(res.status);\nconst data = await res.json();",
+    "use": "获取后端数据或提交表单，替代老旧的 XMLHttpRequest。",
+    "parse": "遇到 404/500 等 HTTP 错误状态码时，Promise 仍然会 resolve，必须手动检查 res.ok 或 res.status。只有网络故障、CORS 失败、被 abort 时才会 reject。res.json() 只能读取一次 body，需要多次使用应先 clone()。",
+    "props": [
+      {
+        "key": "常用配置",
+        "val": "RequestInit 对象：",
+        "options": [
+          { "key": "method", "val": "GET、POST、PUT、DELETE 等", "syn": "method: 'POST'" },
+          { "key": "headers", "val": "请求头，常用于携带 Token 或声明 JSON", "syn": "headers: { 'Content-Type': 'application/json' }" },
+          { "key": "body", "val": "请求体。GET/HEAD 不能包含 body", "syn": "body: JSON.stringify(data)" },
+          { "key": "credentials", "val": "是否携带 Cookie：omit / same-origin / include", "syn": "credentials: 'include'" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Web 存储 (Storage)",
+    "desc": "浏览器提供的本地存储机制，分为 localStorage 和 sessionStorage。",
+    "syn": "localStorage.setItem('token', 'abc');\nconst token = localStorage.getItem('token');\nlocalStorage.removeItem('token');\nlocalStorage.clear();\n\nlocalStorage.setItem('user', JSON.stringify(user));",
+    "use": "用于持久化保存用户偏好、Token、草稿箱等。",
+    "parse": "localStorage 除非手动清除否则永久保存，同源共享；sessionStorage 在标签页会话结束时清除，且不跨标签共享。两者均只能存字符串，存对象需 JSON.stringify。容量约 5MB，同步 API 会阻塞主线程，不宜存大量数据。无痕模式下可能抛异常。",
+    "props": []
+  },
+  {
+    "name": "Cookie 与 document.cookie",
+    "desc": "最早的客户端存储方式，会随每次同源请求自动发送给服务器。",
+    "syn": "document.cookie = 'token=abc; path=/; max-age=3600; secure; samesite=lax';\n\n// 读取全部 cookie（需手动解析）\ndocument.cookie.split('; ').reduce((acc, cur) => {\n  const [k, v] = cur.split('=');\n  acc[k] = v;\n  return acc;\n}, {});",
+    "use": "保存需要随请求发送的会话标识（Session ID）；前端不常直接操作，通常由后端通过 Set-Cookie 下发。",
+    "parse": "Cookie 容量约 4KB，每次请求都会携带，影响性能。HttpOnly 的 Cookie 无法被 JS 读取（防 XSS 窃取）；Secure 仅 HTTPS 发送；SameSite 用于防 CSRF（Lax/Strict/None）。前端无法设置 HttpOnly。",
+    "props": []
+  },
+  {
+    "name": "URL 与 URLSearchParams",
+    "desc": "解析和构造 URL、处理查询参数的现代内置 API。",
+    "syn": "const u = new URL('https://a.com/p?x=1&y=2');\nu.pathname;          // '/p'\nu.searchParams.get('x'); // '1'\nu.searchParams.set('z', 3);\nu.search;            // '?x=1&y=2&z=3'\n\nconst params = new URLSearchParams({ a: 1 });\nparams.toString();   // 'a=1'\n\nURL.createObjectURL(file);",
+    "use": "解析 location 参数、构造带查询串的请求地址、处理文件下载链接。",
+    "parse": "URL 会自动处理编码与相对路径解析（第二个参数可指定 base）。URLSearchParams 的 get 返回字符串（不存在返回 null），getAll 返回数组（处理同名参数）。URL.createObjectURL 生成的 blob: 链接需要手动 URL.revokeObjectURL 释放。",
+    "props": []
+  },
+  {
+    "name": "同源策略与 CORS",
+    "desc": "同源策略是浏览器安全基石；CORS 是跨域访问的官方解决方案。",
+    "syn": "// 简单请求直接发送；非简单请求会先发 OPTIONS 预检\nfetch('https://api.other.com/data', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  credentials: 'include'\n});",
+    "use": "理解跨域报错、配置后端响应头、以及为什么本地要起 HTTP 服务器。",
+    "parse": "同源指协议、域名、端口三者完全一致。跨域响应必须由服务端返回 Access-Control-Allow-Origin（携带凭据时不能为 *），非简单请求还需返回 Allow-Methods 和 Allow-Headers。CORS 错误是浏览器拦截，请求可能已经到达服务器。JSONP、代理服务器是常见的绕行方案。",
+    "props": [
+      {
+        "key": "简单请求条件",
+        "val": "同时满足以下条件不会触发预检：",
+        "options": [
+          { "key": "方法", "val": "GET、HEAD、POST 之一", "syn": "method: 'GET'" },
+          { "key": "头", "val": "只含 Accept、Accept-Language、Content-Language、Content-Type 等安全头", "syn": "headers: {}" },
+          { "key": "Content-Type", "val": "仅限 text/plain、multipart/form-data、application/x-www-form-urlencoded", "syn": "Content-Type: text/plain" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Web Worker",
+    "desc": "在独立线程中运行脚本，避免大量计算阻塞主线程 UI。",
+    "syn": "// main.js\nconst worker = new Worker('./worker.js', { type: 'module' });\nworker.postMessage({ cmd: 'calc', data: [1, 2, 3] });\nworker.onmessage = e => console.log(e.data);\nworker.terminate();\n\n// worker.js\nself.onmessage = e => {\n  const result = e.data.data.reduce((a, b) => a + b, 0);\n  self.postMessage(result);\n};",
+    "use": "大数据排序/计算、图像处理、复杂加密、保持长连接等 CPU 密集型任务。",
+    "parse": "Worker 与主线程通过 postMessage 通信，数据默认是结构化克隆（深拷贝），大对象传输开销大，可用 Transferable 对象（如 ArrayBuffer）转移所有权实现零拷贝。Worker 中不能直接操作 DOM，也无法访问 window，但可以使用 fetch、IndexedDB。",
+    "props": []
+  },
+  {
+    "name": "Blob / File / FileReader",
+    "desc": "处理二进制数据与文件读写的浏览器 API。",
+    "syn": "const blob = new Blob(['hello'], { type: 'text/plain' });\nconst url = URL.createObjectURL(blob);\n\ninput.addEventListener('change', async e => {\n  const file = e.target.files[0];\n  const text = await file.text();\n  const buf = await file.arrayBuffer();\n});\n\nconst reader = new FileReader();\nreader.onload = () => console.log(reader.result);\nreader.readAsDataURL(file);",
+    "use": "文件预览、图片压缩、前端下载（生成 Blob 链接）、读取上传文件内容。",
+    "parse": "File 继承自 Blob，额外带有 name、lastModified。现代推荐用 blob.text() / arrayBuffer() / stream() 等 Promise 方法替代 FileReader。Blob URL 需要 revokeObjectURL 释放，否则会一直占用内存。大文件读取应分片，避免一次性占用过多内存。",
+    "props": []
+  },
+  {
+    "name": "IndexedDB 简介",
+    "desc": "浏览器内置的 NoSQL 数据库，可存储大量结构化数据和二进制数据。",
+    "syn": "const req = indexedDB.open('app', 1);\nreq.onupgradeneeded = e => {\n  const db = e.target.result;\n  db.createObjectStore('users', { keyPath: 'id' });\n};\nreq.onsuccess = e => {\n  const db = e.target.result;\n  const tx = db.transaction('users', 'readwrite');\n  tx.objectStore('users').put({ id: 1, name: 'A' });\n};",
+    "use": "离线应用数据缓存、大量结构化数据存储、需要索引查询的场景（localStorage 容量和查询能力不足时）。",
+    "parse": "IndexedDB 是异步 API，原生写法基于事件回调，较繁琐，实际项目常封装或使用 idb 库。所有操作都在事务中进行，事务会自动提交或中止。存储上限通常为磁盘剩余空间的较大比例，远大于 localStorage。",
+    "props": []
+  },
+  {
+    "name": "WebSocket 与 SSE",
+    "desc": "两种服务端推送方案：WebSocket 双向全双工；SSE 单向服务器推送。",
+    "syn": "// WebSocket\nconst ws = new WebSocket('wss://api.example.com/ws');\nws.onopen = () => ws.send('hello');\nws.onmessage = e => console.log(e.data);\nws.onclose = () => reconnect();\n\n// SSE\nconst es = new EventSource('/stream');\nes.onmessage = e => console.log(e.data);\nes.addEventListener('custom', e => {});\nes.close();",
+    "use": "WebSocket 用于聊天、协同编辑、实时游戏等需要双向通信的场景；SSE 用于消息通知、日志流、进度推送等只需服务端到客户端的场景。",
+    "parse": "WebSocket 需要服务端与客户端都支持升级协议，连接需手动管理心跳与重连。SSE 基于普通 HTTP，自动重连、支持事件名，但只能服务端推送且受浏览器并发连接数限制（HTTP/1.1 下同域约 6 个）。两者都不受同源策略限制，但需注意服务端鉴权。",
+    "props": []
+  },
+  {
+    "name": "Service Worker 与缓存策略",
+    "desc": "运行在浏览器后台的独立线程，可拦截网络请求，是实现离线与 PWA 的核心。",
+    "syn": "// main.js\nif ('serviceWorker' in navigator) {\n  navigator.serviceWorker.register('/sw.js');\n}\n\n// sw.js\nself.addEventListener('install', e => {\n  e.waitUntil(caches.open('v1').then(c => c.addAll(['/', '/app.js'])));\n});\nself.addEventListener('fetch', e => {\n  e.respondWith(\n    caches.match(e.request).then(r => r || fetch(e.request))\n  );\n});",
+    "use": "离线访问、静态资源缓存（Cache First）、接口降级（Network First）、PWA 安装。",
+    "parse": "SW 生命周期：install → waiting → activate，新版本需调用 skipWaiting 与 clients.claim 才能立即接管。只能运行在 HTTPS（localhost 除外），无法访问 DOM。缓存策略需按资源类型区分：HTML 用 Network First 避免版本不更新，静态资源用 Cache First 并配合文件名哈希。",
+    "props": []
+  },
+  {
+    "name": "History API 与前端路由",
+    "desc": "pushState / replaceState / popstate 是单页应用路由的基础，可在不刷新页面时改变 URL。",
+    "syn": "history.pushState({ page: 1 }, '', '/detail/1');\nhistory.replaceState(null, '', '/login');\n\nwindow.addEventListener('popstate', e => {\n  console.log('用户前进/后退', e.state);\n});\n\nhistory.length;   // 历史记录条数\nhistory.back();\nhistory.forward();\nhistory.go(-2);",
+    "use": "实现 SPA 路由（React Router、Vue Router 的 history 模式）、URL 状态同步、返回时恢复滚动位置。",
+    "parse": "pushState / replaceState 不会触发页面刷新，也不会触发 popstate；popstate 只在浏览器前进/后退时触发。pushState 的 state 必须是可结构化克隆的数据。Hash 模式用 location.hash 兼容性更好但 URL 带 #。SPA 部署到静态服务器时，所有路径都要回退到 index.html，否则刷新 404。",
+    "props": []
+  },
+  {
+    "name": "Web API 权限与设备能力",
+    "desc": "摄像头、麦克风、定位、通知、剪贴板等能力都需要用户授权，现代浏览器提供统一的 Permissions API 查询状态。",
+    "syn": "// 查询权限\nconst status = await navigator.permissions.query({ name: 'geolocation' });\nstatus.state; // 'granted' | 'denied' | 'prompt'\nstatus.onchange = () => console.log('权限变化', status.state);\n\n// 请求定位\nnavigator.geolocation.getCurrentPosition(\n  pos => console.log(pos.coords.latitude, pos.coords.longitude),\n  err => console.error(err.code, err.message),\n  { enableHighAccuracy: true, timeout: 10000 }\n);\n\n// 通知权限\nif (Notification.permission !== 'granted') {\n  await Notification.requestPermission();\n}\nnew Notification('标题', { body: '内容' });",
+    "use": "地图定位、扫码、拍照上传、消息通知、PWA 推送。",
+    "parse": "所有敏感能力都要求安全上下文（HTTPS 或 localhost）。getCurrentPosition 只获取一次，持续定位用 watchPosition。权限一旦被用户拒绝，只能引导用户去浏览器设置手动开启。Notifications 与 Push API 搭配使用需 Service Worker。不同浏览器支持的权限名称不一致，查询前应做能力检测。",
+    "props": []
+  }
+]

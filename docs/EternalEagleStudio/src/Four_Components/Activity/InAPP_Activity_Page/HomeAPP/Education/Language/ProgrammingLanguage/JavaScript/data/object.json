@@ -1,0 +1,142 @@
+[
+  {
+    "name": "Object.keys / values / entries",
+    "desc": "遍历对象自身可枚举属性的三剑客。",
+    "syn": "const user = { name: 'A', age: 18 };\nObject.keys(user);    // ['name', 'age']\nObject.values(user);  // ['A', 18]\nObject.entries(user); // [['name','A'], ['age',18]]\nObject.fromEntries([['a', 1]]); // { a: 1 }",
+    "use": "entries 常配合 map / filter / Object.fromEntries，实现对象与数组的互转、过滤字段、键值重命名。",
+    "parse": "这些方法只返回对象自身的、可枚举的属性，不包括原型链上的属性，也不包括 Symbol 键。返回顺序：整数键升序，字符串键按插入顺序，Symbol 键最后。",
+    "props": []
+  },
+  {
+    "name": "class 类与继承",
+    "desc": "ES6 引入的基于原型的语法糖，用于创建对象模板。",
+    "syn": "class Animal {\n  #secret = 1; // 私有字段\n  constructor(name) { this.name = name; }\n  speak() { console.log(this.name); }\n  static create(n) { return new Animal(n); }\n}\nclass Dog extends Animal {\n  constructor(name) { super(name); }\n  speak() { super.speak(); console.log('woof'); }\n}",
+    "use": "面向对象编程的基础，用于封装具有相同属性和行为的对象；static 定义类方法，# 定义真私有字段。",
+    "parse": "class 内部默认开启严格模式，且不会被提升（TDZ）。继承必须调用 super() 才能使用 this。本质上仍基于原型链（Dog.prototype.__proto__ === Animal.prototype）。class 不能被当作普通函数调用（不加 new 会报错）。",
+    "props": []
+  },
+  {
+    "name": "原型与原型链",
+    "desc": "JS 实现继承的底层机制：每个对象都有内部属性 [[Prototype]]，指向另一个对象。",
+    "syn": "function Person(name) { this.name = name; }\nPerson.prototype.say = function() { return this.name; };\nconst p = new Person('A');\np.say();                       // 'A'\nObject.getPrototypeOf(p) === Person.prototype; // true",
+    "use": "理解属性查找机制：访问 obj.x 时先查自身，再沿原型链逐级向上，直到 Object.prototype，最终为 null。",
+    "parse": "实例的 __proto__ 指向构造函数的 prototype；构造函数的 prototype 的 constructor 指回构造函数。原型链上的属性被所有实例共享，修改会影响全部实例。Object.create(null) 可创建无原型对象。",
+    "props": [
+      {
+        "key": "相关 API",
+        "val": "操作原型的推荐方式：",
+        "options": [
+          { "key": "Object.getPrototypeOf", "val": "获取对象的原型（推荐替代 __proto__）", "syn": "Object.getPrototypeOf(obj)" },
+          { "key": "Object.setPrototypeOf", "val": "设置原型，性能差，慎用", "syn": "Object.setPrototypeOf(obj, proto)" },
+          { "key": "Object.create", "val": "以指定原型创建新对象", "syn": "Object.create(proto)" },
+          { "key": "instanceof", "val": "判断构造函数的 prototype 是否在对象的原型链上", "syn": "obj instanceof Person" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "属性描述符与 Object.defineProperty",
+    "desc": "精确控制对象属性的读写行为：可枚举、可写、可配置。",
+    "syn": "const obj = {};\nObject.defineProperty(obj, 'name', {\n  value: 'A',\n  writable: false,\n  enumerable: true,\n  configurable: false\n});\nObject.getOwnPropertyDescriptor(obj, 'name');",
+    "use": "用于实现常量属性、只读字段、隐藏属性，以及 Vue 2 的响应式原理（数据劫持）。",
+    "parse": "通过 defineProperty 定义的属性默认 writable/enumerable/configurable 全为 false，而字面量定义的属性全为 true。configurable 为 false 后不能再次修改描述符，也不能删除属性。Vue 3 改用 Proxy 正是为了规避 defineProperty 无法监听新增/删除属性的缺陷。",
+    "props": []
+  },
+  {
+    "name": "Object.assign / freeze / seal",
+    "desc": "对象的合并与不可变控制。",
+    "syn": "const target = Object.assign({}, a, b); // 浅合并\nObject.freeze(obj);  // 冻结：不能增删改\nObject.seal(obj);    // 密封：不能增删，可修改\nObject.isFrozen(obj);",
+    "use": "Object.assign 常用于合并配置、浅拷贝；freeze 用于定义常量配置对象，防止被意外修改。",
+    "parse": "三者都是浅层操作：freeze 只冻结第一层，嵌套对象仍可修改，需要递归冻结。严格模式下修改冻结对象会抛 TypeError，非严格模式静默失败。Object.assign 会触发 setter，且只复制自身可枚举属性。",
+    "props": []
+  },
+  {
+    "name": "getter / setter 与 Proxy",
+    "desc": "拦截对象属性的读取与写入。getter/setter 是属性级拦截，Proxy 是对象级代理。",
+    "syn": "const obj = {\n  _v: 1,\n  get v() { return this._v; },\n  set v(x) { this._v = x * 2; }\n};\n\nconst p = new Proxy({}, {\n  get(t, k) { return k in t ? t[k] : 'default'; },\n  set(t, k, v) { t[k] = v; return true; }\n});",
+    "use": "getter/setter 用于数据校验、计算属性；Proxy 用于实现响应式系统（Vue 3）、日志埋点、数据校验、不可变代理。",
+    "parse": "Proxy 可以拦截 13 种内部操作（get/set/has/deleteProperty/ownKeys 等），比 defineProperty 更强大，能监听新增和删除。Proxy 的性能开销略高于普通对象，且代理的是整个对象而非单个属性。",
+    "props": [
+      {
+        "key": "常用拦截器",
+        "val": "handler 中可定义的方法：",
+        "options": [
+          { "key": "get", "val": "读取属性时触发", "syn": "get(target, key, receiver) {}" },
+          { "key": "set", "val": "设置属性时触发，必须返回 true", "syn": "set(target, key, value) { return true; }" },
+          { "key": "has", "val": "in 操作符触发", "syn": "has(target, key) {}" },
+          { "key": "deleteProperty", "val": "delete 操作触发", "syn": "deleteProperty(target, key) {}" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Map / Set / WeakMap / WeakSet",
+    "desc": "ES6 新增的集合类型，弥补普通对象和数组的不足。",
+    "syn": "const m = new Map();\nm.set('a', 1);\nm.get('a');      // 1\nm.has('a');      // true\nm.size;          // 1\n\nconst s = new Set([1, 2, 2, 3]);\n[...s];          // [1, 2, 3]\n\nconst wm = new WeakMap();",
+    "use": "Map 的键可以是任意类型（含对象），且保持插入顺序；Set 用于去重和集合运算；WeakMap/WeakSet 用于给对象附加数据而不阻止其被回收（适合做缓存）。",
+    "parse": "Map 相比普通对象的优势：键类型不受限、有 size、可直接迭代、无原型链污染风险。WeakMap 的键必须是对象，且不可遍历、无 size。Set 去重使用 SameValueZero（NaN 视为相等，对象按引用）。",
+    "props": []
+  },
+  {
+    "name": "JSON 序列化",
+    "desc": "JSON.stringify / JSON.parse 用于对象与字符串互转，是前后端通信的基础。",
+    "syn": "const str = JSON.stringify({ a: 1, d: new Date() });\nconst obj = JSON.parse(str);\n\n// 自定义序列化\nJSON.stringify(obj, (k, v) => typeof v === 'bigint' ? v.toString() : v, 2);",
+    "use": "请求体序列化、本地存储、深拷贝（有局限）、日志输出。",
+    "parse": "stringify 会忽略 undefined、函数、Symbol 值；Date 会变成 ISO 字符串；循环引用会抛 TypeError。parse 支持第二个参数 reviver 做数据还原，但无法还原 Date。BigInt 直接序列化会报错，需用 replacer 处理。",
+    "props": []
+  },
+  {
+    "name": "属性简写与计算属性名",
+    "desc": "对象字面量的两种现代写法：变量名与属性名相同时可简写；属性名可用表达式动态计算。",
+    "syn": "const name = 'Tom', age = 18;\nconst user = { name, age };          // 简写\n\nconst key = 'id';\nconst obj = { [key]: 1 };            // { id: 1 }\nconst n = 2;\nconst o2 = { ['a' + n]: true };      // { a2: true }\n\n// 方法简写\nconst api = {\n  get() { return 1; }\n};",
+    "use": "减少重复代码；计算属性名常用于动态字段、表单字段映射、根据变量拼出事件名或 reducer 的 action type。",
+    "parse": "计算属性名在对象字面量求值时执行，key 会被转为字符串（Symbol 除外）。简写属性与方法简写都是语法糖，编译后等价于完整的键值对。计算属性名支持 Symbol，因此可以实现 obj[Symbol.iterator]。",
+    "props": []
+  },
+  {
+    "name": "Object.is 与 Object.create",
+    "desc": "Object.is 是更严格的相等比较（能区分 +0/-0 且认为 NaN 等于自身）；Object.create 以指定原型创建对象。",
+    "syn": "Object.is(NaN, NaN);  // true\nNaN === NaN;          // false\nObject.is(0, -0);     // false\n0 === -0;             // true\n\nconst proto = { greet() { return 'hi'; } };\nconst obj = Object.create(proto);\nobj.greet();          // 'hi'\nObject.create(null);  // 无原型对象",
+    "use": "Object.is 用于需要精确区分 0 与 -0、或正确比较 NaN 的场景（如 React 的依赖比较、状态机判断）；Object.create 用于实现纯原型继承、创建字典对象。",
+    "parse": "Object.is 与 === 的唯一差异在于 NaN 和 ±0。Object.create(null) 创建的对象没有 toString、hasOwnProperty 等，适合做纯净的哈希表，避免原型链污染（如用户输入的 key 叫 __proto__）。",
+    "props": []
+  },
+  {
+    "name": "对象遍历全面对比",
+    "desc": "for...in、Object.keys、Object.getOwnPropertyNames、Reflect.ownKeys 的覆盖范围与差异。",
+    "syn": "const obj = Object.create({ inherited: 1 });\nobj.a = 1;\nobj[Symbol('s')] = 2;\n\nfor (const k in obj) { }                 // 'a', 'inherited'\nObject.keys(obj);                        // ['a']\nObject.getOwnPropertyNames(obj);         // ['a']\nObject.getOwnPropertySymbols(obj);       // [Symbol(s)]\nReflect.ownKeys(obj);                    // ['a', Symbol(s)]",
+    "use": "遍历普通数据用 Object.keys / entries；需要包含 Symbol 用 Reflect.ownKeys；需要包含原型链用 for...in（但要配合 hasOwnProperty 过滤）。",
+    "parse": "for...in 会沿原型链遍历可枚举属性，是唯一包含继承属性的方式。Object.keys 只返回自身可枚举的字符串键。getOwnPropertyNames 包含不可枚举的字符串键。Reflect.ownKeys 等价于 names + symbols，是 Proxy ownKeys 陷阱的标准实现方式。",
+    "props": [
+      {
+        "key": "覆盖范围对比",
+        "val": "按包含范围从窄到宽：",
+        "options": [
+          { "key": "Object.keys", "val": "自身 + 可枚举 + 字符串键", "syn": "Object.keys(obj)" },
+          { "key": "Object.getOwnPropertyNames", "val": "自身 + 所有字符串键（含不可枚举）", "syn": "Object.getOwnPropertyNames(obj)" },
+          { "key": "Reflect.ownKeys", "val": "自身 + 所有字符串键 + Symbol 键", "syn": "Reflect.ownKeys(obj)" },
+          { "key": "for...in", "val": "自身 + 原型链 + 可枚举 + 字符串键", "syn": "for (const k in obj) {}" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "常量组织与冻结对象",
+    "desc": "用对象/Map/Symbol 组织枚举与常量，并用 freeze 或 Proxy 防止误改。常见于状态、角色、事件名、配置项。",
+    "syn": "// 对象枚举 + 冻结\nconst Status = Object.freeze({\n  IDLE: 'idle',\n  RUNNING: 'running',\n  DONE: 'done'\n});\n\n// 反向映射\nconst StatusLabel = Object.freeze({\n  [Status.IDLE]: '空闲',\n  [Status.RUNNING]: '运行中',\n  [Status.DONE]: '完成'\n});\n\n// 事件名用 Symbol 或常量，避免拼写错误\nconst EVENTS = Object.freeze({\n  CLICK: 'click',\n  CHANGE: 'change'\n});\n\n// 深层冻结\nfunction deepFreeze(o) {\n  Object.values(o).forEach(v => {\n    if (v && typeof v === 'object') deepFreeze(v);\n  });\n  return Object.freeze(o);\n}",
+    "use": "状态机取值、角色权限、事件名、字典映射、配置对象。比散落的字符串字面量更安全，也方便 IDE 跳转与重构。",
+    "parse": "Object.freeze 只冻结第一层，嵌套对象仍可改，需要递归冻结。冻结后严格模式赋值会抛 TypeError，能尽早发现误写，但也会阻止某些库的扩展行为，公共库导出对象慎用。Map 可以作为可变的常量表（能动态增删），对象枚举更适合固定集合。TypeScript 中可用 as const 获得字面量类型，比运行时冻结更彻底。",
+    "props": [
+      {
+        "key": "组织方式对比",
+        "val": "按适用场景选择：",
+        "options": [
+          { "key": "Object.freeze 对象", "val": "固定键值集合，可枚举、可序列化", "syn": "Object.freeze({ A: 1 })" },
+          { "key": "Map", "val": "键可为对象、需动态增删、需遍历", "syn": "new Map([['a', 1]])" },
+          { "key": "Symbol 常量", "val": "需要唯一性、避免字符串冲突", "syn": "const A = Symbol('a')" },
+          { "key": "TS as const", "val": "需要字面量类型与编译期约束", "syn": "const A = { a: 1 } as const" }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,313 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+function _export(target, all) {
+    for(var name in all)Object.defineProperty(target, name, {
+        enumerable: true,
+        get: Object.getOwnPropertyDescriptor(all, name).get
+    });
+}
+_export(exports, {
+    get runSourceDataValidator () {
+        return runSourceDataValidator;
+    },
+    get runSourceDataValidators () {
+        return runSourceDataValidators;
+    }
+});
+const _console = require("../helpers/console");
+const _function = require("../helpers/function");
+const _mixed = require("../helpers/mixed");
+function runSourceDataValidator(value, cellMeta, source) {
+    const validator = cellMeta.sourceDataValidator;
+    if (!(0, _function.isFunction)(validator)) {
+        return true;
+    }
+    const isValid = validator(value, cellMeta, source);
+    if (isValid === true) {
+        return true;
+    }
+    const { row, col, sourceDataWarningMessage, allowInvalid } = cellMeta;
+    if (sourceDataWarningMessage) {
+        logSourceDataWarning(sourceDataWarningMessage, [
+            {
+                row,
+                col,
+                value
+            }
+        ]);
+    }
+    return allowInvalid === true;
+}
+/**
+ * Validates a single source cell against its (already resolved) cell meta, blanking the value when it
+ * is invalid and `allowInvalid` is `false`, and collecting an aggregated-warning entry.
+ *
+ * @param {object} cellMeta The resolved cell meta (its `sourceDataValidator` must be a function).
+ * @param {unknown} value The source value to validate.
+ * @param {number} physicalRow The physical row index.
+ * @param {number} physicalColumn The physical column index, used for the aggregated warning.
+ * @param {string|number|Function} sourceColumn The column's source address, used to blank the value.
+ * @param {object} dataSource The data source used to blank invalid values.
+ * @param {Map} invalidByMessageType The accumulator of invalid entries keyed by warning message.
+ * @param {string} [source] The source identifier of the operation.
+ * @returns {void}
+ */ function validateSourceCell(cellMeta, value, physicalRow, physicalColumn, sourceColumn, dataSource, invalidByMessageType, source) {
+    const validator = cellMeta.sourceDataValidator;
+    if (!(0, _function.isFunction)(validator)) {
+        return;
+    }
+    const isValid = validator(value, cellMeta, source);
+    if (isValid === true) {
+        return;
+    }
+    if (cellMeta.allowInvalid === false) {
+        // Blanked at the same address the value was read from. Passing the physical column here
+        // instead cleared a different cell whenever `columns[].data` remapped the source indexes.
+        dataSource.setAtCell(physicalRow, sourceColumn, null);
+    }
+    const message = cellMeta.sourceDataWarningMessage;
+    if (message) {
+        const list = invalidByMessageType.get(message) ?? [];
+        list.push({
+            row: physicalRow,
+            col: physicalColumn,
+            value,
+            message
+        });
+        invalidByMessageType.set(message, list);
+    }
+}
+/**
+ * Resolves the source, physical, and visual coordinate mapping once for every non-trimmed column.
+ *
+ * `sourceColumn` is the address the value actually lives under — the key or index that
+ * `columns[].data` remaps and that a moved column keeps. `colToProp()` takes a *visual* index, so
+ * the physical one has to be translated first. A trimmed column has no visual index, and no
+ * address here.
+ *
+ * @param {HotInstance} hotInstance The Handsontable instance.
+ * @param {number} colSourceCount The number of physical source columns.
+ * @returns {Array} The resolved column mappings.
+ */ function collectColumnMappings(hotInstance, colSourceCount) {
+    const columns = [];
+    for(let physicalColumn = 0; physicalColumn < colSourceCount; physicalColumn += 1){
+        const visualColumn = hotInstance.columnIndexMapper.getVisualFromPhysicalIndex(physicalColumn);
+        if (visualColumn !== null) {
+            // A `columns[].data` accessor comes back as the function itself, which owns both the read
+            // and the write.
+            const sourceColumn = hotInstance.colToProp(visualColumn);
+            // A column that resolves to no source address — one declared as `{ data: null }` — has
+            // nothing to read a value from and nothing to blank, so it is left out of the scan.
+            if (sourceColumn !== null) {
+                columns.push({
+                    physicalColumn,
+                    visualColumn,
+                    sourceColumn: sourceColumn
+                });
+            }
+        }
+    }
+    return columns;
+}
+/**
+ * Inspects column-level meta (one uncached sample per column, O(cols)) to decide how source-data
+ * validation should run. Meta is resolved through `getCellMetaUncached`, so the sample reflects the
+ * global and column layers only — the `cells` function and the `before`/`afterGetCellMeta` hooks are
+ * never run here (see `runSourceDataValidators`). Because column meta does not vary by row, the sample
+ * is taken at physical row 0 regardless of trimming. Returns the columns whose validator is
+ * row-independent (safe to validate by reusing one column meta), or signals a full per-cell scan when
+ * any column carries a validator that may depend on per-row meta.
+ *
+ * @param {HotInstance} hotInstance The Handsontable instance.
+ * @param {Array} columnMappings The source, physical, and visual coordinate mapping for non-trimmed columns.
+ * @returns {object} `{ fullScan, columns }` — when `fullScan` is `true`, `columns` is empty.
+ */ function collectColumnValidators(hotInstance, columnMappings) {
+    const metaManager = hotInstance._getMetaManager();
+    const columns = [];
+    for(let i = 0; i < columnMappings.length; i += 1){
+        const columnMapping = columnMappings[i];
+        const { physicalColumn, visualColumn } = columnMapping;
+        const cellMeta = metaManager.getCellMetaUncached(0, physicalColumn, {
+            visualRow: 0,
+            visualColumn
+        });
+        const validator = cellMeta.sourceDataValidator;
+        if (!(0, _function.isFunction)(validator)) {
+            continue;
+        }
+        // A validator that may read per-row meta cannot be batched with a single column meta — fall back
+        // to the per-cell scan for the whole dataset to preserve exact behavior.
+        if (validator.rowIndependent !== true) {
+            return {
+                fullScan: true,
+                columns: []
+            };
+        }
+        columns.push({
+            ...columnMapping,
+            cellMeta
+        });
+    }
+    return {
+        fullScan: false,
+        columns
+    };
+}
+/**
+ * Validates every source cell by resolving meta per cell (O(rows*cols) meta). Used when a
+ * row-dependent custom validator is configured, or when a cell carries persistent per-cell meta (the
+ * `cell` option or `setCellMeta`) that a single column sample cannot represent. Meta is resolved with
+ * `getCellMetaUncached`, so no per-cell meta object is retained (the scan does not grow the meta cache
+ * to O(rows*cols)) and the `cells` function / `before`/`afterGetCellMeta` hooks are not run.
+ *
+ * @param {HotInstance} hotInstance The Handsontable instance.
+ * @param {DataSource} dataSource The data source.
+ * @param {number} rowSourceCount The number of physical source rows.
+ * @param {Array} columnMappings The source, physical, and visual coordinate mapping for non-trimmed columns.
+ * @param {Map} invalidByMessageType The accumulator of invalid entries keyed by warning message.
+ * @param {string} [source] The source identifier of the operation.
+ * @returns {void}
+ */ function validatePerCell(hotInstance, dataSource, rowSourceCount, columnMappings, invalidByMessageType, source) {
+    const { rowIndexMapper } = hotInstance;
+    const metaManager = hotInstance._getMetaManager();
+    for(let row = 0; row < rowSourceCount; row += 1){
+        const visualRow = rowIndexMapper.getVisualFromPhysicalIndex(row);
+        if (visualRow === null) {
+            continue;
+        }
+        // The row representation depends on the row alone, so it is resolved at most once per row
+        // instead of once per column — `modifyRowData` runs a hook, and rows with no validated cell
+        // must not pay for it at all.
+        let dataRow = null;
+        let hasDataRow = false;
+        for(let i = 0; i < columnMappings.length; i += 1){
+            const { physicalColumn, visualColumn, sourceColumn } = columnMappings[i];
+            const cellMeta = metaManager.getCellMetaUncached(row, physicalColumn, {
+                visualRow,
+                visualColumn
+            });
+            if (!(0, _function.isFunction)(cellMeta.sourceDataValidator)) {
+                continue;
+            }
+            if (!hasDataRow) {
+                dataRow = dataSource.modifyRowData(row);
+                hasDataRow = true;
+            }
+            // Read by the column's source address; `getAtCell()` would resolve it as a *visual* index
+            // and reach another column whenever the two differ.
+            const value = dataSource.getAtCellByProp(row, sourceColumn, dataRow);
+            validateSourceCell(cellMeta, value, row, physicalColumn, sourceColumn, dataSource, invalidByMessageType, source);
+        }
+    }
+}
+/**
+ * Validates source cells while reusing one column-level meta object per column instead of
+ * materializing a meta object per cell (O(cols) meta instead of O(rows*cols)).
+ *
+ * Iterates row by row (column inner) so each physical row is translated to its visual index once and
+ * the aggregated-warning order stays row-major (matching the per-cell scan).
+ *
+ * @param {Array} columns The columns whose (row-independent) validator should run.
+ * @param {DataSource} dataSource The data source.
+ * @param {number} rowSourceCount The number of physical source rows.
+ * @param {Function} toVisualRow Translates a physical row index to its visual index (or `null`).
+ * @param {Map} invalidByMessageType The accumulator of invalid entries keyed by warning message.
+ * @param {string} [source] The source identifier of the operation.
+ * @returns {void}
+ */ function validateBatched(columns, dataSource, rowSourceCount, toVisualRow, invalidByMessageType, source) {
+    for(let row = 0; row < rowSourceCount; row += 1){
+        // Skip rows that have no visual index (trimmed rows) to match the per-cell scan, which never
+        // validates or blanks source values for rows that map to `null`.
+        if (toVisualRow(row) === null) {
+            continue;
+        }
+        // Resolved once per row, not once per column: every column of this row shares it, and
+        // `modifyRowData` runs a hook on each call.
+        const dataRow = dataSource.modifyRowData(row);
+        for(let i = 0; i < columns.length; i += 1){
+            const { physicalColumn, sourceColumn, cellMeta } = columns[i];
+            // Read by the column's source address, for the same reason as in `validatePerCell()`.
+            const value = dataSource.getAtCellByProp(row, sourceColumn, dataRow);
+            validateSourceCell(cellMeta, value, row, physicalColumn, sourceColumn, dataSource, invalidByMessageType, source);
+        }
+    }
+}
+/**
+ * Detects whether any cell carries persistent per-cell meta that a single column sample cannot
+ * represent — the declarative `cell` option or imperatively-set cell meta (`setCellMeta`). These are
+ * the only per-row sources that `getCellMetaUncached` resolves, so they force the per-cell scan. The
+ * `cells` function and the `before`/`afterGetCellMeta` hooks are deliberately NOT considered here:
+ * source-data validation resolves meta uncached and never runs them, so they cannot change which
+ * cells carry a `sourceDataValidator`.
+ *
+ * @param {HotInstance} hotInstance The Handsontable instance.
+ * @param {GridSettings} settings The resolved grid settings.
+ * @returns {boolean} `true` when meta must be resolved per cell.
+ */ function hasStoredPerCellMeta(hotInstance, settings) {
+    return Array.isArray(settings.cell) && settings.cell.length > 0 || hotInstance._getMetaManager().getUserDefinedCellMetas().length > 0;
+}
+/**
+ * The keys of imperatively-set cell meta that can give a cell a `sourceDataValidator`: the validator
+ * itself, and a `type` whose definition carries one.
+ */ const VALIDATOR_META_KEYS = new Set([
+    'type',
+    'sourceDataValidator'
+]);
+/**
+ * Tells whether persistent per-cell meta could give a cell a `sourceDataValidator` that no column has. The
+ * `cell` option counts whatever it holds, as in `hasStoredPerCellMeta()`. Imperatively-set meta counts
+ * only for a key in `VALIDATOR_META_KEYS`, so a `readOnly` or a comment set through `setCellMeta()` does not
+ * make a grid with no validator resolve the meta of every cell on every load.
+ *
+ * @param {HotInstance} hotInstance The Handsontable instance.
+ * @param {GridSettings} settings The resolved grid settings.
+ * @returns {boolean}
+ */ function canStoredMetaAddValidator(hotInstance, settings) {
+    return Array.isArray(settings.cell) && settings.cell.length > 0 || hotInstance._getMetaManager().getUserDefinedCellMetas().some(({ key })=>VALIDATOR_META_KEYS.has(key));
+}
+function runSourceDataValidators(hotInstance, source) {
+    const rowSourceCount = hotInstance.countSourceRows();
+    const colSourceCount = hotInstance.countSourceCols();
+    if (rowSourceCount === 0 || colSourceCount === 0) {
+        return;
+    }
+    const settings = hotInstance.getSettings();
+    const dataSource = hotInstance._getDataSource();
+    const invalidByMessageType = new Map();
+    const columnMappings = collectColumnMappings(hotInstance, colSourceCount);
+    const { fullScan, columns } = collectColumnValidators(hotInstance, columnMappings);
+    // Nothing carries (or could carry) a source-data validator — skip the scan entirely.
+    if (!fullScan && columns.length === 0 && !canStoredMetaAddValidator(hotInstance, settings)) {
+        return;
+    }
+    if (fullScan || hasStoredPerCellMeta(hotInstance, settings)) {
+        validatePerCell(hotInstance, dataSource, rowSourceCount, columnMappings, invalidByMessageType, source);
+    } else {
+        const toVisualRow = (row)=>hotInstance.rowIndexMapper.getVisualFromPhysicalIndex(row);
+        validateBatched(columns, dataSource, rowSourceCount, toVisualRow, invalidByMessageType, source);
+    }
+    invalidByMessageType.forEach((items, message)=>{
+        logSourceDataWarning(message, items);
+    });
+}
+/**
+ * Emits one aggregated console warning for a group of invalid source-data cells.
+ *
+ * @param {string} message The warning message template.
+ * @param {Array} items The invalid cell entries to report.
+ * @returns {void}
+ */ function logSourceDataWarning(message, items) {
+    (0, _console.logAggregatedItems)({
+        logFunction: _console.warn,
+        message,
+        items,
+        itemFormatter: (item)=>{
+            const { row, col, value } = item;
+            const rawValue = (0, _mixed.stringify)(value);
+            const shortValue = rawValue.length > 64 ? `${rawValue.slice(0, 64)}...` : rawValue;
+            return `row ${row}, col ${col}, value: "${shortValue}"`;
+        }
+    });
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "字符串处理常用函数",
+    "desc": "PHP 提供了极其丰富的原生字符串处理函数。",
+    "syn": "$str = \"Hello World\";\necho strlen($str);            // 11\necho str_replace('World', 'PHP', $str);\necho strpos($str, 'World');  // 6",
+    "use": "处理模板变量、字符串截取、格式化输出等。",
+    "parse": "由于 UTF-8 编码下中文占 3 个字节，涉及中文长度和截取时，不能直接用 strlen，必须使用 mb_strlen 和 mb_substr 系列函数。",
+    "props": []
+  },
+  {
+    "name": "explode / implode 字符串与数组转换",
+    "desc": "在字符串和数组之间进行相互转换。",
+    "syn": "$arr = explode(\",\", \"a,b,c\");\n$str = implode(\"-\", $arr);",
+    "use": "explode 将字符串分割为数组（如处理 CSV 数据）；implode 将数组拼接为字符串。",
+    "parse": "explode 的第一个参数是分隔符，不可为空字符串。若不传 implode 的第一个参数，则默认用空字符串拼接。",
+    "props": []
+  },
+  {
+    "name": "array_map / array_filter",
+    "desc": "数组的高阶函数。map 用于映射转换，filter 用于条件过滤。",
+    "syn": "$arr = [1, 2, 3, 4];\n$doubled = array_map(fn($n) => $n * 2, $arr);\n$evens = array_filter($arr, fn($n) => $n % 2 === 0);",
+    "use": "批量处理数组数据。",
+    "parse": "array_filter 过滤后会保留原来的键名（索引），如果不连续需要配合 array_values() 重新索引。",
+    "props": []
+  }
+]

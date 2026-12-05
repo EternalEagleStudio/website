@@ -1,0 +1,18 @@
+[
+  {
+    "name": "path.join 路径拼接",
+    "desc": "使用平台特定的分隔符把全部给定的 path 片段连接到一起，并规范化生成的路径。",
+    "syn": "const path = require(\"path\");\nconst fullPath = path.join(__dirname, \"public\", \"index.html\");",
+    "use": "跨平台处理文件路径的必备方法，防止手动拼接斜杠导致的 Windows/Mac 兼容问题。",
+    "parse": "会自动处理多余的斜杠，并解析 '..' 和 '.' 等相对路径。",
+    "props": []
+  },
+  {
+    "name": "path.resolve 解析绝对路径",
+    "desc": "将路径或路径片段的序列解析为绝对路径。",
+    "syn": "path.resolve('wwwroot', 'static_files/png/', '../gif/image.gif');",
+    "use": "常用于获取文件的绝对路径，尤其是相对路径转绝对路径。",
+    "parse": "从右向左处理，直到构造出一个绝对路径。如果没有传入绝对路径，则使用当前工作目录 (process.cwd())。",
+    "props": []
+  }
+]

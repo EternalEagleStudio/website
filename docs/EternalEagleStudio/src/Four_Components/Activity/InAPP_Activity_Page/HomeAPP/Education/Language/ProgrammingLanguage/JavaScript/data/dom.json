@@ -1,0 +1,119 @@
+[
+  {
+    "name": "querySelector / 元素查找",
+    "desc": "返回文档中与指定 CSS 选择器匹配的元素。",
+    "syn": "const el = document.querySelector('.my-class');\nconst list = document.querySelectorAll('li');\nconst byId = document.getElementById('app');\nlist.forEach(li => console.log(li.textContent));",
+    "use": "最常用的 DOM 查询方法，支持所有 CSS 选择器语法。",
+    "parse": "querySelector 返回第一个匹配元素（找不到返回 null）；querySelectorAll 返回静态 NodeList（可用 forEach，但没有 map/filter）。NodeList 是「静态快照」，后续 DOM 变化不会反映其中；getElementsByClassName 返回的 HTMLCollection 则是实时的。",
+    "props": []
+  },
+  {
+    "name": "addEventListener 事件监听",
+    "desc": "为 DOM 元素绑定事件处理函数，是现代事件绑定的推荐方式。",
+    "syn": "el.addEventListener('click', handler, { once: true, passive: true });\nel.removeEventListener('click', handler);\n\n// 事件委托\nlist.addEventListener('click', e => {\n  const li = e.target.closest('li');\n  if (li) console.log(li.dataset.id);\n});",
+    "use": "支持绑定多个同类型事件；事件委托利用冒泡机制把子元素的事件统一绑定到父元素，性能更好且天然支持动态添加的元素。",
+    "parse": "removeEventListener 必须传入同一个函数引用，匿名函数无法移除。第三个参数可以是布尔值（是否捕获）或对象（capture/once/passive）。passive: true 表示不会调用 preventDefault，可显著提升滚动性能。",
+    "props": [
+      {
+        "key": "事件流阶段",
+        "val": "一个事件完整经历三个阶段：",
+        "options": [
+          { "key": "捕获阶段", "val": "从 window 向下传递到目标元素", "syn": "addEventListener(fn, true)" },
+          { "key": "目标阶段", "val": "事件到达目标元素本身", "syn": "e.target" },
+          { "key": "冒泡阶段", "val": "从目标元素向上冒泡到 window（默认监听此阶段）", "syn": "addEventListener(fn, false)" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "DOM 节点创建与插入",
+    "desc": "动态生成 HTML 元素并挂载到页面中。",
+    "syn": "const div = document.createElement('div');\ndiv.textContent = 'Hello';\ndiv.classList.add('box');\ndiv.dataset.id = '1';\n\nparent.append(div);          // 可同时插入多个节点/字符串\nparent.prepend(div);\nchild.before(div);\nchild.after(div);\nel.remove();",
+    "use": "渲染列表、弹窗、动态表单。现代 API（append/prepend/before/after/replaceWith/remove）比 appendChild/insertBefore 更简洁。",
+    "parse": "尽量避免用 innerHTML 拼接用户输入，防止 XSS；需要插入 HTML 时用 textContent 或先转义。innerHTML 会重新解析整段 HTML 并销毁原有节点及其事件监听。批量插入时先用 DocumentFragment 组装，再一次性挂载。",
+    "props": []
+  },
+  {
+    "name": "classList / dataset / style",
+    "desc": "操作元素类名、自定义数据属性和内联样式的现代方式。",
+    "syn": "el.classList.add('active');\nel.classList.remove('active');\nel.classList.toggle('active');\nel.classList.contains('active');\n\nel.dataset.userId = '42';   // 对应 data-user-id\nel.style.setProperty('--c', '#f00');\nel.style.color = 'red';",
+    "use": "classList 替代 className 字符串拼接；dataset 读写 data-* 属性；style 用于动态计算后的内联样式。",
+    "parse": "dataset 的 key 会驼峰化：data-user-id 对应 dataset.userId，只能存字符串。CSS 自定义属性（--var）需用 setProperty/removeProperty 操作。频繁修改 style 会触发重排，批量修改建议用 classList 切换类名。",
+    "props": []
+  },
+  {
+    "name": "事件对象与阻止默认 / 冒泡",
+    "desc": "事件回调中的 event 对象承载了事件的所有信息与控制方法。",
+    "syn": "el.addEventListener('click', e => {\n  e.target;            // 实际触发元素\n  e.currentTarget;     // 绑定监听的元素\n  e.preventDefault();  // 阻止默认行为\n  e.stopPropagation(); // 阻止继续冒泡/捕获\n});",
+    "use": "target 用于事件委托定位真实元素；currentTarget 用于获取绑定对象；preventDefault 用于阻止表单提交、链接跳转。",
+    "parse": "target 在事件流中始终不变，currentTarget 随当前阶段变化。stopPropagation 只阻止事件流，不阻止同一元素上的其他监听器；stopImmediatePropagation 会连同级监听器一起阻止。在 passive 监听器中调用 preventDefault 无效。",
+    "props": []
+  },
+  {
+    "name": "表单与 FormData",
+    "desc": "读取、校验和提交表单数据的标准方式。",
+    "syn": "const form = document.querySelector('form');\nconst data = new FormData(form);\nObject.fromEntries(data.entries());\n\nform.addEventListener('submit', e => {\n  e.preventDefault();\n  fetch('/api', { method: 'POST', body: data });\n});\n\ninput.checkValidity();\nform.reportValidity();",
+    "use": "提交表单（含文件上传）时用 FormData 可自动携带文件和字段，无需手动设置 Content-Type。",
+    "parse": "FormData 会自动带上带 name 属性的表单控件，文件输入会生成 File 对象。用 FormData 作为 body 时，浏览器会自动设置 multipart/form-data 及 boundary，手动设置 Content-Type 反而会出错。表单校验可用 required/pattern 等原生属性配合 checkValidity。",
+    "props": []
+  },
+  {
+    "name": "观察者 API：IntersectionObserver 等",
+    "desc": "异步监听元素与视口、DOM 结构、尺寸的变化，性能优于 scroll/resize 事件。",
+    "syn": "const io = new IntersectionObserver(entries => {\n  entries.forEach(en => {\n    if (en.isIntersecting) {\n      en.target.src = en.target.dataset.src;\n      io.unobserve(en.target);\n    }\n  });\n}, { rootMargin: '100px' });\n\ndocument.querySelectorAll('img').forEach(img => io.observe(img));\n\nconst ro = new ResizeObserver(entries => {});\nconst mo = new MutationObserver(list => {});",
+    "use": "图片懒加载、列表无限滚动、元素曝光埋点（IntersectionObserver）；响应式组件（ResizeObserver）；监听 DOM 变化（MutationObserver）。",
+    "parse": "IntersectionObserver 回调是异步批量的，不会像 scroll 事件那样频繁触发，且不占用主线程。threshold 控制交叉比例阈值，rootMargin 可提前/延后触发。用完需 unobserve 或 disconnect 避免泄漏。",
+    "props": []
+  },
+  {
+    "name": "DocumentFragment 与批量更新",
+    "desc": "在内存中组装 DOM，最后一次性插入，减少重排重绘次数。",
+    "syn": "const frag = document.createDocumentFragment();\nlist.forEach(item => {\n  const li = document.createElement('li');\n  li.textContent = item.name;\n  frag.appendChild(li);\n});\nul.appendChild(frag); // 只触发一次重排",
+    "use": "渲染大量列表节点、批量插入元素。",
+    "parse": "DocumentFragment 是一个没有父节点的轻量文档片段，插入时会「展开」其子节点，自身不会被插入。相比在循环中直接 appendChild 到文档树，可避免 N 次布局计算。读写 DOM 属性交替进行会强制同步布局（layout thrashing），应把读和写分组执行。",
+    "props": []
+  },
+  {
+    "name": "元素尺寸与位置",
+    "desc": "获取元素的大小和坐标，区分视口坐标、文档坐标与相对偏移。",
+    "syn": "const r = el.getBoundingClientRect();\nr.top; r.left; r.width; r.height;\n\nel.offsetWidth;  // 含边框的布局宽度（整数）\nel.clientWidth;  // 含 padding 不含边框的宽度\nel.scrollWidth;  // 内容总宽度\nel.offsetTop;    // 相对 offsetParent 的顶部距离\n\nwindow.innerWidth;  // 视口宽\ndocument.documentElement.scrollTop; // 页面滚动距离",
+    "use": "拖拽定位、弹出层定位、虚拟列表计算可见区域、懒加载判断元素是否进入视口。",
+    "parse": "getBoundingClientRect 返回相对视口的坐标，包含 transform 的影响，且是浮点数；offsetTop 相对最近的定位祖先（offsetParent），不含 transform。offsetWidth 会四舍五入为整数，需要精确值用 getBoundingClientRect。频繁读取尺寸会强制同步布局，应缓存结果。",
+    "props": []
+  },
+  {
+    "name": "滚动控制",
+    "desc": "滚动到指定位置、监听滚动、以及平滑滚动的现代 API。",
+    "syn": "window.scrollTo({ top: 0, behavior: 'smooth' });\nel.scrollIntoView({ behavior: 'smooth', block: 'center' });\n\nwindow.addEventListener('scroll', onScroll, { passive: true });\n\nel.scrollTop = 0;\nel.scrollBy({ top: 100 });\n\ndocument.documentElement.scrollTop; // 当前滚动位置",
+    "use": "回到顶部、锚点跳转、聊天窗口自动滚到底部、滚动加载更多。",
+    "parse": "scrollIntoView 的 block 可选 start/center/end/nearest。用 scroll 事件做懒加载不如 IntersectionObserver 高效。scroll 监听应加 passive: true 避免阻塞滚动。页面滚动位置在标准模式下取 document.documentElement.scrollTop，怪异模式取 document.body.scrollTop。",
+    "props": []
+  },
+  {
+    "name": "剪贴板 API",
+    "desc": "读写系统剪贴板的异步 API，替代已废弃的 document.execCommand('copy')。",
+    "syn": "await navigator.clipboard.writeText('hello');\nconst text = await navigator.clipboard.readText();\n\n// 复制富文本\nconst item = new ClipboardItem({\n  'text/html': new Blob(['<b>hi</b>'], { type: 'text/html' })\n});\nawait navigator.clipboard.write([item]);",
+    "use": "一键复制、复制分享链接、粘贴板读取（需用户授权）。",
+    "parse": "Clipboard API 要求安全上下文（HTTPS 或 localhost），且写入通常需在用户手势（click）中触发，否则会被拒绝。readText 会弹出权限提示。兼容老浏览器时可降级到 textarea + execCommand。异步操作要注意 Promise 拒绝的兜底提示。",
+    "props": []
+  },
+  {
+    "name": "DOM 事件类型速查",
+    "desc": "鼠标、键盘、输入、焦点、触摸、拖拽、滚轮等常见事件的触发时机与关键属性。",
+    "syn": "// 鼠标\nclick / dblclick / contextmenu\nmousedown / mouseup / mousemove / mouseenter / mouseleave\n\n// 键盘\nkeydown / keyup; e.key / e.code / e.repeat\n\n// 输入\ninput / change / compositionstart / compositionend\n\n// 焦点\nfocus / blur（不冒泡）; focusin / focusout（冒泡）\n\n// 触摸\ntouchstart / touchmove / touchend; e.touches\n\n// 拖拽\ndragstart / dragover / drop\n\n// 滚轮\nwheel; e.deltaY\n\n// 资源\nload / error",
+    "use": "输入框监听用户输入用 input（实时）或 change（失焦/回车时）；中文输入法组合输入需配合 composition 事件；拖拽上传用 drag 系列；移动端优先用 pointer 事件统一鼠标与触摸。",
+    "parse": "input 在每次值变化时触发，change 在值确定后触发（文本框失焦、select 选择后）。中文输入法下 input 会在拼音阶段触发，需用 compositionstart/compositionend 包住，避免拼音被当成搜索词。keydown 的 e.key 是字符值（受大小写与输入法影响），e.code 是物理键位。focus/blur 不冒泡，委托需用 focusin/focusout 或捕获阶段。",
+    "props": [
+      {
+        "key": "高频事件选择",
+        "val": "按场景选对事件：",
+        "options": [
+          { "key": "实时输入", "val": "input + composition 事件", "syn": "el.addEventListener('input', fn)" },
+          { "key": "值确定", "val": "change（文本框失焦、select 选中）", "syn": "el.addEventListener('change', fn)" },
+          { "key": "滚动 / 缩放", "val": "scroll / resize（加 passive）", "syn": "addEventListener('scroll', fn, { passive: true })" },
+          { "key": "统一鼠标与触摸", "val": "pointerdown / pointermove / pointerup", "syn": "el.addEventListener('pointerdown', fn)" }
+        ]
+      }
+    ]
+  }
+]

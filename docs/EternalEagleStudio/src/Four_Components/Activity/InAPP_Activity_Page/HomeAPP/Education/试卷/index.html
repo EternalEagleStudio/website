@@ -1,28 +1,52 @@
 <!-- index.html -->
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<base href="/Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Education/试卷/">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>智能试卷 · 语数英</title>
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<div class="app">
-  <header class="topbar">
-	<div class="title" id="topTitle">智能试卷</div>
-	<div class="timer" id="timerDisplay" hidden>00:00</div>
-	<button class="btn ghost" id="btnHome" style="display:none;padding:8px 14px;font-size:13px">重出</button>
-  </header>
-  <main class="scroll" id="scroll"></main>
-  <div class="actionbar" id="actionbar" hidden>
-	<button class="btn ghost" id="btnRegen">换一套</button>
-	<button class="btn primary" id="btnSubmit">提交批改</button>
+ <head>
+  <meta charset="utf-8">
+  <base href="/website/EternalEagleStudio/src/Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Education/试卷/">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>智能试卷 · 语数英</title>
+  <link rel="stylesheet" href="css/style.css">
+ </head>
+ <body>
+  <div class="app">
+   <header class="topbar">
+    <div class="title" id="topTitle">智能试卷</div>
+    <div class="timer" id="timerDisplay" hidden>00:00</div>
+    <button class="btn ghost" id="btnHome" style="display:none;padding:8px 14px;font-size:13px">返回</button>
+   </header>
+   <main class="scroll" id="scroll"></main>
+   <!-- 这里加了内联样式 style="display: none;" -->
+   <div class="actionbar" id="actionbar" style="display: none;">
+    <button class="btn ghost" id="btnRegen">换一套</button>
+    <button class="btn primary" id="btnSubmit">提交批改</button>
+   </div>
   </div>
-</div>
-<script src="js/questions.js"></script>
-<script src="js/timer.js"></script>
-<script src="js/app.js"></script>
-</body>
+  <!-- 核心层 -->
+  <script src="脚本/核心/工具.js"></script>
+  <script src="脚本/核心/题目工厂.js"></script>
+  <script src="脚本/核心/题目注册.js"></script>
+  <script src="脚本/核心/批改器.js"></script>
+  <script src="脚本/核心/计时.js"></script>
+  <!-- 组卷层 -->
+  <script src="脚本/组卷/细目表.js"></script>
+  <script src="脚本/组卷/组卷器.js"></script>
+  <!-- 题库层：数学 -->
+  <script src="脚本/题库/数学-数列.js"></script>
+  <script src="脚本/题库/数学-代数.js"></script>
+  <script src="脚本/题库/数学-三角.js"></script>
+  <script src="脚本/题库/数学-几何.js"></script>
+  <script src="脚本/题库/数学-导数.js"></script>
+  <script src="脚本/题库/数学-概率统计.js"></script>
+  <!-- 题库层：语文 -->
+  <script src="脚本/题库/语文-选择题-基础.js"></script>
+  <script src="脚本/题库/语文-选择题-高职.js"></script>
+  <script src="脚本/题库/语文-选择题-高考.js"></script>
+  <script src="脚本/题库/语文-默写题.js"></script>
+  <!-- 题库层：英语 -->
+  <script src="脚本/题库/英语-语法选择.js"></script>
+  <script src="脚本/题库/英语-语法填空.js"></script>
+  <!-- 主程序 -->
+  <script src="脚本/主程序.js"></script>
+ </body>
 </html>

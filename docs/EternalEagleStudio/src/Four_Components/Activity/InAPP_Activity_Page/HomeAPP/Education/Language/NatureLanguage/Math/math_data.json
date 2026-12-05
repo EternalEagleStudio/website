@@ -1,0 +1,13 @@
+{
+  "version": 3,
+  "title": "数学公式与定理速查大全",
+  "color": "#4f7dfb",
+  "placeholder": "搜索公式、定理、符号或解析...",
+  "categories": [
+    { "id": "algebra", "name": "代数与方程", "file": "data/algebra.json" },
+    { "id": "trigonometry", "name": "三角函数", "file": "data/trigonometry.json" },
+    { "id": "geometry", "name": "几何与向量", "file": "data/geometry.json" },
+    { "id": "sequence", "name": "数列", "file": "data/sequence.json" },
+    { "id": "complex_stat", "name": "复数与统计", "file": "data/complex_stat.json" }
+  ]
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "name": "可访问名称与 role",
+    "desc": "无障碍（A11y）的基石：每个交互元素都应有可被辅助技术读取的“名称”和“角色”。",
+    "syn": "<button aria-label=\"关闭弹窗\">×</button>",
+    "use": "原生标签（button、a、input）自带 role，多数情况下无需显式声明。当使用 div 模拟按钮等“自定义控件”时，必须补 role 和可访问名称，并提供键盘支持。",
+    "parse": "屏幕阅读器按“角色 + 名称 + 状态”播报。可访问名称的常见来源：aria-labelledby > aria-label > 关联的 <label> > 元素内的文本 > title。",
+    "props": [
+      {
+        "key": "role",
+        "val": "显式声明元素在无障碍树中的角色，覆盖原生角色。优先用原生标签而不是加 role。",
+        "syn": "role=\"button\"",
+        "options": [
+          { "key": "button", "val": "按钮（需自行实现键盘 Enter/Space）", "syn": "role=\"button\"" },
+          { "key": "navigation / main / banner / contentinfo", "val": "常用地标角色", "syn": "role=\"main\"" },
+          { "key": "dialog / alertdialog", "val": "对话框", "syn": "role=\"dialog\"" },
+          { "key": "tablist / tab / tabpanel", "val": "标签页组件族", "syn": "role=\"tablist\"" }
+        ]
+      },
+      {
+        "key": "aria-label",
+        "val": "直接提供名称字符串，适用于无可见文本的控件。",
+        "syn": "aria-label=\"搜索\""
+      },
+      {
+        "key": "aria-labelledby",
+        "val": "引用其他元素的 id 作为名称（可多 id 拼接），优先级最高。",
+        "syn": "aria-labelledby=\"title dialog-desc\""
+      },
+      {
+        "key": "aria-describedby",
+        "val": "引用其他元素的 id 作为“描述”，通常在名称之后播报。",
+        "syn": "aria-describedby=\"hint\""
+      },
+      {
+        "key": "aria-hidden",
+        "val": "从无障碍树中隐藏元素，常见于纯装饰图标。",
+        "syn": "aria-hidden=\"true\""
+      }
+    ]
+  },
+  {
+    "name": "ARIA 状态与属性",
+    "desc": "aria-* 属性用于向辅助技术暴露元素的状态与关系（展开、选中、当前页、必填等）。",
+    "syn": "<button aria-expanded=\"false\" aria-controls=\"panel\">展开</button>",
+    "use": "只在原生 HTML 语义无法表达状态时使用。例如用原生 <button> + <details> 就不需要 aria-expanded，用手写 div 折叠则需要。",
+    "parse": "ARIA 属性不改变浏览器视觉表现，只影响无障碍树。写错或与原生语义冲突时，屏幕阅读器播报会错乱，需谨慎使用。",
+    "props": [
+      {
+        "key": "状态类",
+        "val": "表示元素当前状态，随交互更新。",
+        "options": [
+          { "key": "aria-expanded", "val": "展开/收起状态", "syn": "aria-expanded=\"true\"" },
+          { "key": "aria-checked", "val": "选中状态（checkbox/radio 模拟）", "syn": "aria-checked=\"true\"" },
+          { "key": "aria-selected", "val": "当前选中项（如 tab）", "syn": "aria-selected=\"true\"" },
+          { "key": "aria-pressed", "val": "切换按钮的按下状态", "syn": "aria-pressed=\"true\"" },
+          { "key": "aria-disabled", "val": "禁用状态", "syn": "aria-disabled=\"true\"" },
+          { "key": "aria-current", "val": "当前项（如 current page）", "syn": "aria-current=\"page\"" }
+        ]
+      },
+      {
+        "key": "关系类",
+        "val": "表示元素与其他元素之间的关系。",
+        "options": [
+          { "key": "aria-controls", "val": "控制的目标元素 id", "syn": "aria-controls=\"panel\"" },
+          { "key": "aria-owns", "val": "声明 DOM 之外的所有关系", "syn": "aria-owns=\"a b\"" },
+          { "key": "aria-activedescendant", "val": "组合框中的活动项", "syn": "aria-activedescendant=\"opt-1\"" }
+        ]
+      },
+      {
+        "key": "提示类",
+        "val": "为辅助技术提供补充信息。",
+        "options": [
+          { "key": "aria-live", "val": "动态内容播报策略", "syn": "aria-live=\"polite\"" },
+          { "key": "aria-atomic", "val": "区域更新时是否整体播报", "syn": "aria-atomic=\"true\"" },
+          { "key": "aria-busy", "val": "区域正在加载中", "syn": "aria-busy=\"true\"" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "键盘与焦点管理",
+    "desc": "键盘可用性与焦点管理是无障碍的基础要求，原生 HTML 已内建大部分行为。",
+    "syn": "<a href=\"#main\" class=\"skip-link\">跳到主内容</a>",
+    "use": "所有交互元素都必须能用键盘操作（Tab 导航、Enter/Space 激活）。自定义控件需自行模拟这些行为。",
+    "parse": "浏览器原生提供 Tab 顺序：优先按 tabindex 正数、文档顺序、tabindex=0 的顺序。焦点样式由 :focus 控制，禁用 outline 会破坏可访问性。",
+    "props": [
+      {
+        "key": "跳过链接",
+        "val": "用于让键盘用户跳过重复导航直接到主内容。",
+        "syn": "<a href=\"#main\" class=\"skip-link\">跳到主内容</a>"
+      },
+      {
+        "key": ":focus-visible",
+        "val": "仅在键盘聚焦时显示轮廓，鼠标点击不显示，兼顾美观与可访问性。",
+        "syn": ":focus-visible { outline: 2px solid #22d3ee; }"
+      },
+      {
+        "key": "tabindex（详见全局属性）",
+        "val": "正数会打乱顺序，应避免；推荐只用 0 与 -1。",
+        "syn": "tabindex=\"-1\""
+      },
+      {
+        "key": "prefers-reduced-motion",
+        "val": "尊重用户减少动画的系统设置。",
+        "syn": "@media (prefers-reduced-motion: reduce) { ... }"
+      }
+    ]
+  }
+]

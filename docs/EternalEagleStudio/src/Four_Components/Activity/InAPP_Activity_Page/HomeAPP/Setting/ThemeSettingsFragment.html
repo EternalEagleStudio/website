@@ -1,10 +1,30 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
  <head>
+  <!-- 编码 -->
   <meta charset="utf-8">
+  
+  <!-- CSP安全策略 -->
+  <meta http-equiv="Content-Security-Policy" content="
+   upgrade-insecure-requests
+  ">
+  
+  <!-- 网页基准地址 -->
   <base href="/website/EternalEagleStudio/src/">
+  
+  <!-- 适配环境 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- 机器人策略 -->
+  
+  <!-- 缓存策略 -->
   <meta http-equiv="cache-control" content="no-cache">
+  
+  <!-- 跳转 -->
+  
+  <!-- 声明其他信息 -->
+  <meta name="author" content="衡鹰工作室 (EternalEagleStudio)">
+  <meta name="description" content="主题">
   
   
   <!-- 浏览器不支持或关闭 JavaScript -->
@@ -12,11 +32,39 @@
    您的浏览器不能执行 JavaScript 语言，页面无法正常显示。
   </noscript>
   <title>衡鹰工作室</title>
+  
+  
+  
+  
+  <!-- 引用 CSS 样式 
+   页面重置与布局：让整个页面变成垂直的弹性盒子
+  -->
+  <link rel="stylesheet" type="text/css" href="UI/Layout/Centre_Style.css" blocking="render">
+  <link rel="stylesheet" type="text/css" href="UI/View/ViewBinding.css" blocking="render">
+  
+  <!-- 引用 CSS 样式 -->
+  <link rel="stylesheet" href="Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Setting/ThemeSettingsFragment.css">
+  
+  
+  
+  <!-- 引用 JavaScript 脚本 -->
+  <script type="module" src="Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Setting/ThemeSettingsFragment.js" blocking="render" defer></script>
+  
+  
+  
+  
+  <!-- 浏览器不支持或关闭 JavaScript -->
+  <noscript>
+   您的浏览器不能执行 JavaScript 语言，页面无法正常显示。
+  </noscript>
+  
+  
+  
+  
  </head>
- 
- 
- 
- <body style="text-align: center;">
+  
+  
+ <body>
   
   
   
@@ -37,26 +85,79 @@
   
   
   
-  <div>
-   <div>
-	<h1>选择皮肤</h1>
-   </div>
-   
-   <hr>
-   
-   <div>
-	<h1>代码编辑器</h1>
-   </div>
-   
-   <hr>
-   
-   <div>
-	<h1>控制台</h1>
-   </div>
-   
-   <hr>
-   
-  </div>
+  <details open id="皮肤">
+   <summary>选择皮肤</summary>
+   <ul>
+	<li><label><input type="radio" name="皮肤" value="light"> 浅色</label></li>
+	<li><label><input type="radio" name="皮肤" value="dark"> 深色</label></li>
+	<li><label><input type="radio" name="皮肤" value="system" checked> 跟随系统</label></li>
+   </ul>
+  </details>
   
+  <hr>
+  
+  <details>
+   <summary>编辑器</summary>
+   <ul>
+	<li><input type="checkbox" name="name" placeholder="请输入"></li>
+   </ul>
+  </details>
+  
+  <hr>
+  
+  <details>
+   <summary>控制台</summary>
+	<ul>
+	 <li>字体大小</li>
+	 <select id="字体大小下拉框">
+	  <option value="NaN px">4 * 8 像素</option>
+	  <option value="6px">6px</option>
+	  <option value="7px">7px</option>
+	  <option value="8px">8px</option>
+	  <option value="9px">9px</option>
+	  <option value="10px">10px</option>
+	  <option value="12px">12px</option>
+	  <option value="14px">14px</option>
+	  <option value="16px">16px</option>
+	  <option value="20px">20px</option>
+	  <option value="24px">24px</option>
+	  <option value="28px">28px</option>
+	  <option value="32px">32px</option>
+	  <option value="36px">36px</option>
+	  <option value="42px">42px</option>
+	  <option value="48px">48px</option>
+	  <option value="64px">64px</option>
+	  <option value="72px">72px</option>
+	  <option value="96px">96px</option>
+	  <option value="144px">144px</option>
+	  <option value="288px">288px</option>
+	  <option value="Cancel">取消</option>
+	 </select>
+	</ul>
+  </details>
+  
+  
+  
+  
+  <hr>
+  
+  
+  
+  
+<section aria-labelledby="editor-title">
+  <h2 id="editor-title">代码编辑器</h2>
+  <textarea id="css-editor" spellcheck="false">--背景色: rgb(245,245,245);
+--文本对齐: left;</textarea>
+  <button id="apply-css" type="button">应用</button>
+</section>
+
+<section aria-labelledby="console-title">
+  <h2 id="console-title">控制台</h2>
+  <input id="console-input" type="text" placeholder="help" autocomplete="off">
+  <pre id="console-output" class="console-output"></pre>
+</section>
+
+
+
  </body>
 </html>

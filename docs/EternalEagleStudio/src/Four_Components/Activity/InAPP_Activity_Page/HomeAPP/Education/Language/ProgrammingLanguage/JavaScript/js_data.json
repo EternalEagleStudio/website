@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "updated": "2026-10-27",
+  "title": "JavaScript 使用大全",
+  "color": "#e5c209",
+  "placeholder": "搜索方法、API、语法、说明...",
+  "categories": [
+    { "id": "basics",           "name": "基础与数据类型", "file": "data/basics.json" },
+    { "id": "function",         "name": "函数与作用域",   "file": "data/function.json" },
+    { "id": "array",            "name": "数组与高阶方法", "file": "data/array.json" },
+    { "id": "object",           "name": "对象与类",       "file": "data/object.json" },
+    { "id": "es6plus",          "name": "ES6+ 现代特性",  "file": "data/es6plus.json" },
+    { "id": "async",            "name": "异步与事件循环", "file": "data/async.json" },
+    { "id": "dom",              "name": "DOM与事件",      "file": "data/dom.json" },
+    { "id": "browser",          "name": "网络与存储",     "file": "data/browser.json" },
+    { "id": "regex",            "name": "正则表达式",     "file": "data/regex.json" },
+    { "id": "error-debug",      "name": "错误与调试",     "file": "data/error-debug.json" },
+    { "id": "date-i18n",        "name": "日期与国际化",   "file": "data/date-i18n.json" },
+    { "id": "security",         "name": "安全与防御",     "file": "data/security.json" },
+    { "id": "handwritten",      "name": "手写实现",       "file": "data/handwritten.json" },
+    { "id": "perf",             "name": "性能优化",       "file": "data/perf.json" },
+    { "id": "module-eng",       "name": "模块与工程化",   "file": "data/module-eng.json" },
+    { "id": "design-patterns",  "name": "设计模式",       "file": "data/design-patterns.json" },
+    { "id": "testing",          "name": "测试",           "file": "data/testing.json" }
+  ]
+}

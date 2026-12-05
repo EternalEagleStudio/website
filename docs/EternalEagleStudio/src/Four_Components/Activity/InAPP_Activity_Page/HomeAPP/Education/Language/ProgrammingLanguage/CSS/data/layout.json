@@ -1,0 +1,114 @@
+[
+  {
+    "name": "display 显示方式",
+    "desc": "控制元素的盒模型类型与布局参与方式。",
+    "syn": ".box {\n  display: flex;\n}",
+    "use": "最核心的布局属性，决定了元素是独占一行还是并排显示，以及内部子元素的排版规则。",
+    "parse": "改变 display 会导致页面的重排（Reflow），性能消耗较大。部分元素（如 table）的 display 是默认固定且特殊的。",
+    "props": [
+      {
+        "key": "常用枚举值",
+        "val": "以下是最常用的几种显示模式：",
+        "options": [
+          { "key": "block", "val": "块级元素，独占一行，可设宽高", "syn": "display: block;" },
+          { "key": "inline", "val": "行内元素，不换行，宽高无效", "syn": "display: inline;" },
+          { "key": "inline-block", "val": "行内块元素，不换行但可设宽高", "syn": "display: inline-block;" },
+          { "key": "flex", "val": "弹性盒子，一维布局神器", "syn": "display: flex;" },
+          { "key": "grid", "val": "网格布局，二维行列控制", "syn": "display: grid;" },
+          { "key": "none", "val": "隐藏元素，且不占据空间", "syn": "display: none;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Flex 弹性布局",
+    "desc": "通过 display: flex 激活，为一维布局提供极其强大的空间分配和对齐能力。",
+    "syn": ".container {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}",
+    "use": "适用于导航栏、卡片列表、水平垂直居中、左右两栏自适应等几乎所有现代页面布局。",
+    "parse": "分为容器属性（作用于父元素）和项目属性（作用于子元素）。Flex 容器内的子元素默认会形成 BFC，且 float 属性会失效。",
+    "props": [
+      {
+        "key": "容器属性",
+        "val": "定义在父元素上的属性。",
+        "options": [
+          { "key": "flex-direction", "val": "主轴方向（row / column）", "syn": "flex-direction: row;" },
+          { "key": "justify-content", "val": "主轴对齐方式", "syn": "justify-content: space-between;" },
+          { "key": "align-items", "val": "交叉轴对齐方式", "syn": "align-items: center;" },
+          { "key": "flex-wrap", "val": "是否换行（nowrap / wrap）", "syn": "flex-wrap: wrap;" }
+        ]
+      },
+      {
+        "key": "项目属性",
+        "val": "定义在子元素上的属性。",
+        "options": [
+          { "key": "flex", "val": "复合属性（放大比例 缩小比例 基准宽度）", "syn": "flex: 1 1 auto;" },
+          { "key": "align-self", "val": "覆盖容器的 align-items", "syn": "align-self: flex-end;" },
+          { "key": "order", "val": "改变元素的排列顺序", "syn": "order: 1;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Grid 网格布局",
+    "desc": "通过 display: grid 激活，二维网格布局，同时控制行和列。",
+    "syn": ".grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));\n  gap: 16px;\n}",
+    "use": "适用于复杂的网页大框架布局、图片瀑布流、仪表盘等需要行列精细控制的场景。",
+    "parse": "Grid 是布局的终极方案。fr 是弹性单位，按比例分配剩余空间。repeat 和 minmax 常用于实现无需媒体查询的响应式网格。",
+    "props": [
+      {
+        "key": "常用指令",
+        "val": "定义网格的核心属性。",
+        "options": [
+          { "key": "grid-template-columns", "val": "定义列宽", "syn": "grid-template-columns: 1fr 1fr;" },
+          { "key": "grid-template-rows", "val": "定义行高", "syn": "grid-template-rows: 100px auto;" },
+          { "key": "gap", "val": "行与列之间的间距", "syn": "gap: 20px;" },
+          { "key": "grid-column / row", "val": "子元素跨越的行列", "syn": "grid-column: 1 / 3;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "position 定位机制",
+    "desc": "指定元素在文档中的定位方式。",
+    "syn": ".child {\n  position: absolute;\n  top: 10px;\n  left: 20px;\n}",
+    "use": "常用于悬浮窗、弹窗遮罩、关闭按钮定位、以及“子绝父相”的精准布局。",
+    "parse": "absolute 和 fixed 会脱离文档流。绝对定位（absolute）会寻找最近的非 static 祖先。z-index 只有在定位元素上才生效。",
+    "props": [
+      {
+        "key": "定位类型",
+        "val": "控制元素相对于谁进行偏移：",
+        "options": [
+          { "key": "static", "val": "默认值，无定位", "syn": "position: static;" },
+          { "key": "relative", "val": "相对定位。不脱离文档流，相对自身偏移", "syn": "position: relative;" },
+          { "key": "absolute", "val": "绝对定位。脱离文档流，相对最近的定位祖先偏移", "syn": "position: absolute;" },
+          { "key": "fixed", "val": "固定定位。脱离文档流，相对浏览器视口固定", "syn": "position: fixed;" },
+          { "key": "sticky", "val": "粘性定位。滚动到阈值时变为固定（如吸顶导航）", "syn": "position: sticky; top: 0;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "z-index / overflow",
+    "desc": "z-index 控制重叠元素的层级；overflow 控制溢出元素的裁剪或滚动。",
+    "syn": ".box {\n  z-index: 100;\n  overflow: hidden;\n}",
+    "use": "z-index 用于让弹窗盖住内容。overflow: hidden 常用于清除浮动、隐藏超出容器的图片，或配合 border-radius 裁剪圆角。",
+    "parse": "z-index 仅在 position 非 static 或 flex/grid 子项上生效。overflow 如果设为 auto 或 scroll，会触发 BFC（块级格式化上下文）。",
+    "props": [
+      {
+        "key": "z-index 层级",
+        "val": "数值越大越靠前，可以是负数。",
+        "syn": "z-index: 999;"
+      },
+      {
+        "key": "overflow 溢出",
+        "val": "控制溢出容器边界的内容如何处理。",
+        "options": [
+          { "key": "visible", "val": "默认值，溢出可见", "syn": "overflow: visible;" },
+          { "key": "hidden", "val": "裁剪溢出内容", "syn": "overflow: hidden;" },
+          { "key": "auto", "val": "需要时出现滚动条", "syn": "overflow: auto;" },
+          { "key": "scroll", "val": "始终显示滚动条", "syn": "overflow: scroll;" }
+        ]
+      }
+    ]
+  }
+]

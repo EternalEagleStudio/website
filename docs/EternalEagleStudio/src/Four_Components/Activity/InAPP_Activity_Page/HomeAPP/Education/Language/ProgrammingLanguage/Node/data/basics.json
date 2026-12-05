@@ -1,0 +1,29 @@
+[
+  {
+    "name": "process 进程对象",
+    "desc": "Node.js 的全局对象，提供有关当前 Node.js 进程的信息并对其进行控制。",
+    "syn": "console.log(process.argv);\nconsole.log(process.env.NODE_ENV);\nprocess.exit(0);",
+    "use": "获取命令行参数、读取环境变量、监听进程退出事件、控制当前工作目录。",
+    "parse": "process 是全局可用的，无需 require 引入。它继承自 EventEmitter，可以监听 exit 或 uncaughtException 等事件。",
+    "props": [
+      {
+        "key": "常用属性/方法",
+        "val": "日常开发高频使用的 API。",
+        "options": [
+          { "key": "process.env", "val": "获取环境变量对象（如 process.env.PORT）", "syn": "process.env" },
+          { "key": "process.argv", "val": "获取命令行参数数组（前两项是 node 路径和脚本路径）", "syn": "process.argv" },
+          { "key": "process.cwd()", "val": "获取当前工作目录", "syn": "process.cwd()" },
+          { "key": "process.exit(code)", "val": "结束进程（0 为成功，非 0 为失败）", "syn": "process.exit(1)" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Buffer 缓冲区",
+    "desc": "用于在 TCP 流、文件系统操作等场景中处理二进制数据。",
+    "syn": "const buf = Buffer.from('Hello');\nconsole.log(buf); // <Buffer 48 65 6c 6c 6f>\nconsole.log(buf.toString()); // 'Hello'",
+    "use": "读取文件（未指定编码时）、处理网络请求、图片/视频处理时的底层数据载体。",
+    "parse": "Buffer 类似于整数数组，但分配在 V8 堆外内存中。长度固定，无法调整大小。常用于字符串与二进制之间的互相转换。",
+    "props": []
+  }
+]

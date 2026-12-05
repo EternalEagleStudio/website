@@ -1,0 +1,116 @@
+/**
+ * PaginationUI is a UI component that renders and manages pagination controls.
+ * It handles user interactions (navigation and page size changes), and exposes methods to
+ * toggle visibility of pagination sections and update the state of the pagination controls.
+ *
+ * @private
+ * @class PaginationUI
+ */
+export declare class PaginationUI {
+    #private;
+    /**
+     * Triggers registered local hooks with the given hook name and arguments.
+     */
+    runLocalHooks: (...args: unknown[]) => void;
+    /**
+     * Registers a callback to be executed when the specified local hook fires.
+     */
+    addLocalHook: (hookName: string, callback: Function) => PaginationUI;
+    /**
+     * Initializes the pagination UI by creating DOM elements, applying layout settings, and registering event listeners.
+     */
+    constructor({ rootElement, uiContainer, isRtl, themeName, themeScopeClassName, phraseTranslator, a11yAnnouncer, syncIcon, }: Record<string, unknown>);
+    /**
+     * Creates the pagination UI elements and sets up event listeners.
+     */
+    install(): void;
+    /**
+     * Gets the pagination element.
+     *
+     * @returns {HTMLElement} The pagination element.
+     */
+    getContainer(): HTMLDivElement;
+    /**
+     * Brings the icons in step with the theme after a theme change. An icon whose mapping did not
+     * move is left alone (`syncIcon()` checks the theme's icons revision), so a color-scheme or
+     * density switch rebuilds nothing.
+     */
+    refreshIcons(): void;
+    /**
+     * Gets the focusable elements.
+     *
+     * @returns {HTMLElement[]} The focusable elements.
+     */
+    getFocusableElements(): HTMLElement[];
+    /**
+     * Updates the theme of the pagination container. In a custom `uiContainer` the container gets the theme
+     * engine's scope class beside the theme class, so it follows the grid's `colorScheme` and `density`
+     * (`applyUiContainerTheme()`).
+     *
+     * @param {string | false | undefined} themeName The name of the theme to use.
+     * @param {string} [scopeClassName] The theme engine's scope class for the grid.
+     * @returns {PaginationUI} The instance of the PaginationUI for method chaining.
+     */
+    updateTheme(themeName: string | undefined, scopeClassName?: string): PaginationUI;
+    /**
+     * Gets the height of the pagination container element.
+     *
+     * @returns {number}
+     */
+    getHeight(): number;
+    /**
+     * Updates the state of the pagination UI.
+     *
+     * @param {object} state The pagination state.
+     * @param {number} state.currentPage The current page number.
+     * @param {number} state.totalPages The total number of pages.
+     * @param {number} state.firstVisibleRowIndex The index of the first visible row on the current page.
+     * @param {number} state.lastVisibleRowIndex The index of the last visible row on the current page.
+     * @param {number} state.totalRenderedRows The total number of renderable rows.
+     * @param {Array<number | 'auto'>} state.pageSizeList The list of available page sizes.
+     * @param {number} state.pageSize The current page size.
+     * @param {boolean} state.autoPageSize Indicates if the page size is set to 'auto'.
+     * @param {number} [state.counterStartRow] Optional 1-based start row for the counter (e.g. dataProvider mode).
+     * @param {number} [state.counterEndRow] Optional 1-based end row for the counter (e.g. dataProvider mode).
+     * @returns {PaginationUI} The instance of the PaginationUI for method chaining.
+     */
+    updateState({ currentPage, totalPages, firstVisibleRowIndex, lastVisibleRowIndex, totalRenderedRows, pageSizeList, pageSize, autoPageSize, counterStartRow, counterEndRow, }: Record<string, unknown>): PaginationUI;
+    /**
+     * Sets the visibility of the page size section.
+     *
+     * @param {boolean} isVisible True to show the page size section, false to hide it.
+     * @returns {PaginationUI} The instance of the PaginationUI for method chaining.
+     */
+    setPageSizeSectionVisibility(isVisible: boolean): PaginationUI;
+    /**
+     * Sets the visibility of the page counter section.
+     *
+     * @param {boolean} isVisible True to show the page size section, false to hide it.
+     * @returns {PaginationUI} The instance of the PaginationUI for method chaining.
+     */
+    setCounterSectionVisibility(isVisible: boolean): PaginationUI;
+    /**
+     * Sets the visibility of the page navigation section.
+     *
+     * @param {boolean} isVisible True to show the page size section, false to hide it.
+     * @returns {PaginationUI} The instance of the PaginationUI for method chaining.
+     */
+    setNavigationSectionVisibility(isVisible: boolean): PaginationUI;
+    /**
+     * Removes the pagination UI elements from the DOM and clears the refs. Without a custom
+     * `uiContainer` it also takes the `htPagination` marker off the root wrapper, which
+     * `#updateContainerVisibility()` adds while a section is visible.
+     */
+    destroy(): void;
+    /**
+     * Keeps an empty block in the table holder while the grid has no rows to draw, so a root whose
+     * height is free does not collapse to its column headers and leave the pager touching them.
+     * Removes the block as soon as it is not needed, and does not add it while every section of the
+     * pager is hidden, because then there is no pager to separate from the headers. A later change
+     * of the pager's visibility applies the same request again.
+     *
+     * @param {HTMLElement} holder The table holder.
+     * @param {boolean} needed Whether the grid should reserve the body space now.
+     */
+    syncEmptyBodyReserve(holder: HTMLElement, needed: boolean): void;
+}

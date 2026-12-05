@@ -1,0 +1,1 @@
+export * from './columnProp.js';

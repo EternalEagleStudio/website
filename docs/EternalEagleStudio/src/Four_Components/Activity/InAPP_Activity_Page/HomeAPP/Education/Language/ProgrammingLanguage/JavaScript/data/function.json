@@ -1,0 +1,117 @@
+[
+  {
+    "name": "闭包 (Closure)",
+    "desc": "函数与其词法作用域的组合。函数能够记住并访问定义时所在的词法作用域，即使在该作用域之外执行。",
+    "syn": "function makeCounter() {\n  let count = 0;\n  return function() {\n    return ++count;\n  };\n}\nconst counter = makeCounter();\ncounter(); // 1\ncounter(); // 2",
+    "use": "用于封装私有变量、实现防抖节流等高阶函数、模块化开发、以及 once 只执行一次的工具函数。",
+    "parse": "闭包会让外层函数的变量常驻内存、不被垃圾回收，滥用可能导致内存泄漏。循环中用 var 声明并创建闭包会共享同一个变量，需用 let 或 IIFE 隔离。",
+    "props": []
+  },
+  {
+    "name": "this 指向规则",
+    "desc": "this 的指向在函数被调用时确定，取决于调用方式，而非定义位置（箭头函数除外）。",
+    "syn": "const obj = {\n  name: 'A',\n  say() { console.log(this.name); }\n};\nobj.say(); // 'A'\nconst fn = obj.say;\nfn();      // undefined（严格模式）",
+    "use": "箭头函数没有自己的 this，继承外层作用域的 this，适合用在回调中。需要固定 this 时用 bind 或箭头函数。",
+    "parse": "普通函数：默认指向 window（严格模式为 undefined）；作为对象方法调用指向该对象；通过 new 调用指向新实例；通过 call/apply/bind 显式指定。优先级：new > bind > 方法调用 > 默认。",
+    "props": [
+      {
+        "key": "绑定方式",
+        "val": "显式改变 this 指向：",
+        "options": [
+          { "key": "call", "val": "立即执行，参数逐个传入", "syn": "fn.call(obj, a, b)" },
+          { "key": "apply", "val": "立即执行，参数以数组传入", "syn": "fn.apply(obj, [a, b])" },
+          { "key": "bind", "val": "返回绑定了 this 的新函数，不会立即执行", "syn": "const newFn = fn.bind(obj);" },
+          { "key": "箭头函数", "val": "无法被 call/apply/bind 改变 this", "syn": "const f = () => this;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "防抖与节流",
+    "desc": "控制高频事件（scroll、input、resize、mousemove）触发频率的性能优化手段。",
+    "syn": "// 防抖：停止触发 n 毫秒后才执行\nfunction debounce(fn, delay = 300) {\n  let timer;\n  return function(...args) {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn.apply(this, args), delay);\n  };\n}\n\n// 节流：每 n 毫秒最多执行一次\nfunction throttle(fn, wait = 300) {\n  let last = 0;\n  return function(...args) {\n    const now = Date.now();\n    if (now - last >= wait) {\n      last = now;\n      fn.apply(this, args);\n    }\n  };\n}",
+    "use": "防抖常用于搜索框实时联想、窗口 resize、表单校验；节流常用于滚动加载、拖拽、按钮防连点。",
+    "parse": "防抖依赖 setTimeout 不断重置定时器（最后一次触发后延时执行）；节流通过时间戳或定时器保证固定频率执行（首次立即或末次补执行可配置）。两者都要用 apply 保持 this 和参数。",
+    "props": []
+  },
+  {
+    "name": "箭头函数",
+    "desc": "ES6 语法糖，用 => 定义函数，语法更简洁，但行为与普通函数有本质区别。",
+    "syn": "const add = (a, b) => a + b;\nconst obj = () => ({ a: 1 }); // 返回对象需用括号包裹\n[1, 2].map(x => x * 2);",
+    "use": "适合作为短小的回调函数；在需要保留外层 this 的场景（类方法内的事件回调）尤为方便。",
+    "parse": "箭头函数没有自己的 this、arguments、super、new.target，不能用作构造函数（不能 new）。箭头函数不能用作生成器（没有 yield）。单表达式可省略 return 和花括号；返回对象字面量必须加括号。",
+    "props": []
+  },
+  {
+    "name": "作用域链与变量提升",
+    "desc": "JS 采用词法作用域（定义时确定），查找变量时沿作用域链由内向外查找。",
+    "syn": "var a = 1;\nfunction outer() {\n  var b = 2;\n  function inner() {\n    console.log(a, b); // 沿作用域链查找\n  }\n  inner();\n}",
+    "use": "理解变量在哪一层可见、为什么内层函数能访问外层变量，是掌握闭包和模块化的前提。",
+    "parse": "作用域分为全局、函数、块级（let/const）。var 的声明会提升到函数顶部并初始化为 undefined，赋值留在原地；函数声明整体提升，可先调用后定义；let/const 提升但处于 TDZ，声明前访问报错。",
+    "props": []
+  },
+  {
+    "name": "柯里化与偏函数",
+    "desc": "柯里化（Currying）把接收多个参数的函数转换为一系列单参数函数；偏函数（Partial）固定部分参数。",
+    "syn": "function curry(fn) {\n  return function curried(...args) {\n    return args.length >= fn.length\n      ? fn.apply(this, args)\n      : (...next) => curried.apply(this, [...args, ...next]);\n  };\n}\nconst add = curry((a, b, c) => a + b + c);\nadd(1)(2)(3); // 6",
+    "use": "用于参数复用、延迟执行、函数组合（compose/pipe），是函数式编程的基础工具。",
+    "parse": "fn.length 表示函数期望的形参个数（不含默认值和剩余参数）。柯里化返回的新函数保持原 this 需要 apply。过度柯里化会降低可读性，业务中更常用 bind 做偏函数。",
+    "props": []
+  },
+  {
+    "name": "参数：默认值 / 剩余参数 / arguments",
+    "desc": "函数参数的三种收集与兜底方式。",
+    "syn": "function f(a = 1, ...rest) {\n  return [a, rest, arguments.length];\n}\nf(undefined, 2, 3); // [1, [2, 3], 3]",
+    "use": "默认值用于可选参数兜底（只有传 undefined 才生效）；剩余参数把多余实参收集为真数组；arguments 是老写法，现代代码不建议使用。",
+    "parse": "默认参数只在实参为 undefined 时生效，传 null 不生效。剩余参数必须是最后一个形参，且是真数组，可直接用 map。arguments 是类数组对象，箭头函数中不存在。默认参数会形成独立作用域，且改变函数 length。",
+    "props": []
+  },
+  {
+    "name": "IIFE 立即执行函数",
+    "desc": "Immediately Invoked Function Expression，定义后立刻执行的函数表达式。",
+    "syn": "(function() {\n  var privateVar = 'only inside';\n  console.log(privateVar);\n})();\n\n(() => {\n  console.log('arrow iife');\n})();",
+    "use": "用于创建独立作用域、避免污染全局；在 ES Module 普及前是模块化（UMD）的基础。",
+    "parse": "函数声明后直接加 () 会语法错误，必须先转成表达式：用括号包裹、前面加 ! 或 + 号。ES6 之后可用块级作用域 {} + let/const 或模块替代，IIFE 的使用场景已大幅减少。",
+    "props": []
+  },
+  {
+    "name": "递归与尾调用",
+    "desc": "函数调用自身即递归。尾调用是函数最后一步返回另一个函数调用，ES6 规范曾提出尾调用优化（TCO），但浏览器支持有限。",
+    "syn": "function factorial(n, acc = 1) {\n  if (n <= 1) return acc;\n  return factorial(n - 1, n * acc); // 尾调用形式\n}\n\n// 用循环替代深递归，避免栈溢出\nfunction sum(arr) {\n  let s = 0;\n  for (const x of arr) s += x;\n  return s;\n}",
+    "use": "树形结构遍历、分治算法、深拷贝、目录扫描。业务代码优先考虑用循环或迭代器替代深递归，避免 RangeError: Maximum call stack size exceeded。",
+    "parse": "每次递归都会压入新栈帧，递归深度过大会栈溢出（V8 约 1 万层）。尾调用优化在浏览器中基本未实现（Safari 部分支持），Node 默认也未开启，不能依赖。可用显式栈、while 循环或 trampoline 模式改写。",
+    "props": []
+  },
+  {
+    "name": "函数组合 compose / pipe",
+    "desc": "把多个单参数函数组合成一个函数，数据依次流经它们。compose 从右到左，pipe 从左到右。",
+    "syn": "const compose = (...fns) => x => fns.reduceRight((v, f) => f(v), x);\nconst pipe    = (...fns) => x => fns.reduce((v, f) => f(v), x);\n\nconst trim = s => s.trim();\nconst upper = s => s.toUpperCase();\npipe(trim, upper)('  hi  '); // 'HI'\ncompose(upper, trim)('  hi  '); // 'HI'",
+    "use": "数据清洗流水线、Redux 中间件、表单校验链、函数式编程的基础设施。",
+    "parse": "组合要求每个函数只接收一个参数且返回一个值（一元函数），多参数函数需先柯里化或部分应用。异步场景可用 pipe 配合 Promise 链。组合顺序要写清楚，否则容易混淆 compose 和 pipe 的方向。",
+    "props": []
+  },
+  {
+    "name": "函数记忆化 memoize",
+    "desc": "缓存函数的计算结果，相同入参直接返回缓存，避免重复计算。",
+    "syn": "function memoize(fn, resolver = JSON.stringify) {\n  const cache = new Map();\n  return function(...args) {\n    const key = resolver(args);\n    if (cache.has(key)) return cache.get(key);\n    const result = fn.apply(this, args);\n    cache.set(key, result);\n    return result;\n  };\n}\n\nconst slowFib = n => n <= 1 ? n : slowFib(n - 1) + slowFib(n - 2);\nconst fastFib = memoize(slowFib, a => a[0]);",
+    "use": "纯函数且计算昂贵的场景：斐波那契、树形结构解析、正则编译、React 的 useMemo / reselect 选择器。",
+    "parse": "记忆化要求函数是纯函数（相同输入必然相同输出），否则缓存会返回过期结果。默认用 JSON.stringify 做 key 存在顺序敏感和循环引用问题，对象参数应传入自定义 resolver。缓存需要清理策略（LRU 或 WeakMap）避免内存无限增长。",
+    "props": []
+  },
+  {
+    "name": "纯函数与副作用",
+    "desc": "纯函数：相同输入必然返回相同输出，且不修改外部状态。副作用：函数对外部世界产生了可观察的影响。",
+    "syn": "// 纯函数\nconst add = (a, b) => a + b;\nconst push = (arr, x) => [...arr, x]; // 返回新数组\n\n// 有副作用\nlet count = 0;\nfunction inc() { count++; }           // 修改外部变量\nfunction log(x) { console.log(x); }    // I/O\nfunction rand() { return Math.random(); } // 不确定",
+    "use": "把副作用集中到边界层（事件处理、网络请求、DOM 操作），核心业务逻辑尽量写成纯函数，便于测试、缓存与组合。",
+    "parse": "纯函数天然可缓存（memoize）、可并行、易测试，且不会因为调用顺序不同产生不同结果。完全无副作用的程序没有意义，关键是把副作用隔离和显式化。React 的函数组件要求渲染阶段是纯函数，副作用放到 useEffect 中。",
+    "props": []
+  },
+  {
+    "name": "高阶函数 (HOF)",
+    "desc": "接收函数作为参数，或返回函数的函数。它是回调、装饰器、柯里化、防抖节流等一切函数式工具的共同基础。",
+    "syn": "// 接收函数\n[1, 2, 3].map(x => x * 2);\nsetTimeout(() => {}, 1000);\n\n// 返回函数\nfunction once(fn) {\n  let done = false, ret;\n  return function(...args) {\n    if (!done) { done = true; ret = fn.apply(this, args); }\n    return ret;\n  };\n}\n\nconst pay = once(charge);\npay(); pay(); // 只执行一次\n\n// 同时接收并返回\nconst withRetry = fn => async (...args) => {\n  for (let i = 0; i < 3; i++) {\n    try { return await fn(...args); } catch (e) { if (i === 2) throw e; }\n  }\n};",
+    "use": "回调、事件处理、数组方法、debounce/throttle、once、memoize、withRetry、React 高阶组件、中间件。",
+    "parse": "高阶函数是函数作为一等公民的直接体现。返回函数时要正确转发 this 和参数（用 apply 或箭头函数），否则在类方法或对象方法中会丢失上下文。once 用闭包保存状态，多个调用共享同一个 done，注意不要复用到不同逻辑上。高阶函数会多一层调用栈，热点路径上需权衡可读性与性能。",
+    "props": []
+  }
+]

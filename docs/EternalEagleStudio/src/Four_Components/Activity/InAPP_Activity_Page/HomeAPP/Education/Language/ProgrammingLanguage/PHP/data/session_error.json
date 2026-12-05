@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Session 会话控制",
+    "desc": "在服务器端保存用户状态，用于实现登录、购物车等功能。",
+    "syn": "session_start();\n$_SESSION['user_id'] = 1;\n\n// 退出登录\nunset($_SESSION['user_id']);\n// 或销毁所有\nsession_destroy();",
+    "use": "用户认证、保存验证码、跨页面传递一次性提示消息。",
+    "parse": "必须在使用 $_SESSION 之前调用 session_start()。Session 实际上依赖客户端的 Cookie（通常是 PHPSESSID）来标识用户。",
+    "props": []
+  },
+  {
+    "name": "异常处理 (Try / Catch / Finally)",
+    "desc": "结构化地捕获和处理代码运行时发生的错误。",
+    "syn": "try {\n  throw new Exception('发生错误');\n} catch (Exception $e) {\n  echo $e->getMessage();\n} finally {\n  // 总会执行的代码（如关闭数据库连接）\n}",
+    "use": "替代传统的 if/else 错误判断，用于处理可能失败的复杂操作（如网络请求、数据库操作）。",
+    "parse": "Throwable 是 PHP 7 引入的顶级错误接口，Exception 和 Error 都继承自它。捕获 Throwable 可以同时拦截异常和致命错误。",
+    "props": []
+  }
+]

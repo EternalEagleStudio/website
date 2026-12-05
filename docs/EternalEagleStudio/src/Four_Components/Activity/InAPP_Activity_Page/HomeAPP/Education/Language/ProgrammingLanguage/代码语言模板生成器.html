@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网页语言速查大全 · 页面生成器</title>
+<style>
+  :root{
+	--bg:#0e1120; --card1:#1b2040; --card2:#161a33; --line:#2a3159;
+	--text:#e8ecff; --muted:#8f99c0; --c:#22d3ee;
+	--ok:#34d399; --warn:#f59e0b; --err:#f87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+	font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+	background:var(--bg); color:var(--text);
+	padding:20px; padding-bottom:80px; line-height:1.6;
+  }
+  header{text-align:center; margin-bottom:22px;}
+  header h1{font-size:24px; font-weight:800; color:var(--c);}
+  header p{font-size:13px; color:var(--muted); margin-top:4px;}
+
+  .panel{
+	max-width:1280px; margin:0 auto 18px;
+	background:linear-gradient(180deg,var(--card1),var(--card2));
+	border:1px solid var(--line); border-radius:14px;
+	padding:18px; position:relative; overflow:hidden;
+  }
+  .panel::before{
+	content:""; position:absolute; left:0; right:0; top:0; height:3px; background:var(--c);
+  }
+  .panel-head{
+	display:flex; align-items:center; gap:12px;
+	margin-bottom:14px; flex-wrap:wrap;
+  }
+  .panel-head h2{font-size:15px; color:var(--c); font-weight:800;}
+  .status{font-size:12px; color:var(--muted);}
+  .status .ok{color:var(--ok);}
+  .status .miss{color:var(--warn);}
+
+  details summary{
+	cursor:pointer; color:var(--muted); font-size:13px;
+	margin-bottom:10px; user-select:none;
+  }
+  details summary:hover{color:var(--text);}
+
+  textarea#tpl{
+	width:100%; min-height:360px; resize:vertical;
+	background:#0b0e1f; color:#9dffc8;
+	border:1px solid #232a4d; border-radius:10px;
+	padding:12px; font-family:Consolas,Monaco,monospace;
+	font-size:12px; line-height:1.55; outline:none;
+  }
+  textarea#tpl:focus{border-color:var(--c);}
+
+  .table-wrap{overflow-x:auto; border-radius:10px; -webkit-overflow-scrolling: touch;}
+  table#cfgTable{
+	width:100%; border-collapse:collapse; font-size:13px; min-width:1180px;
+  }
+  #cfgTable th{
+	text-align:left; font-size:12px; color:var(--muted);
+	font-weight:600; padding:8px 6px;
+	border-bottom:1px solid var(--line); white-space:nowrap;
+  }
+  #cfgTable td{
+	padding:5px 6px; border-bottom:1px solid rgba(255,255,255,.04);
+	vertical-align:middle;
+  }
+  #cfgTable tr:hover td{background:rgba(255,255,255,.02);}
+  #cfgTable input[type=text]{
+	width:100%; min-width:90px; padding:6px 9px; border-radius:7px;
+	border:1px solid var(--line); background:rgba(255,255,255,.04);
+	color:var(--text); font-size:12.5px; outline:none;
+	font-family:inherit;
+  }
+  #cfgTable input[type=text]:focus{border-color:var(--c);}
+  .cell-color{display:flex; align-items:center; gap:6px;}
+  .cell-color input[type=color]{
+	width:34px; height:28px; border:1px solid var(--line);
+	border-radius:7px; background:transparent; cursor:pointer; padding:2px;
+  }
+  .cell-color code{font-size:11.5px; color:var(--muted);}
+  .cell-ops{white-space:nowrap;}
+
+  .btn{
+	border:1px solid var(--line); background:rgba(255,255,255,.06);
+	color:var(--text); padding:8px 14px; border-radius:9px;
+	font-size:13px; cursor:pointer; font-family:inherit;
+	transition:.15s;
+  }
+  .btn:hover{background:rgba(255,255,255,.12); border-color:var(--c);}
+  .btn.primary{
+	background:var(--c); border-color:var(--c);
+	color:#04141a; font-weight:800;
+  }
+  .btn.primary:hover{filter:brightness(1.12);}
+  .btn.ghost{background:transparent;}
+  .btn.mini{padding:4px 9px; font-size:11.5px; border-radius:7px;}
+  .btn.danger:hover{border-color:var(--err); color:var(--err);}
+
+  .actions{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+  .chk{font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;}
+  .chk input{cursor:pointer;}
+
+  .hint{
+	font-size:12.5px; color:var(--muted); margin-top:12px;
+	border-left:2px solid var(--line); padding-left:10px;
+  }
+  .hint code{color:#9dffc8; background:rgba(255,255,255,.05); padding:1px 5px; border-radius:4px;}
+
+  iframe#preview{
+	width:100%; height:660px; border:1px solid var(--line);
+	border-radius:10px; background:#fff; display:block;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>页面生成器</h1>
+  <p>改模板 + 改配置 → 一键生成多份 HTML → 打包 ZIP 下载</p>
+</header>
+
+<section class="panel">
+  <div class="panel-head">
+	<h2>① HTML 模板（唯一一份）</h2>
+	<span id="phStatus" class="status"></span>
+	<button id="resetTpl" class="btn ghost" style="margin-left:auto;">恢复默认模板</button>
+  </div>
+
+  <details open>
+	<summary>点击展开 / 收起模板源码（共 <span id="tplLen">0</span> 字符）</summary>
+	<textarea id="tpl" spellcheck="false"></textarea>
+  </details>
+
+  <p class="hint">
+	支持的占位符：<code>{{TITLE}}</code> 标题 ·
+	<code>{{COLOR}}</code> 主题色 ·
+	<code>{{DATA_FILE}}</code> 数据文件名 ·
+	<code>{{PLACEHOLDER}}</code> 搜索框提示语。
+	生成时会把每一行的配置代入这 4 个占位符。
+  </p>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+	<h2>② 生成配置</h2>
+	<button id="addRow" class="btn ghost" style="margin-left:auto;">+ 添加一行</button>
+  </div>
+  <div class="table-wrap">
+	<table id="cfgTable">
+	  <thead>
+		<tr>
+		  <th style="width:52px;">启用</th>
+		  <th style="width:190px;">输出路径（ZIP 内）</th>
+		  <th style="width:180px;">标题</th>
+		  <th style="width:130px;">主题色</th>
+		  <th style="width:150px;">数据文件</th>
+		  <th style="width:200px;">搜索占位符</th>
+		  <th style="width:170px;">操作</th>
+		</tr>
+	  </thead>
+	  <tbody></tbody>
+	</table>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+	<h2>③ 生成与下载</h2>
+  </div>
+  <div class="actions">
+	<button id="btnZip" class="btn primary">📦 打包 ZIP 下载</button>
+	<button id="btnAll" class="btn">⬇ 逐个下载全部</button>
+	<label class="chk"><input type="checkbox" id="withJson" checked> 同时生成 JSON 清单模板</label>
+  </div>
+  <p class="hint">
+	⚠️ 注意：由于新版架构使用了「清单 + 分片」，打包生成的 ZIP 中，JSON 文件默认内容为 <code>[]</code> 空数组作为占位。请部署后根据说明书，自行将其改写为清单对象，并新建 <code>data/</code> 文件夹放入分片数据。
+  </p>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+	<h2>④ 预览</h2>
+	<span id="previewName" class="status">未选择（点击上方任意行“预览”）</span>
+  </div>
+  <iframe id="preview" title="预览"></iframe>
+</section>
+
+<!-- =========================================================
+	 默认模板（新架构版：已修复移动端长文本挤压、撑破边框问题）
+	 注意：所有 </script> 必须写成 <\/script>
+	 ========================================================= -->
+<script type="text/plain" id="defaultTpl">
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}}</title>
+<style>
+  :root{
+	--bg:#0e1120;
+	--card1:#1b2040;
+	--card2:#161a33;
+	--line:#2a3159;
+	--text:#e8ecff;
+	--muted:#8f99c0;
+	--c:{{COLOR}};
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+	font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+	background:var(--bg);
+	color:var(--text);
+	padding:20px;
+	padding-bottom:60px;
+	line-height:1.6;
+  }
+  header{text-align:center; margin-bottom:20px;}
+  header h1{font-size:24px; font-weight:800; color:var(--c);}
+  .search-box{max-width:600px; margin:0 auto 20px; position:relative;}
+  .search-box input{
+	width:100%;
+	padding:12px 16px 12px 40px;
+	border-radius:11px;
+	border:1px solid var(--line);
+	background:rgba(255,255,255,.04);
+	color:var(--text);
+	outline:none;
+  }
+  .search-box::before{
+	content:"🔍";
+	position:absolute;
+	left:14px;
+	top:50%;
+	transform:translateY(-50%);
+  }
+  .cat-bar{
+	max-width:1280px;
+	margin:0 auto 18px;
+	display:flex;
+	flex-wrap:wrap;
+	gap:8px;
+  }
+  .cat-btn{
+	font-family:inherit;
+	font-size:12.5px;
+	cursor:pointer;
+	padding:6px 12px;
+	border-radius:999px;
+	border:1px solid var(--line);
+	background:rgba(255,255,255,.04);
+	color:var(--muted);
+	transition:.15s;
+  }
+  .cat-btn b{font-weight:700; opacity:.65; margin-left:2px;}
+  .cat-btn:hover{color:var(--text); border-color:var(--c);}
+  .cat-btn.active{
+	background:var(--c);
+	border-color:var(--c);
+	color:#04141a;
+	font-weight:800;
+  }
+  .cat-btn.active b{opacity:.85;}
+  .cards{
+	max-width:1280px;
+	margin:0 auto;
+	display:grid;
+	grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+	gap:18px;
+  }
+  .card{
+	background:linear-gradient(180deg,var(--card1),var(--card2));
+	border:1px solid var(--line);
+	border-radius:14px;
+	padding:18px;
+	display:flex;
+	flex-direction:column;
+	gap:11px;
+	position:relative;
+	overflow:hidden;
+	min-width: 0; /* 修复 Grid 溢出 */
+  }
+  .card::before{
+	content:"";
+	position:absolute;
+	left:0;right:0;top:0;
+	height:3px;
+	background:var(--c);
+  }
+  .cat-badge{
+	position:absolute;
+	top:12px;
+	right:14px;
+	font-size:10.5px;
+	letter-spacing:.3px;
+	color:var(--c);
+	background:rgba(255,255,255,.06);
+	border:1px solid var(--line);
+	border-radius:999px;
+	padding:1px 8px;
+  }
+  .card h3{font-size:15.5px; color:#fff;}
+  .desc{font-size:13.5px; color:#c8cff0;}
+  
+  /* 主字段容器 */
+  .f{display:flex; gap:8px; font-size:13px; align-items:flex-start;}
+  .f .k{
+	font-size:11.5px;
+	color:var(--muted);
+	background:rgba(255,255,255,.06);
+	border-radius:6px;
+	padding:2px 7px;
+	margin-top:2px;
+	white-space:nowrap;
+  }
+  .f .v{flex:1; color:#b9c2e8; min-width: 0; word-break: break-word;}
+  
+  /* 核心代码块 */
+  .code{
+	display:block;
+	font-family:monospace;
+	font-size:12.3px;
+	background:#0b0e1f;
+	border:1px solid #232a4d;
+	border-radius:8px;
+	padding:9px 11px;
+	color:#9dffc8;
+	white-space:pre-wrap;
+	width:100%;
+	word-break: break-all;
+  }
+  
+  /* 属性分组大盒子 */
+  .props-box{
+	background:rgba(0,0,0,0.2);
+	border-radius:8px;
+	padding:12px;
+	border:1px dashed var(--line);
+	min-width: 0;
+  }
+  .props-title{
+	font-size:12px;
+	color:var(--c);
+	margin-bottom:10px;
+	font-weight:bold;
+	border-bottom:1px solid rgba(255,255,255,0.05);
+	padding-bottom:5px;
+  }
+  
+  /* 单个属性项 */
+  .prop-item{margin-bottom:14px; min-width: 0;}
+  .prop-item:last-child{margin-bottom:0;}
+  
+  /* 属性头部（修复长标题挤压问题） */
+  .prop-head{
+	display:flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	font-size:12.5px;
+	margin-bottom:6px;
+	line-height:1.5;
+	min-width: 0;
+  }
+  .prop-key{
+	font-family:monospace;
+	color:#9dffc8;
+	background:rgba(255,255,255,0.1);
+	padding:0 6px;
+	border-radius:4px;
+	flex: 0 1 auto;
+	max-width: 100%;
+	word-break: break-word;
+  }
+  .prop-val{
+	flex: 1 1 180px; /* 核心修复：右侧文本最小宽度 180px，不够就自动换行 */
+	color:#b9c2e8; 
+	min-width: 0; 
+	word-break: break-word;
+  }
+  
+  .prop-code{
+	display:block;
+	font-family:monospace;
+	font-size:11.5px;
+	background:#0b0e1f;
+	border:1px solid #232a4d;
+	border-radius:6px;
+	padding:4px 8px;
+	color:#e5c209;
+	white-space:pre-wrap;
+	word-break: break-all;
+	margin-top:4px;
+  }
+  
+  /* 嵌套选项列表 */
+  .options-box{
+	margin-top:6px;
+	padding-left:10px;
+	border-left:2px solid var(--line);
+	display:flex;
+	flex-direction:column;
+	gap:6px;
+	min-width: 0;
+  }
+  .option-item{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:flex-start;
+	gap:6px;
+	min-width: 0;
+  }
+  .opt-key{
+	font-family:monospace;
+	font-size:11px;
+	color:#ff9f43;
+	font-weight:bold;
+	flex: 0 1 auto;
+	max-width: 100%;
+	word-break: break-word;
+  }
+  .opt-val{
+	font-size:12px; 
+	color:var(--muted); 
+	flex: 1 1 120px; /* 核心修复 */
+	min-width: 0; 
+	word-break: break-word;
+  }
+  .opt-code{
+	font-family:monospace;
+	font-size:11px;
+	color:#9dffc8;
+	background:rgba(255,255,255,0.03);
+	padding:1px 4px;
+	border-radius:3px;
+	white-space:pre-wrap;
+	word-break: break-all;
+	max-width: 100%;
+	flex: 0 1 auto;
+  }
+  .empty{text-align:center; padding:40px; color:var(--muted); grid-column:1/-1;}
+</style>
+</head>
+<body>
+<header><h1>{{TITLE}}</h1></header>
+<div class="search-box">
+  <input type="text" id="search" placeholder="{{PLACEHOLDER}}" autocomplete="off">
+</div>
+
+<div class="cat-bar" id="catBar"></div>
+<main class="cards" id="grid"><div class="empty">正在加载数据...</div></main>
+
+<script>
+const grid     = document.getElementById("grid");
+const searchEl = document.getElementById("search");
+const catBar   = document.getElementById("catBar");
+
+const esc = (s) => String(s)
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;");
+
+const MANIFEST_URL = "{{DATA_FILE}}";
+
+let DATA      = [];
+let CATS      = [];
+let activeCat = "";
+
+async function fetchJSON(url) {
+  const res = await fetch(url, { cache: "no-cache" });
+  if (!res.ok) throw new Error(url + " → HTTP " + res.status);
+  return res.json();
+}
+
+async function loadData() {
+  let manifest;
+  try {
+	manifest = await fetchJSON(MANIFEST_URL);
+  } catch (e) {
+	grid.innerHTML = '<div class="empty">清单加载失败：' + esc(e.message) +
+	  '<br><small>请确认通过 HTTP 服务器访问，而非 file://</small></div>';
+	return;
+  }
+
+  /* 兼容旧版：JSON 仍是数组（预览模式下走这里） */
+  if (Array.isArray(manifest)) {
+	DATA = manifest.map(it => Object.assign({}, it, { __cat: "", __catName: "" }));
+	catBar.style.display = "none";
+	render();
+	return;
+  }
+
+  CATS = Array.isArray(manifest.categories) ? manifest.categories : [];
+  if (!CATS.length) {
+	grid.innerHTML = '<div class="empty">清单格式不正确：缺少 categories 数组</div>';
+	return;
+  }
+
+  const results = await Promise.allSettled(
+	CATS.map(c => fetchJSON(c.file).then(arr => ({ c, arr })))
+  );
+
+  const buf = [], failed = [];
+  results.forEach((r, i) => {
+	const c = CATS[i];
+	if (r.status !== "fulfilled") {
+	  failed.push(c.name + "（" + c.file + "）");
+	  return;
+	}
+	const arr = Array.isArray(r.value.arr) ? r.value.arr : [];
+	arr.forEach(item => {
+	  if (!item || !item.name) return;
+	  buf.push(Object.assign({}, item, {
+		__cat: c.id || c.file,
+		__catName: c.name || ""
+	  }));
+	});
+  });
+
+  DATA = buf;
+  renderCatBar();
+  render();
+
+  if (failed.length) {
+	const tip = document.createElement("div");
+	tip.className = "empty";
+	tip.style.padding = "12px 0";
+	tip.textContent = "以下分类加载失败，其余已正常显示：" + failed.join("、");
+	grid.prepend(tip);
+  }
+}
+
+function renderCatBar() {
+  if (!CATS.length) { catBar.style.display = "none"; return; }
+  catBar.innerHTML =
+	'<button class="cat-btn active" data-cat="">全部 <b>' + DATA.length + '</b></button>' +
+	CATS.map(c => {
+	  const id = c.id || c.file;
+	  const n  = DATA.filter(d => d.__cat === id).length;
+	  return '<button class="cat-btn" data-cat="' + esc(id) + '">' +
+			 esc(c.name) + ' <b>' + n + '</b></button>';
+	}).join("");
+
+  catBar.querySelectorAll(".cat-btn").forEach(btn => {
+	btn.addEventListener("click", () => {
+	  activeCat = btn.dataset.cat;
+	  catBar.querySelectorAll(".cat-btn")
+			.forEach(b => b.classList.toggle("active", b === btn));
+	  render();
+	});
+  });
+}
+
+function cardHTML(item) {
+  let propsHTML = '';
+  if (item.props && item.props.length > 0) {
+	propsHTML = `<div class="props-box">
+	  <div class="props-title">属性/子值分组</div>
+	  ${item.props.map(p => {
+		let optionsHTML = '';
+		if (p.options && p.options.length > 0) {
+		  optionsHTML = `<div class="options-box">
+			${p.options.map(opt => `
+			  <div class="option-item">
+				<span class="opt-key">${esc(opt.key)}</span>
+				<span class="opt-val">${esc(opt.val)}</span>
+				${opt.syn ? `<code class="opt-code">${esc(opt.syn)}</code>` : ''}
+			  </div>
+			`).join('')}
+		  </div>`;
+		}
+		return `<div class="prop-item">
+		  <div class="prop-head">
+			<span class="prop-key">${esc(p.key)}</span>
+			<span class="prop-val">${esc(p.val)}</span>
+		  </div>
+		  ${p.syn ? `<code class="prop-code">${esc(p.syn)}</code>` : ''}
+		  ${optionsHTML}
+		</div>`;
+	  }).join('')}
+	</div>`;
+  }
+
+  const badge = item.__catName
+	? `<span class="cat-badge">${esc(item.__catName)}</span>` : '';
+
+  return `<article class="card">
+	${badge}
+	<h3>${esc(item.name)}</h3>
+	<p class="desc">${esc(item.desc)}</p>
+	<div class="f">
+	  <span class="k">语法/赋值</span>
+	  <div class="v"><code class="code">${esc(item.syn)}</code></div>
+	</div>
+	<div class="f">
+	  <span class="k">如何使用</span>
+	  <div class="v">${esc(item.use)}</div>
+	</div>
+	${propsHTML}
+	<div class="f">
+	  <span class="k">解析说明</span>
+	  <div class="v">${esc(item.parse)}</div>
+	</div>
+  </article>`;
+}
+
+function render() {
+  const kw = searchEl.value.trim().toLowerCase();
+  const list = DATA.filter(item => {
+	if (activeCat && item.__cat !== activeCat) return false;
+
+	const propsText = item.props ? item.props.map(p => {
+	  const optsText = p.options
+		? p.options.map(o => o.key + o.val + (o.syn || "")).join(" ")
+		: "";
+	  return p.key + p.val + (p.syn || "") + optsText;
+	}).join(" ") : "";
+
+	return !kw || [
+	  item.name, item.desc, item.syn, item.use, item.parse, propsText
+	].join(" ").toLowerCase().includes(kw);
+  });
+
+  grid.innerHTML = list.length
+	? list.map(cardHTML).join("")
+	: '<div class="empty">没有找到匹配结果</div>';
+}
+
+let timer = null;
+searchEl.addEventListener("input", () => {
+  clearTimeout(timer);
+  timer = setTimeout(render, 200);
+});
+
+loadData();
+<\/script>
+</body>
+</html>
+</script>
+
+<!-- ================= 主逻辑 ================= -->
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // 安全提取模板文本，并恢复反斜杠转义
+  var RAW = $("defaultTpl").textContent;
+  var DEFAULT_TPL = RAW
+	.replace(/^\r?\n/, "")
+	.replace(/<\\\/script>/g, "<" + "/script>"); 
+
+  var tplEl = $("tpl");
+  var tbody = document.querySelector("#cfgTable tbody");
+  var previewEl = $("preview");
+  var previewName = $("previewName");
+
+  var DEFAULT_ROWS = [
+	{ on: true, path: "HTML/HTML.html", title: "HTML 标签使用大全", color: "#e34f26", data: "html_data.json", ph: "搜索标签、属性名或枚举值..." },
+	{ on: true, path: "CSS/CSS.html", title: "CSS 样式使用大全", color: "#3b82f6", data: "css_data.json", ph: "搜索属性、说明..." },
+	{ on: true, path: "JavaScript/JavaScript.html", title: "JavaScript 使用大全", color: "#e5c209", data: "js_data.json", ph: "搜索方法、API、说明..." },
+	{ on: true, path: "PHP/PHP.html", title: "PHP 语法使用大全", color: "#8b8fe8", data: "php_data.json", ph: "搜索函数、说明..." },
+	{ on: true, path: "Node/Node.html", title: "Node.js 使用大全", color: "#3c873a", data: "node_data.json", ph: "搜索模块、API、说明..." }
+  ];
+
+  var rows = DEFAULT_ROWS.map(function (r) { return Object.assign({}, r); });
+  var PH_LIST = ["{{TITLE}}", "{{COLOR}}", "{{DATA_FILE}}", "{{PLACEHOLDER}}"];
+
+  function escAttr(s) {
+	return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function fill(tpl, row) {
+	return tpl.split("{{TITLE}}").join(row.title).split("{{COLOR}}").join(row.color)
+			  .split("{{DATA_FILE}}").join(row.data).split("{{PLACEHOLDER}}").join(row.ph);
+  }
+
+  function saveBlob(blob, filename) {
+	var url = URL.createObjectURL(blob);
+	var a = document.createElement("a");
+	a.href = url; a.download = filename;
+	document.body.appendChild(a); a.click(); a.remove();
+	setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function updatePH() {
+	var t = tplEl.value;
+	var html = PH_LIST.map(function (p) {
+	  var ok = t.indexOf(p) !== -1;
+	  return '<span class="' + (ok ? "ok" : "miss") + '">' + (ok ? "✓ " : "✕ ") + escAttr(p) + "</span>";
+	}).join(" &nbsp; ");
+	$("phStatus").innerHTML = html;
+	$("tplLen").textContent = t.length;
+  }
+
+  function renderTable() {
+	tbody.innerHTML = "";
+	rows.forEach(function (row, i) {
+	  var tr = document.createElement("tr");
+	  tr.innerHTML =
+		'<td><input type="checkbox" data-k="on" ' + (row.on ? "checked" : "") + '></td>' +
+		'<td><input type="text" data-k="path" value="' + escAttr(row.path) + '" placeholder="HTML/HTML.html"></td>' +
+		'<td><input type="text" data-k="title" value="' + escAttr(row.title) + '" placeholder="标题"></td>' +
+		'<td><div class="cell-color">' +
+		  '<input type="color" data-k="color" value="' + escAttr(row.color) + '">' +
+		  '<code>' + escAttr(row.color) + '</code>' +
+		'</div></td>' +
+		'<td><input type="text" data-k="data" value="' + escAttr(row.data) + '" placeholder="xxx_data.json"></td>' +
+		'<td><input type="text" data-k="ph" value="' + escAttr(row.ph) + '" placeholder="搜索..."></td>' +
+		'<td class="cell-ops">' +
+		  '<button class="btn mini" data-act="preview">预览</button> ' +
+		  '<button class="btn mini" data-act="download">下载</button> ' +
+		  '<button class="btn mini danger" data-act="del">删除</button>' +
+		'</td>';
+
+	  tr.querySelectorAll("[data-k]").forEach(function (inp) {
+		var key = inp.getAttribute("data-k");
+		function sync() {
+		  row[key] = (inp.type === "checkbox") ? inp.checked : inp.value;
+		  if (key === "color") {
+			var code = tr.querySelector(".cell-color code");
+			if (code) code.textContent = inp.value;
+		  }
+		}
+		inp.addEventListener("input", sync);
+		inp.addEventListener("change", sync);
+	  });
+
+	  tr.querySelectorAll("[data-act]").forEach(function (btn) {
+		btn.addEventListener("click", function () {
+		  var act = btn.getAttribute("data-act");
+		  if (act === "del") { rows.splice(i, 1); renderTable(); }
+		  else if (act === "preview") { doPreview(row, i); }
+		  else if (act === "download") { downloadOne(row); }
+		});
+	  });
+	  tbody.appendChild(tr);
+	});
+  }
+
+  // 预览时注入的 Mock 数据
+  var MOCK_JS =
+	'(function(){' +
+	  'var demo=[{name:"预览示例卡片",' +
+		'desc:"预览模式不会读取真实 JSON，这里展示的是生成器注入的示例数据。",' +
+		'syn:"/* 长代码防溢出测试 */\nconst veryLongVariableName = document.querySelector(\'.some-really-long-class-name-that-will-overflow\');",' +
+		'use:"部署到 HTTP 服务器后会自动 fetch 对应的 JSON 文件。",' +
+		'parse:"直接双击 HTML 文件无法读取 JSON，请使用本地服务器。",' +
+		'props:[{key:"crossorigin 是 SRI 的硬性前置条件",val:"对于跨域资源，仅加 integrity 而不加 crossorigin，SRI 校验不会生效或资源会被拒绝。crossorigin=\\"anonymous\\" 让浏览器以匿名方式发起 CORS 请求；",syn:"crossorigin=\\"anonymous\\"",' +
+		  'options:[{key:"anonymous",val:"不带凭据的 CORS 请求，SRI 的标准搭配",syn:"crossorigin=\\"anonymous\\""},{key:"use-credentials",val:"携带凭据，需 CDN 明确允许",syn:"crossorigin=\\"use-credentials\\""}]}]}];' +
+	  'window.fetch=function(){return Promise.resolve({ok:true,json:function(){return Promise.resolve(demo);}});};' +
+	'})();';
+
+  function withMockFetch(html) {
+	var tag = "<script>" + MOCK_JS + "<\/script>"; 
+	if (/<head[^>]*>/i.test(html)) { return html.replace(/<head[^>]*>/i, function (m) { return m + "\n" + tag + "\n"; }); }
+	return tag + "\n" + html;
+  }
+
+  function doPreview(row, i) {
+	var html = fill(tplEl.value, row);
+	previewEl.srcdoc = withMockFetch(html);
+	previewName.textContent = (row.path || ("第 " + (i + 1) + " 行")) + " 的预览";
+	previewEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function downloadOne(row) {
+	var html = fill(tplEl.value, row);
+	var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+	var name = (row.path || "index.html").split("/").pop() || "index.html";
+	saveBlob(blob, name);
+  }
+
+  var CRC_TABLE = (function () {
+	var t = new Uint32Array(256);
+	for (var n = 0; n < 256; n++) {
+	  var c = n;
+	  for (var k = 0; k < 8; k++) { c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); }
+	  t[n] = c >>> 0;
+	}
+	return t;
+  })();
+
+  function crc32(bytes) {
+	var c = 0xFFFFFFFF;
+	for (var i = 0; i < bytes.length; i++) { c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); }
+	return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function makeZip(files) {
+	var enc = new TextEncoder();
+	var chunks = [];
+	var central = [];
+	var offset = 0;
+	var now = new Date();
+	var dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+	var dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+	files.forEach(function (f) {
+	  var nameBytes = enc.encode(f.name);
+	  var data = f.data;
+	  var crc = crc32(data);
+	  var size = data.length;
+
+	  var lh = new Uint8Array(30 + nameBytes.length);
+	  var dv = new DataView(lh.buffer);
+	  dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+	  dv.setUint16(8, 0, true); dv.setUint16(10, dosTime, true); dv.setUint16(12, dosDate, true);
+	  dv.setUint32(14, crc, true); dv.setUint32(18, size, true); dv.setUint32(22, size, true);
+	  dv.setUint16(26, nameBytes.length, true); dv.setUint16(28, 0, true);
+	  lh.set(nameBytes, 30);
+	  chunks.push(lh, data);
+
+	  var cd = new Uint8Array(46 + nameBytes.length);
+	  var cv = new DataView(cd.buffer);
+	  cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+	  cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, dosTime, true);
+	  cv.setUint16(14, dosDate, true); cv.setUint32(16, crc, true); cv.setUint32(20, size, true);
+	  cv.setUint32(24, size, true); cv.setUint16(28, nameBytes.length, true); cv.setUint16(30, 0, true);
+	  cv.setUint16(32, 0, true); cv.setUint16(34, 0, true); cv.setUint16(36, 0, true);
+	  cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
+	  cd.set(nameBytes, 46);
+	  central.push(cd);
+	  offset += lh.length + size;
+	});
+
+	var centralSize = central.reduce(function (a, b) { return a + b.length; }, 0);
+	var eocd = new Uint8Array(22);
+	var ev = new DataView(eocd.buffer);
+	ev.setUint32(0, 0x06054b50, true); ev.setUint16(4, 0, true); ev.setUint16(6, 0, true);
+	ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+	ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true); ev.setUint16(20, 0, true);
+
+	return new Blob(chunks.concat(central, [eocd]), { type: "application/zip" });
+  }
+
+  function downloadZip() {
+	var active = rows.filter(function (r) { return r.on && r.path.trim(); });
+	if (!active.length) { alert("没有可生成的行，请至少启用一行并填写输出路径。"); return; }
+
+	var enc = new TextEncoder();
+	var files = [];
+	var seen = {};
+
+	active.forEach(function (row) {
+	  var p = row.path.trim().replace(/^\/+/, "");
+	  if (seen[p]) return;
+	  seen[p] = true;
+	  files.push({ name: p, data: enc.encode(fill(tplEl.value, row)) });
+
+	  // 生成空的 JSON 占位文件
+	  if ($("withJson").checked && row.data.trim()) {
+		var dir = p.indexOf("/") !== -1 ? p.slice(0, p.lastIndexOf("/") + 1) : "";
+		var jsonPath = dir + row.data.trim();
+		if (!seen[jsonPath]) {
+		  seen[jsonPath] = true;
+		  files.push({ name: jsonPath, data: enc.encode("[]\n") });
+		}
+	  }
+	});
+
+	saveBlob(makeZip(files), "ProgrammingLanguage.zip");
+  }
+
+  function downloadAll() {
+	var active = rows.filter(function (r) { return r.on && r.path.trim(); });
+	if (!active.length) { alert("没有可生成的行，请至少启用一行并填写输出路径。"); return; }
+	active.forEach(function (row, i) { setTimeout(function () { downloadOne(row); }, i * 350); });
+  }
+
+  $("resetTpl").addEventListener("click", function () {
+	if (confirm("确定恢复默认模板？当前编辑内容将丢失。")) { tplEl.value = DEFAULT_TPL; updatePH(); }
+  });
+  $("addRow").addEventListener("click", function () {
+	rows.push({ on: true, path: "新语言/新语言.html", title: "新语言 使用大全", color: "#22d3ee", data: "new_data.json", ph: "搜索..." });
+	renderTable();
+  });
+  $("btnZip").addEventListener("click", downloadZip);
+  $("btnAll").addEventListener("click", downloadAll);
+  tplEl.addEventListener("input", updatePH);
+
+  tplEl.value = DEFAULT_TPL;
+  renderTable();
+  updatePH();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,60 @@
+[
+  {
+	"name": "V8 与 JIT 基础",
+	"desc": "现代 JS 引擎用解释器 + 多级 JIT 编译执行代码，理解优化原理有助于写出更快的代码。",
+	"syn": "// 优化友好：形状稳定、类型一致\nfunction sum(arr) {\n  let s = 0;\n  for (let i = 0; i < arr.length; i++) s += arr[i];\n  return s;\n}\n\n// 优化不友好：动态增删属性、类型反复变化\nfunction bad(o) {\n  o.extra = 1;      // 破坏隐藏类\n  return o.value + '';\n}",
+	"use": "热点函数、数据密集计算、框架底层、需要极致性能的库。",
+	"parse": "V8 用 Ignition 解释执行、TurboFan 编译热点函数。对象有隐藏类（Hidden Class），属性顺序与类型一致才能命中内联缓存（IC）。频繁 delete 属性、动态添加属性、同一函数接收不同类型参数，都会导致去优化（Deopt）。数组元素类型一致（PACKED_SMI / PACKED_DOUBLE）性能最好，混入对象会变成 PACKED_ELEMENTS。",
+	"props": []
+  },
+  {
+	"name": "重排、重绘与合成",
+	"desc": "浏览器渲染流水线：样式计算 → 布局（重排）→ 绘制（重绘）→ 合成。改动不同属性触发不同阶段。",
+	"syn": "// 只触发合成（最便宜）：transform / opacity\nel.style.transform = 'translateX(10px)';\n\n// 触发重绘：color / background\nel.style.color = 'red';\n\n// 触发重排：width / height / top / margin\nel.style.width = '100px';\n\n// 批量读写，避免强制同步布局\nconst h = el.offsetHeight;\nrequestAnimationFrame(() => { el.style.height = h + 10 + 'px'; });",
+	"use": "动画、滚动、列表渲染、拖拽等频繁更新 UI 的场景。",
+	"parse": "重排代价最高，会重新计算整个或部分布局；重绘只重画像素；合成在 GPU 完成，代价最低。读写交替会触发「强制同步布局」（Layout Thrashing）：先读 offsetHeight，再写 style，再读，浏览器被迫多次同步计算布局。应把读和写分组执行，或放进 requestAnimationFrame。will-change / transform: translateZ(0) 可提升为独立合成层，但滥用会占显存。",
+	"props": [
+	  {
+		"key": "属性触发的渲染阶段",
+		"val": "按代价从低到高：",
+		"options": [
+		  { "key": "仅合成", "val": "transform、opacity、filter（部分）", "syn": "transform: translateY(0)" },
+		  { "key": "重绘", "val": "color、background-color、box-shadow、border-radius", "syn": "color: red" },
+		  { "key": "重排", "val": "width/height、padding/margin、top/left、display、font-size", "syn": "width: 100px" }
+		]
+	  }
+	]
+  },
+  {
+	"name": "长任务与 requestIdleCallback",
+	"desc": "主线程一次执行超过 50ms 的任务即为长任务，会阻塞交互与渲染。拆分长任务、利用空闲时间执行低优先级工作是关键。",
+	"syn": "// 空闲时执行非紧急任务\nrequestIdleCallback(deadline => {\n  while (deadline.timeRemaining() > 0 && tasks.length) {\n    tasks.shift()();\n  }\n}, { timeout: 2000 });\n\n// 让出主线程：把大循环拆成小块\nasync function chunkedWork(items, chunk = 100) {\n  for (let i = 0; i < items.length; i += chunk) {\n    items.slice(i, i + chunk).forEach(work);\n    await new Promise(r => setTimeout(r, 0));\n  }\n}",
+	"use": "大数据渲染、复杂计算、埋点上报、日志处理、预加载。",
+	"parse": "requestIdleCallback 只在浏览器空闲时调用，deadline.timeRemaining() 返回当前空闲帧剩余毫秒数，Safari 长期不支持，可用 setTimeout 兜底。更现代的方案是 scheduler 库的 postTask 或 React 的并发调度。拆任务本质是「让出主线程」，保证输入响应（INP）不被长任务拖垮。",
+	"props": []
+  },
+  {
+	"name": "虚拟列表原理",
+	"desc": "只渲染可视区域内的列表项，用占位撑起总高度，大幅降低 DOM 数量。",
+	"syn": "const ITEM_H = 40;\nconst VIEW_H = 600;\nlet scrollTop = 0;\n\nfunction render(total) {\n  const start = Math.floor(scrollTop / ITEM_H);\n  const visible = Math.ceil(VIEW_H / ITEM_H) + 2; // 上下缓冲\n  const end = Math.min(start + visible, total);\n  const items = data.slice(start, end);\n\n  list.style.height = total * ITEM_H + 'px';\n  content.style.transform = `translateY(${start * ITEM_H}px)`;\n  content.innerHTML = items.map(renderRow).join('');\n}\n\nscroller.addEventListener('scroll', () => {\n  scrollTop = scroller.scrollTop;\n  requestAnimationFrame(() => render(data.length));\n}, { passive: true });",
+	"use": "长列表（上千条）、聊天记录、日志流、表格、下拉选择。",
+	"parse": "核心是「可视区计算 + 偏移 + 占位」：外层容器设置总高度以保留滚动条，内层用 transform 偏移到正确位置，只渲染可视区与少量缓冲行。变高列表需用 ResizeObserver 或预估高度 + 动态修正。滚动监听要加 passive，更新用 rAF 节流，避免滚动卡顿。",
+	"props": []
+  },
+  {
+	"name": "内存泄漏排查",
+	"desc": "JS 有自动 GC，但引用未断开时对象无法回收，长期运行会导致页面越来越卡甚至崩溃。",
+	"syn": "// 常见泄漏：定时器未清理\nconst id = setInterval(poll, 1000);\n// 组件卸载时：clearInterval(id);\n\n// 常见泄漏：事件监听未解绑\nwindow.addEventListener('resize', onResize);\n// 卸载时：window.removeEventListener('resize', onResize);\n\n// 常见泄漏：闭包持有大对象\nfunction make() {\n  const big = new Array(1e6).fill(0);\n  return () => big.length; // 只要返回函数存在，big 就不会被回收\n}\n\n// 排查：Chrome DevTools → Memory → Heap snapshot 对比\n// 或 Performance monitor 观察 JS heap size 是否持续上升",
+	"use": "单页应用长时间运行、频繁切换页面、弹窗反复打开关闭、定时轮询等场景。",
+	"parse": "常见原因：未清理的 setInterval/setTimeout、未解绑的事件监听、闭包持有大对象、全局变量意外累积、Detached DOM（节点已从文档移除但被 JS 引用）、Map/Set 缓存只增不减。WeakMap/WeakSet 的键为弱引用，适合做缓存。排查手段：堆快照对比（Comparison）、分配时间线（Allocation instrumentation）、Performance monitor 观察堆走势。",
+	"props": []
+  },
+  {
+	"name": "性能测量 API",
+	"desc": "用浏览器内置的 Performance API 量化性能，而不是凭感觉优化。",
+	"syn": "// 自定义打点\nperformance.mark('start');\ndoWork();\nperformance.mark('end');\nperformance.measure('doWork', 'start', 'end');\nconsole.log(performance.getEntriesByName('doWork')[0].duration);\n\n// 观察长任务\nnew PerformanceObserver(list => {\n  list.getEntries().forEach(e => console.log('longtask', e.duration));\n}).observe({ entryTypes: ['longtask'] });\n\n// 核心指标\nperformance.getEntriesByType('navigation')[0];\nperformance.getEntriesByType('paint');\n\n// 简易计时\nconsole.time('x'); console.timeEnd('x');",
+	"use": "性能优化前后对比、监控真实用户的 LCP/INP/CLS、定位慢接口与慢渲染。",
+	"parse": "performance.now() 是高精度时间（微秒级），比 Date.now() 更适合测量。PerformanceObserver 可订阅 longtask、largest-contentful-paint、layout-shift、paint、resource 等条目。Core Web Vitals 三大指标：LCP（最大内容绘制，加载性能）、INP（交互到下次绘制，交互响应）、CLS（布局偏移，视觉稳定性）。上报时注意采样与脱敏。",
+	"props": []
+  }
+]

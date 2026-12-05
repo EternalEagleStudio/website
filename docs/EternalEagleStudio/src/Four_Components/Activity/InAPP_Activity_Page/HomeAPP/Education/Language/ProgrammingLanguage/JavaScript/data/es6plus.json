@@ -1,0 +1,100 @@
+[
+  {
+    "name": "解构赋值 (Destructuring)",
+    "desc": "允许按照一定模式，从数组和对象中提取值，对变量进行赋值。",
+    "syn": "const obj = { a: 1, b: 2 };\nconst { a, b: newB, c = 3 } = obj;\n\nconst arr = [1, 2, 3];\nconst [first, , third, ...rest] = arr;\n\n// 交换变量\nlet x = 1, y = 2;\n[x, y] = [y, x];",
+    "use": "提取函数参数、解构 API 响应数据、交换变量、为函数提供命名参数，大幅减少样板代码。",
+    "parse": "对象解构按属性名匹配，可重命名（b: newB）并设置默认值；数组解构按位置匹配。解构 null/undefined 会抛 TypeError，需写成 const { a } = obj ?? {}。函数参数解构配合默认值非常适合配置对象。",
+    "props": []
+  },
+  {
+    "name": "展开运算符 (Spread / Rest)",
+    "desc": "... 符号。用于展开数组/对象，或作为函数参数收集剩余参数。",
+    "syn": "const arr2 = [...arr1, 3];\nconst merged = { ...a, ...b };\nMath.max(...nums);\n\nfunction sum(...args) { return args.reduce((a, b) => a + b, 0); }\nconst { x, ...others } = obj;",
+    "use": "浅拷贝、数组合并、替代 apply 传参、收集不定长参数、剔除对象某些字段。",
+    "parse": "在函数调用、数组/对象字面量中使用是展开（Spread）；在函数形参或解构中使用是剩余（Rest）。展开只做浅拷贝，且对象展开不会复制原型和不可枚举属性。展开大数组传给函数可能触发参数数量上限。",
+    "props": []
+  },
+  {
+    "name": "可选链 ?. 与 空值合并 ??",
+    "desc": "处理深层嵌套数据和默认值的安全操作符。",
+    "syn": "const name = user?.profile?.name;\nconst len = arr?.[0]?.length;\nconst res = obj.method?.();\nconst val = input ?? '默认值';\n\n// 与 || 的区别\n0 || 'x';   // 'x'（误判 0）\n0 ?? 'x';   // 0",
+    "use": "避免读取深层属性时出现 “Cannot read properties of undefined”；?? 用于只在 null/undefined 时取默认值。",
+    "parse": "?. 左侧为 null 或 undefined 时直接短路返回 undefined，不会继续求值。?? 只在左侧为 null 或 undefined 时取右侧，能正确保留 0、''、false。二者不能与 && 或 || 混用而不加括号，否则语法报错。",
+    "props": []
+  },
+  {
+    "name": "模板字符串",
+    "desc": "用反引号定义字符串，支持插值、多行文本和标签模板。",
+    "syn": "const user = 'Tom';\nconst msg = `Hello ${user},\n欢迎回来！`;\n\nconst html = `<li>${items.map(i => `<b>${i}</b>`).join('')}</li>`;\n\nString.raw`C:\\path\\${user}`;",
+    "use": "拼接 HTML 片段、构造多行文本、生成 SQL/URL，避免繁琐的 + 号拼接。",
+    "parse": "插值表达式 ${} 内可以写任意 JS 表达式，包括函数调用和三元运算。模板字符串中的换行和缩进会原样保留，所以缩进要注意。标签模板（tagged template）可对字面量和插值做自定义处理，styled-components 就是典型应用。",
+    "props": []
+  },
+  {
+    "name": "模块化 import / export",
+    "desc": "ES Module 是官方标准模块方案，静态分析、支持 tree-shaking。",
+    "syn": "// math.js\nexport const PI = 3.14;\nexport default function add(a, b) { return a + b; }\n\n// main.js\nimport add, { PI } from './math.js';\nimport * as math from './math.js';\nconst mod = await import('./lazy.js'); // 动态导入",
+    "use": "拆分代码、按需加载（懒加载路由）、依赖管理。Node.js 中需 .mjs 后缀或 package.json 中 type: module。",
+    "parse": "ESM 是静态导入，import 必须写在顶层（动态 import() 除外），在编译阶段即可确定依赖。导出的是「值的引用（live binding）」，而非拷贝，所以导出的变量更新后导入方也能看到。CommonJS 的 module.exports 是值拷贝且运行时加载。",
+    "props": [
+      {
+        "key": "导出方式对比",
+        "val": "命名导出 vs 默认导出：",
+        "options": [
+          { "key": "命名导出", "val": "一个模块可以有多个，导入时必须用相同名字或 as 重命名", "syn": "export const a = 1;" },
+          { "key": "默认导出", "val": "一个模块只能有一个，导入时可任意命名，无需花括号", "syn": "export default fn;" },
+          { "key": "混合导入", "val": "默认导出和命名导出可同时导入", "syn": "import fn, { a } from './m.js'" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "迭代器与生成器",
+    "desc": "Iterator 是统一的遍历协议；Generator 是可以暂停和恢复执行的函数。",
+    "syn": "function* gen() {\n  yield 1;\n  yield 2;\n  return 3;\n}\nconst it = gen();\nit.next(); // { value: 1, done: false }\nit.next(); // { value: 2, done: false }\n\n// 可迭代对象\nconst obj = {\n  *[Symbol.iterator]() { yield 1; yield 2; }\n};\n[...obj]; // [1, 2]",
+    "use": "实现自定义可迭代对象、惰性求值（无限序列）、异步流程控制（async generator）。",
+    "parse": "可迭代协议要求对象实现 [Symbol.iterator]() 方法并返回一个带 next() 的迭代器。生成器函数调用后不立即执行，而是返回迭代器，每次 next() 执行到下一个 yield 暂停。yield 表达式本身会接收下一次 next(value) 传入的参数。",
+    "props": []
+  },
+  {
+    "name": "Proxy 与 Reflect",
+    "desc": "Proxy 用于创建对象的代理，拦截并自定义基本操作；Reflect 提供对应的默认操作函数。",
+    "syn": "const target = { a: 1 };\nconst proxy = new Proxy(target, {\n  get(t, key, receiver) {\n    console.log('get', key);\n    return Reflect.get(t, key, receiver);\n  },\n  set(t, key, value, receiver) {\n    return Reflect.set(t, key, value, receiver);\n  }\n});",
+    "use": "实现响应式系统（Vue 3）、数据校验、日志埋点、属性访问控制、负索引数组等元编程场景。",
+    "parse": "Proxy 的 handler 可拦截 13 种内部方法。使用 Reflect 调用默认行为可以保证 receiver 正确传递、返回值符合规范，是 Proxy 的最佳搭档。Proxy 无法代理原始值，且对 Map/Set 的方法调用需要手动绑定 this。",
+    "props": []
+  },
+  {
+    "name": "ES2022+ 新 API 速览",
+    "desc": "近年新增的实用方法，浏览器与 Node 均已广泛支持。",
+    "syn": "[1,2,3].at(-1);              // 3\nObject.hasOwn(obj, 'a');      // 替代 hasOwnProperty\n'abc'.replaceAll('a','x');    // 'xbc'\n[1,2,3].findLast(x => x < 3); // 2\n[3,1,2].toSorted();           // [1,2,3]（不改原数组）\nObject.groupBy(arr, x => x.type); // 分组\nPromise.withResolvers();      // 导出 resolve/reject",
+    "use": "at 支持负数索引；Object.hasOwn 更安全（不受原型污染影响）；toSorted/toReversed/toSpliced 提供不可变版本；Object.groupBy 替代手写 reduce 分组。",
+    "parse": "Object.hasOwn 比 obj.hasOwnProperty 更安全，因为 hasOwnProperty 可能被对象自身属性覆盖。groupBy 返回以分组键为键的普通对象（无原型）。这些新 API 在使用前应确认目标环境的兼容性，必要时引入 polyfill。",
+    "props": []
+  },
+  {
+    "name": "逻辑赋值运算符 ||= &&= ??=",
+    "desc": "ES2021 新增的复合赋值运算符，把短路逻辑与赋值合并为一步。",
+    "syn": "let a = null;\na ||= 'default';   // a = 'default'（左侧假值时赋值）\n\nlet b = 1;\nb &&= 2;           // b = 2（左侧真值时赋值）\n\nlet c = 0;\nc ??= 99;          // c = 0（??= 只认 null/undefined）\n\n// 等价写法\na || (a = 'default');\nb && (b = 2);\nc ?? (c = 99);",
+    "use": "为可选配置提供默认值（||= 会误伤 0 和 ''）；条件性赋值（&&=）；只在 null/undefined 时兜底（??= 最安全）。",
+    "parse": "||= 在左侧为假值（false/0/''/null/undefined/NaN）时赋值；&&= 在左侧为真值时赋值；??= 仅在左侧为 null 或 undefined 时赋值。三者都是短路求值，右侧只有在需要赋值时才会计算。",
+    "props": []
+  },
+  {
+    "name": "类字段、静态块与私有方法",
+    "desc": "ES2022 正式支持类字段（实例字段直接声明）、静态初始化块、私有字段与方法。",
+    "syn": "class Counter {\n  count = 0;           // 实例字段\n  static instances = 0;\n  #secret = 1;         // 私有字段\n  static {\n    this.instances = 0; // 静态初始化块\n  }\n  #reset() { this.#secret = 0; } // 私有方法\n  inc() { return ++this.count; }\n  has(obj) { return #secret in obj; } // 私有字段存在性检查\n}",
+    "use": "字段声明让构造函数更干净；静态块用于初始化静态资源（如连接池、注册表）；私有字段实现真正的封装（不是约定式 _ 前缀）。",
+    "parse": "# 私有字段是硬性私有：外部访问会抛语法错误，子类无法覆盖父类的私有字段。静态块按声明顺序执行，可访问 this 和其他静态成员。类字段在实例化时按声明顺序初始化，可用箭头函数绑定 this。",
+    "props": []
+  },
+  {
+    "name": "顶层 await",
+    "desc": "ES2022 允许在模块顶层直接使用 await，无需包裹在 async 函数中。",
+    "syn": "// module.mjs\nconst res = await fetch('/api/config');\nconst config = await res.json();\nexport default config;\n\n// 条件加载\nconst lang = navigator.language;\nconst messages = await import(`./locale/${lang}.js`);",
+    "use": "初始化配置、按环境加载模块、模块级依赖的异步获取。注意：使用顶层 await 的模块，其导入方也会被阻塞，直到它完成。",
+    "parse": "顶层 await 只在 ES Module 中可用，CommonJS 不支持。它会让整个模块图的部分模块变成异步，可能影响依赖顺序和加载性能。不要在顶层 await 中做无关紧要的异步操作（如日志上报），会拖慢启动。Node 14.8+ 支持。",
+    "props": []
+  }
+]

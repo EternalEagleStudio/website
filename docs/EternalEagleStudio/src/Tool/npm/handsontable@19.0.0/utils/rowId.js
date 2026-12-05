@@ -1,0 +1,66 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+function _export(target, all) {
+    for(var name in all)Object.defineProperty(target, name, {
+        enumerable: true,
+        get: Object.getOwnPropertyDescriptor(all, name).get
+    });
+}
+_export(exports, {
+    get getRowIdFromRowData () {
+        return getRowIdFromRowData;
+    },
+    get isSourceRowData () {
+        return isSourceRowData;
+    }
+});
+const _object = require("../helpers/object");
+function isSourceRowData(value) {
+    return typeof value === 'object' && value !== null;
+}
+/**
+ * Reads a dot-separated property path. A step that is not an object (`null` included) ends the walk with
+ * `undefined`, so a row like `{ meta: null }` has no `'meta.id'` instead of throwing. An array is read by index.
+ *
+ * @param {object|Array} rowData The source row.
+ * @param {string} path The property path.
+ * @returns {*}
+ */ function readPath(rowData, path) {
+    let value = rowData;
+    for (const name of path.split('.')){
+        if (typeof value !== 'object' || value === null) {
+            return undefined;
+        }
+        value = Reflect.get(value, name);
+    }
+    return value;
+}
+/**
+ * Reads a string row key. The row's own property named exactly the key wins, a literal dotted key included, the
+ * same as for a cell (`DataMap#get`). Otherwise a dotted key walks nested objects, whatever `dataDotNotation` says,
+ * so a nested id keeps working when the option is off. The walk reads through the prototype chain, so a getter on
+ * a class instance row still gives the id.
+ *
+ * @param {object|Array} rowData The source row.
+ * @param {string} key The row key.
+ * @returns {*}
+ */ function readKey(rowData, key) {
+    if ((0, _object.hasOwnProperty)(rowData, key)) {
+        return Reflect.get(rowData, key);
+    }
+    return readPath(rowData, key);
+}
+function getRowIdFromRowData(rowData, rowIdOption) {
+    if (!isSourceRowData(rowData)) {
+        return undefined;
+    }
+    if (typeof rowIdOption === 'function') {
+        return rowIdOption(rowData);
+    }
+    if (typeof rowIdOption === 'string') {
+        return readKey(rowData, rowIdOption);
+    }
+    return undefined;
+}

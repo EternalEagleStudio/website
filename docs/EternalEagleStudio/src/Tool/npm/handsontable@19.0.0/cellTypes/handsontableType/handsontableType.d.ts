@@ -1,0 +1,9 @@
+import { HandsontableEditor } from '../../editors/handsontableEditor';
+import { handsontableRenderer } from '../../renderers/handsontableRenderer';
+export declare const CELL_TYPE: 'handsontable';
+export declare const HandsontableCellType: {
+    CELL_TYPE: "handsontable";
+    editor: typeof HandsontableEditor;
+    renderer: typeof handsontableRenderer;
+    textEllipsis: boolean;
+};

@@ -1,0 +1,18 @@
+[
+  {
+    "name": "array_map 数组映射",
+    "desc": "对数组的每个元素应用回调函数。",
+    "syn": "$new_arr = array_map(function($n) { return $n * 2; }, [1, 2, 3]);",
+    "use": "批量处理数组元素，如数据清洗、类型转换。",
+    "parse": "返回一个新数组，原数组不会被修改。支持传入多个数组同时处理。",
+    "props": []
+  },
+  {
+    "name": "array_filter 数组过滤",
+    "desc": "用回调函数过滤数组中的单元。",
+    "syn": "$filtered = array_filter($arr, function($val) {\n  return $val > 0;\n});",
+    "use": "常用于剔除数组中的空值、0 或不符合特定条件的数据。",
+    "parse": "返回过滤后的新数组，保留原有的键名（索引）。如果不传回调函数，将过滤掉所有等价于 false 的值。",
+    "props": []
+  }
+]

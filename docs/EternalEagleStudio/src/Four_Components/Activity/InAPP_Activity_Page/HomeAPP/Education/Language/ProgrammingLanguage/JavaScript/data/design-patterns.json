@@ -1,0 +1,58 @@
+[
+  {
+	"name": "单例模式 Singleton",
+	"desc": "保证一个类只有一个实例，并提供一个全局访问点。适用于配置、连接池、全局状态管理。",
+	"syn": "class Config {\n  static #inst;\n  static getInstance() {\n    if (!Config.#inst) Config.#inst = new Config();\n    return Config.#inst;\n  }\n  #constructor() {}\n}\n\n// 或用模块天然单例\n// config.js\nconst config = Object.freeze({ api: '/api' });\nexport default config;",
+	"use": "全局配置、日志器、数据库连接、Vuex/Pinia 的 store、React 的全局 Context（间接）。",
+	"parse": "模块本身就是单例：ESM 模块只会被求值一次，导入方拿到的是同一个引用。用 class 实现时注意把构造函数私有化（#constructor 或抛错），否则外部仍可 new。单例是全局状态，测试时难隔离，应谨慎使用，优先依赖注入。",
+	"props": []
+  },
+  {
+	"name": "工厂模式 Factory",
+	"desc": "把对象的创建逻辑集中起来，调用方只关心「要什么」，不关心「怎么造」。",
+	"syn": "function createShape(type) {\n  switch (type) {\n    case 'circle': return { type, draw() { console.log('○'); } };\n    case 'square': return { type, draw() { console.log('□'); } };\n    default: throw new Error('unknown type');\n  }\n}\n\n// 工厂函数（函数式）\nconst createUser = ({ name, role = 'user' }) => ({\n  name, role, greet() { return `hi ${this.name}`; }\n});",
+	"use": "根据配置/类型创建不同实现；统一初始化逻辑；把复杂构造过程封装起来（如表单控件、图表实例）。",
+	"parse": "工厂函数比 class + new 更轻量，符合函数式风格，且能天然返回不同形态的对象。简单工厂适合分支少的场景；工厂方法把创建延迟到子类；抽象工厂用于创建一族相关对象（如不同主题的按钮 + 输入框）。避免过度抽象，分支只有两三种时直接写 if 更清晰。",
+	"props": []
+  },
+  {
+	"name": "观察者模式与发布订阅",
+	"desc": "观察者：目标直接通知观察者；发布订阅：通过事件中心解耦发布者与订阅者。",
+	"syn": "// 发布订阅（解耦）\nclass EventBus {\n  #map = new Map();\n  on(evt, fn) { (this.#map.get(evt) ?? this.#map.set(evt, new Set()).get(evt)).add(fn); }\n  emit(evt, data) { this.#map.get(evt)?.forEach(fn => fn(data)); }\n  off(evt, fn) { this.#map.get(evt)?.delete(fn); }\n}\n\n// 观察者（紧耦合）\nclass Subject {\n  #observers = [];\n  subscribe(o) { this.#observers.push(o); }\n  notify(v) { this.#observers.forEach(o => o.update(v)); }\n}",
+	"use": "跨组件通信、状态变化通知、埋点、微前端通信、Node 的 EventEmitter。",
+	"parse": "观察者模式中 Subject 直接持有 Observer 列表，双方互相知道；发布订阅引入 EventBus 中间层，双方互不知晓，解耦更彻底。注意内存泄漏：订阅后必须能取消，组件卸载时调用 off。emit 时复制监听器列表再遍历，防止回调中修改列表导致遍历异常。",
+	"props": []
+  },
+  {
+	"name": "策略模式 Strategy",
+	"desc": "把一组可互换的算法分别封装，运行时按需选择，消除大量 if-else / switch。",
+	"syn": "const strategies = {\n  wechat: amount => amount * 0.9,\n  alipay: amount => amount * 0.85,\n  card:   amount => amount\n};\n\nfunction pay(type, amount) {\n  const fn = strategies[type];\n  if (!fn) throw new Error('unsupported: ' + type);\n  return fn(amount);\n}\n\npay('wechat', 100); // 90",
+	"use": "表单校验规则、折扣计算、排序算法切换、不同渠道的支付/登录实现。",
+	"parse": "策略对象通常用 Map 或普通对象存储，key 为策略名，value 为函数。相比 if-else，策略模式把「选择」与「实现」分离，新增策略不改调用方，符合开闭原则。也可以用 class 实现，但函数式更简洁。注意 key 冲突与非法输入校验。",
+	"props": []
+  },
+  {
+	"name": "装饰器模式 Decorator",
+	"desc": "在不改变原对象的前提下，动态地给对象添加职责。前端常见于高阶组件、函数装饰、日志/缓存/权限拦截。",
+	"syn": "// 函数装饰器（高阶函数）\nfunction withLog(fn) {\n  return function(...args) {\n    console.log('call', fn.name, args);\n    return fn.apply(this, args);\n  };\n}\nconst add = withLog((a, b) => a + b);\n\n// TC39 装饰器（需构建工具支持）\n// @withLog\n// class A {}",
+	"use": "日志、缓存、防抖、权限校验、埋点、React 高阶组件、NestJS 的 @Controller。",
+	"parse": "函数装饰器本质是「接收函数返回新函数」，是高阶函数的典型应用。TC39 装饰器语法（@decorator）目前处于 Stage 3，TypeScript 与 Babel 已支持，但浏览器未原生支持，需构建工具转译。装饰器应保持无副作用、可组合，多个装饰器从下往上执行。",
+	"props": []
+  },
+  {
+	"name": "代理模式 Proxy",
+	"desc": "为目标对象提供替身，控制对它的访问。JS 原生 Proxy 让代理模式成为语言级能力。",
+	"syn": "const target = { price: 100 };\nconst proxy = new Proxy(target, {\n  get(t, key) {\n    if (key === 'discount') return t.price * 0.8;\n    return Reflect.get(t, key);\n  },\n  set(t, key, v) {\n    if (key === 'price' && v < 0) throw new Error('negative');\n    return Reflect.set(t, key, v);\n  }\n});\n\nproxy.discount; // 80\nproxy.price = -1; // throw",
+	"use": "数据校验、访问控制、懒加载、缓存、响应式系统（Vue 3）、日志埋点。",
+	"parse": "代理模式与装饰器都强调「不改变原对象」，区别在于代理通常控制访问（拦截读写），装饰器通常附加行为。Proxy 的 handler 中尽量用 Reflect 调用默认行为，保证 receiver 正确传递。代理对象与被代理对象引用不同，=== 判断会失败，需注意。",
+	"props": []
+  },
+  {
+	"name": "状态机与责任链",
+	"desc": "状态机：对象行为随内部状态改变；责任链：请求沿处理链依次传递，直到被处理。",
+	"syn": "// 状态机\nconst machine = {\n  idle: { start: 'running' },\n  running: { pause: 'paused', stop: 'idle' },\n  paused: { resume: 'running', stop: 'idle' }\n};\nlet state = 'idle';\nfunction send(action) {\n  const next = machine[state]?.[action];\n  if (!next) throw new Error(`invalid ${action} in ${state}`);\n  state = next;\n}\n\n// 责任链\nfunction chain(...handlers) {\n  return input => {\n    for (const h of handlers) {\n      const r = h(input);\n      if (r !== undefined) return r;\n    }\n  };\n}\nconst validate = chain(\n  v => v == null ? 'empty' : undefined,\n  v => v.length > 10 ? 'too long' : undefined,\n  () => 'ok'\n);",
+	"use": "状态机：播放器、订单状态、表单步骤、工作流；责任链：中间件（Koa/Express）、审批流、异常处理链。",
+	"parse": "状态机用表驱动替代大量 if-else，新增状态只需改表，且能自动校验非法迁移。责任链的核心是「每个处理器决定自己处理还是交给下一个」，Koa 的中间件是洋葱模型（进-出双向），与简单链式略有不同。链过长时注意性能与调试成本。",
+	"props": []
+  }
+]

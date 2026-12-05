@@ -1,11 +1,40 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
  <head>
+  <!-- 编码 -->
   <meta charset="utf-8">
+  
+  <!-- CSP安全策略 -->
+  <meta http-equiv="Content-Security-Policy" content="
+   default-src 'self';
+   script-src 'self' 'unsafe-inline';
+   style-src 'self' 'unsafe-inline';
+   img-src 'self';
+   frame-src 'self';
+   object-src 'none';
+   base-uri 'self';
+   form-action 'self';
+   upgrade-insecure-requests
+  ">
+  
+  <!-- 网页基准地址 -->
   <base href="/website/EternalEagleStudio/src/">
+  
+  <!-- 适配环境 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- 机器人策略 -->
+  
+  <!-- 缓存策略 -->
   <meta http-equiv="cache-control" content="no-cache">
-  <meta http-equiv="refresh" content="3, Four_Components/Activity/LoginAPP/LoginActivity.html">
+  
+  <!-- 跳转 -->
+  <meta http-equiv="refresh" content="3; url=Four_Components/Activity/LoginAPP/LoginActivity.html">
+  
+  <!-- 声明其他信息 -->
+  <meta name="author" content="衡鹰工作室 (EternalEagleStudio)">
+  <meta name="description" content="仅用作展示页面">
+  
   <title>衡鹰工作室</title> 
   
   
@@ -128,18 +157,23 @@
   
   
   <h2><a href="https://gitee.com/EternalEagleStudio">衡鹰工作室的Gitee地址</a></h2>
-  <h3><a href="https://gitee-apk-proxy.pages.dev/?url=https://gitee.com/EternalEagleStudio/app-gallery/releases/download/v26/v26.apk" download="v26.apk">下载安卓客户端APK</a></h3>
+  <h3><a href="https://gitee-apk-proxy.pages.dev/download?url=https://gitee.com/EternalEagleStudio/app-gallery/releases/download/v26/v26.apk" download="v26.apk">下载安卓客户端APK</a></h3>
   
   
   
-  <div>
+  <hr>
+  <strong>无法执行 JavaScript 语言，是正常现象，因为iframe的沙箱权限被官方收紧了。</strong>
   <iframe src="UI/Footer.html"
-		width="100%" height="300" frameborder="0"
-		allowfullscreen sandbox="allow-same-origin allow-scripts allow-popups allow-downloads allow-top-navigation" importance="auto" lodging="auto" referrerpolicy="no-referrer" name="尾页">
-  </iframe></div>
+		title="尾页"
+		name="尾页"
+		width="100%" height="300"
+		style="border:0;"
+		sandbox="allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+		referrerpolicy="no-referrer"
+		loading="lazy">
+  </iframe>
   
   
   
-  </script>
  </body>
 </html>

@@ -1,1 +1,16 @@
-border: 10px solid hotpink;
+@charset "UTF-8";
+/* 注释在前 */
+
+
+
+
+/* 权重 */
+@layer ninth,eighth,seventh,sixth,fifth,fourth,third,second,first;
+
+
+
+/* 导入 */
+/* 导入水平分割线的样式 */
+@import url('Hr.css') layer(first);
+/* 导入文字的样式 */
+@import url('Font.css') layer(second);

@@ -1,0 +1,403 @@
+:root {
+	--主色: #2563eb;
+	--背景色: #f8fafc;
+	--表面色: #ffffff;
+	--文字色: #1e293b;
+	--次要文字: #64748b;
+	--边框色: #e2e8f0;
+	--阴影: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+	--圆角: 12px;
+}
+
+[data-主题="深色"] {
+	--背景色: #0f172a;
+	--表面色: #1e293b;
+	--文字色: #f1f5f9;
+	--次要文字: #94a3b8;
+	--边框色: #334155;
+	--阴影: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+	font-family: system-ui, -apple-system, sans-serif;
+	background-color: var(--背景色);
+	color: var(--文字色);
+	transition: background-color 0.3s, color 0.3s;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden; /* 防止 body 出现横向滚动条 */
+}
+
+/* =========================================
+   顶栏
+   ========================================= */
+.顶栏 {
+	background: var(--表面色);
+	border-bottom: 1px solid var(--边框色);
+	padding: 12px 20px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	box-shadow: var(--阴影);
+	z-index: 10;
+	flex-shrink: 0;
+}
+
+.品牌 { display: flex; align-items: center; gap: 10px; }
+.品牌图标 { font-size: 24px; color: var(--主色); font-weight: bold; }
+.品牌标题 { font-size: 18px; font-weight: bold; white-space: nowrap; }
+.菜单按钮 { display: none; margin-right: 5px; }
+
+.顶栏工具 { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+.搜索框 {
+	padding: 8px 16px;
+	border: 1px solid var(--边框色);
+	border-radius: 20px;
+	background: var(--背景色);
+	color: var(--文字色);
+	outline: none;
+	transition: border 0.2s;
+	width: 200px;
+}
+.搜索框:focus { border-color: var(--主色); }
+
+.图标按钮 {
+	background: none;
+	border: 1px solid var(--边框色);
+	padding: 6px 10px;
+	border-radius: 50%;
+	cursor: pointer;
+	font-size: 16px;
+	transition: background 0.2s;
+	color: var(--文字色);
+}
+.图标按钮:hover { background: var(--背景色); }
+
+/* =========================================
+   主体布局与侧边栏
+   ========================================= */
+.主体 { display: flex; flex: 1; overflow: hidden; position: relative; width: 100%; }
+
+.侧边栏 {
+	width: 260px;
+	background: var(--表面色);
+	border-right: 1px solid var(--边框色);
+	padding: 16px 10px;
+	overflow-y: auto;
+	flex-shrink: 0;
+}
+
+.侧边栏标题 { font-size: 12px; color: var(--次要文字); margin: 0 10px 12px; letter-spacing: 1px; }
+
+.导航组 { margin-bottom: 4px; }
+.导航大类 {
+	display: flex;
+	align-items: center;
+	padding: 10px;
+	border-radius: 8px;
+	cursor: pointer;
+	font-size: 14px;
+	transition: background 0.2s;
+}
+.导航大类:hover { background: var(--背景色); }
+.导航大类.激活 { background: var(--主色); color: white; }
+.导航大类.激活 .大类展开图标 { color: white; }
+
+.大类展开图标 {
+	width: 16px;
+	font-size: 12px;
+	color: var(--次要文字);
+	transition: transform 0.2s;
+	display: inline-block;
+}
+.导航大类.激活 .大类展开图标 { transform: rotate(90deg); }
+.大类图标 { width: 22px; text-align: center; margin-right: 6px; font-size: 16px; }
+.大类文本 { flex: 1; line-height: 1.2; }
+
+/* 子类列表 */
+.导航子类列表 {
+	display: none;
+	padding-left: 32px;
+	margin-top: 4px;
+	border-left: 1px solid var(--边框色);
+	margin-left: 18px;
+}
+.导航子类列表.展开 { display: block; }
+.导航子类 {
+	padding: 8px 12px;
+	font-size: 13px;
+	color: var(--次要文字);
+	border-radius: 6px;
+	cursor: pointer;
+	margin-bottom: 2px;
+	transition: background 0.2s, color 0.2s;
+}
+.导航子类:hover { background: var(--背景色); color: var(--文字色); }
+.导航子类.激活 { background: rgba(37, 99, 235, 0.1); color: var(--主色); font-weight: bold; }
+
+/* =========================================
+   内容区与卡片（修复宽度溢出）
+   ========================================= */
+.内容区 { 
+	flex: 1; 
+	padding: 20px; 
+	overflow-y: auto; 
+	overflow-x: hidden; /* 彻底禁止横向溢出 */
+	width: 100%;
+}
+
+.视图切换容器 { margin-bottom: 20px; }
+.形态切换 { display: flex; flex-wrap: wrap; gap: 8px; }
+.形态按钮 {
+	border: 1px solid var(--边框色);
+	background: var(--表面色);
+	color: var(--文字色);
+	padding: 6px 16px;
+	border-radius: 20px;
+	cursor: pointer;
+	font-size: 13px;
+	transition: all 0.2s;
+	white-space: nowrap;
+}
+.形态按钮:hover { border-color: var(--主色); }
+.形态按钮.激活 { background: var(--主色); color: white; border-color: var(--主色); }
+
+.空状态 { text-align: center; color: var(--次要文字); margin-top: 50px; width: 100%; }
+
+/* 关键修复：使用 minmax(0, 1fr) 防止内部长公式撑破网格 */
+.卡片网格 {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+	gap: 20px;
+	width: 100%;
+}
+
+.数学卡片 {
+	background: var(--表面色);
+	border: 1px solid var(--边框色);
+	border-radius: var(--圆角);
+	padding: 18px;
+	cursor: pointer;
+	transition: transform 0.2s, box-shadow 0.2s;
+	box-shadow: var(--阴影);
+	overflow: hidden; /* 防止卡片内部撑开 */
+	min-width: 0; /* Grid 子元素防溢出 */
+}
+.数学卡片:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.卡片标题 { font-size: 17px; margin-bottom: 10px; color: var(--主色); word-wrap: break-word; }
+.卡片标签 { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.标签 {
+	font-size: 11px;
+	background: var(--背景色);
+	padding: 2px 8px;
+	border-radius: 4px;
+	color: var(--次要文字);
+	border: 1px solid var(--边框色);
+}
+.形态标签 { color: var(--主色); border-color: var(--主色); }
+
+.卡片公式 {
+	text-align: center;
+	font-size: 1.15em;
+	margin: 16px 0;
+	padding: 12px;
+	background: var(--背景色);
+	border-radius: 8px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	max-width: 100%;
+}
+.卡片公式::-webkit-scrollbar { display: none; }
+.卡片说明 { font-size: 13px; color: var(--次要文字); line-height: 1.6; word-wrap: break-word; }
+
+/* 搜索高亮 */
+.搜索高亮 {
+	background: #fef08a;
+	color: #854d0e;
+	padding: 0 2px;
+	border-radius: 2px;
+	font-weight: bold;
+}
+[data-主题="深色"] .搜索高亮 {
+	background: #854d0e;
+	color: #fef08a;
+}
+
+/* =========================================
+   详情弹层
+   ========================================= */
+.详情遮罩 {
+	position: fixed; inset: 0;
+	background: rgba(0, 0, 0, 0.5);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	z-index: 100;
+	padding: 20px;
+	backdrop-filter: blur(4px);
+}
+.详情遮罩[hidden] { display: none; }
+
+.详情面板 {
+	background: var(--表面色);
+	width: 100%;
+	max-width: 680px;
+	border-radius: var(--圆角);
+	padding: 28px;
+	position: relative;
+	max-height: 90vh;
+	overflow-y: auto;
+	overflow-x: hidden;
+	box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.关闭按钮 {
+	position: absolute; top: 14px; right: 14px;
+	background: none; border: none;
+	font-size: 20px; cursor: pointer;
+	color: var(--次要文字);
+}
+.关闭按钮:hover { color: var(--文字色); }
+
+.详情标题 { margin-bottom: 16px; color: var(--主色); padding-right: 30px; word-wrap: break-word; }
+
+.详情公式 { 
+	font-size: 1.4em; 
+	text-align: center; 
+	margin: 16px 0; 
+	padding: 10px 0; 
+	overflow-x: auto; 
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+	max-width: 100%;
+}
+.详情公式::-webkit-scrollbar { display: none; }
+.详情公式 .katex-display {
+	overflow-x: auto;
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+	padding-bottom: 5px;
+}
+.详情公式 .katex-display::-webkit-scrollbar { display: none; }
+
+.详情元信息 {
+	font-size: 13px;
+	line-height: 1.9;
+	color: var(--次要文字);
+	background: var(--背景色);
+	padding: 12px 14px;
+	border-radius: 8px;
+	margin-bottom: 18px;
+	word-wrap: break-word;
+}
+.详情元信息 strong { color: var(--文字色); }
+
+.先修链接 { color: var(--主色); cursor: pointer; text-decoration: underline; text-underline-offset: 2px;}
+.先修链接:hover { color: #1d4ed8; }
+.先修缺失 { color: #b91c1c; }
+
+/* =========================================
+   详情内容 (Markdown 排版)
+   ========================================= */
+.详情内容 { 
+	line-height: 1.85; 
+	color: var(--文字色); 
+	font-size: 14px; 
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+}
+
+.详情内容 .katex-display {
+	overflow-x: auto;
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+	margin: 10px 0;
+}
+.详情内容 .katex-display::-webkit-scrollbar { display: none; }
+
+.详情内容 p { margin-bottom: 12px; }
+.详情内容 ul, .详情内容 ol { padding-left: 20px; margin: 10px 0; }
+.详情内容 li { margin-bottom: 4px; }
+.详情内容 strong { font-weight: bold; color: var(--文字色); }
+
+.详情内容 blockquote {
+	border-left: 4px solid var(--主色);
+	padding: 8px 16px;
+	color: var(--次要文字);
+	margin: 12px 0;
+	background: var(--背景色);
+	border-radius: 0 6px 6px 0;
+}
+
+.详情内容 code { 
+	background: var(--背景色); 
+	padding: 2px 6px; 
+	border-radius: 4px; 
+	font-family: monospace; 
+	font-size: 13px; 
+	border: 1px solid var(--边框色);
+}
+.详情内容 pre { 
+	background: var(--背景色); 
+	padding: 12px; 
+	border-radius: 8px; 
+	overflow-x: auto; 
+	margin: 12px 0; 
+	border: 1px solid var(--边框色);
+}
+.详情内容 pre code { 
+	background: transparent; 
+	padding: 0; 
+	border: none;
+}
+
+.katex-display { margin: 0; padding: 0.4em 0; }
+.侧边遮罩 { display: none; }
+
+/* =========================================
+   移动端适配
+   ========================================= */
+@media (max-width: 768px) {
+	.菜单按钮 { display: block; }
+	
+	.品牌标题 { font-size: 16px; }
+	
+	.侧边栏 {
+		position: fixed;
+		top: 0; left: -280px;
+		width: 260px;
+		height: 100vh;
+		z-index: 200;
+		transition: transform 0.3s ease;
+		box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+		padding-top: 20px;
+	}
+	.侧边栏.展开 { transform: translateX(280px); }
+
+	.侧边遮罩 {
+		display: block;
+		position: fixed; inset: 0;
+		background: rgba(0,0,0,0.5);
+		z-index: 150;
+		backdrop-filter: blur(2px);
+	}
+	.侧边遮罩[hidden] { display: none; }
+
+	.内容区 { padding: 14px; }
+	.搜索框 { width: 100px; padding: 6px 10px; }
+	
+	/* 手机端强制单列，宽度 100% */
+	.卡片网格 { 
+		grid-template-columns: 1fr; 
+		gap: 15px;
+	}
+	
+	.详情面板 { padding: 20px 16px; }
+}

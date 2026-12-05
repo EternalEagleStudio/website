@@ -1,0 +1,37 @@
+@charset "UTF-8";
+/* 注释在前 */
+
+
+
+
+/* 声明 */
+@property --文字族体 {
+  syntax: "*";
+  inherits: true;
+  initial-value: Arial, sans-serif;
+}
+
+@property --文字样式 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(255, 255, 255);
+}
+
+@property --文字大小 {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+@property --文字粗细 {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+
+.文字{
+  font-family: var(--文字族体, Arial, sans-serif);
+  font-color: var(--文字样式, rgb(255, 255, 255));
+  font-size: var(--文字大小, 16px);
+  font-weight: var(--文字粗细, 100%);
+}

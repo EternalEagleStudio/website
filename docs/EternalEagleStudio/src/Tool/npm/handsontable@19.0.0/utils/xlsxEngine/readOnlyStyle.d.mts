@@ -1,0 +1,1 @@
+export * from './readOnlyStyle.js';

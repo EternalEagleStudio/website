@@ -1,37 +1,43 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
  <head>
+  <!-- 编码 -->
   <meta charset="utf-8">
-  <base href="/website/EternalEagleStudio/src/">
+  <!-- CSP安全策略 -->
+  <meta http-equiv="Content-Security-Policy" content="
+   default-src 'none';
+   img-src 'self';
+   script-src 'unsafe-inline';
+   style-src 'unsafe-inline';
+   object-src 'none';
+   base-uri 'self';
+   form-action 'self';
+   upgrade-insecure-requests
+  ">
+  <!-- 网页基准地址 -->
+  <base href="/website/EternalEagleStudio/src/"> <!-- 适配环境 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 机器人策略 -->
+  <meta name="robots" content="noindex">
+  <!-- 缓存策略 -->
   <meta http-equiv="cache-control" content="no-cache">
-  <meta http-equiv="refresh" content="0.5, Four_Components/Activity/ShowAPP/ShowActivity.html">
-  
+  <!-- 跳转 -->
+  <meta http-equiv="refresh" content="0.5; url=Four_Components/Activity/ShowAPP/ShowActivity.html">
   <!-- 免费主机 网站基准地址 https://hengying.free.nf/EternalEagleStudio/src/ -->
   <!-- GitHub 网站基准地址 /website/EternalEagleStudio/src/" 
  	访问 https://eternaleaglestudio.github.io/website/
 	 访问本index.html   https://eternaleaglestudio.github.io/website/EternalEagleStudio/src/index.html
   -->
-  
-  
-  
+  <!-- 声明其他信息 -->
+  <meta name="author" content="衡鹰工作室 (EternalEagleStudio)">
+  <meta name="description" content="仅用作自动化导航，跳转至同源的'Four_Components/Activity/ShowAPP/ShowActivity.html'">
+  <title>衡鹰工作室</title>
   <link rel="icon" type="image/png" href="res/drawable/应用/KimiCat_Min.png">
-  
-  
-  
   <!-- 浏览器不支持或关闭 JavaScript -->
-  <noscript>
-   您的浏览器不能执行 JavaScript 语言，页面无法正常显示。
-  </noscript>
+  <noscript>您的浏览器不能执行 JavaScript 语言，页面无法正常显示。</noscript>
   <title>衡鹰工作室</title>
  </head>
- 
- 
- 
  <body style="text-align: center;">
-  
-  
-  
   <script type="text/javascript">
 	 if (!('blocking' in document.createElement('link'))) {
 	 // 轻提示：建议升级浏览器以获得最佳体验
@@ -41,35 +47,18 @@
 	 document.body.prepend(banner);
 	}
   </script>
-  
-  
-  
   <header>衡鹰工作室</header>
   <hr>
-  
-  
-  
-  <h1>Hello World <br> 你好 世界</h1>
-  
-  
-  
-  <hr>
-  
-  
-  
-  <footer>
-	 
-	 <a href="mailto:help@hengying.bbroot.com?subject=请求帮助">联系邮箱 &gt;&gt;&gt; help@hengying.bbroot.com &lt;&lt;&lt; 可复制↓</a>
-	 <p>&gt;&gt;&gt; help@hengying.bbroot.com &lt;&lt;&lt;</p>
-   </address>
-   
-   <p translate="on"><small>
- 	&copy; 2026 衡鹰工作室 (EternalEagleStudio)™
-   </small>
-   
+  <h1>Hello World
    <br>
-   
-   <wbr>最早写于<time datetime="2026-3-10">2026年3月10日</time></wbr></p>
+   你好 世界</h1>
+  <hr>
+  <footer>
+   <address><a href="mailto:help@hengying.bbroot.com?subject=请求帮助">联系邮箱 &gt;&gt;&gt; help@hengying.bbroot.com &lt;&lt;&lt; 可复制↓</a>
+    <p>&gt;&gt;&gt; help@hengying.bbroot.com &lt;&lt;&lt;</p></address>
+   <p translate="on"><small> © 2026 衡鹰工作室 (EternalEagleStudio)™ </small>
+    <br>
+    最早写于<time datetime="2026-3-10">2026年3月10日</time></p>
   </footer>
  </body>
 </html>

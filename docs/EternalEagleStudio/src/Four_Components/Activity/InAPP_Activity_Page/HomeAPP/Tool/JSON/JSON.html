@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="zh-CN">
+ <head>
+  <!-- 编码 -->
+  <meta charset="utf-8">
+  <!-- CSP安全策略 -->
+  <meta http-equiv="Content-Security-Policy" content="
+   upgrade-insecure-requests
+  ">
+  <!-- 网页基准地址 -->
+  <base href="/website/EternalEagleStudio/src/"> <!-- 适配环境 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 机器人策略 -->
+  <!-- 缓存策略 -->
+  <meta http-equiv="cache-control" content="no-cache">
+  <!-- 跳转 -->
+  <!-- 声明其他信息 -->
+  <meta name="author" content="衡鹰工作室 (EternalEagleStudio)">
+  <meta name="description" content="JSON工具">
+  <title>JSON 校验工具</title>
+  <!-- ================================================================
+	 ★ 依赖区：只能放在 </title> 与 <body> 之间 ★
+	 如需引入第三方库（CDN 的 <link> / <script>），全部写在这里。
+	 本页面为纯原生实现，无任何外部依赖。
+	 ================================================================ -->
+  <style>
+  *,*::before,*::after{ box-sizing:border-box; }
+
+  :root{
+	--bg:#0e131f;
+	--panel:#151c2b;
+	--panel-2:#1b2436;
+	--border:#26314a;
+	--text:#dde5f2;
+	--muted:#8794ad;
+	--accent:#4f8cff;
+	--ok:#31d17f;
+	--err:#ff5f6d;
+	--mono: ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  }
+
+  html,body{ height:100%; }
+
+  body{
+	margin:0; height:100vh; overflow:hidden;
+	display:flex; flex-direction:column;
+	background:var(--bg); color:var(--text);
+	font-family: system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  header{
+	flex:none; display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+	padding:12px 18px; background:var(--panel);
+	border-bottom:1px solid var(--border);
+  }
+  h1{ margin:0; font-size:15px; font-weight:600; letter-spacing:.3px; }
+  h1 span{ color:var(--accent); }
+
+  .status{
+	font-size:12.5px; padding:5px 12px; border-radius:999px;
+	background:var(--panel-2); color:var(--muted);
+	border:1px solid var(--border); white-space:nowrap;
+	max-width:100%; overflow:hidden; text-overflow:ellipsis;
+  }
+  .status.ok { color:var(--ok);  border-color:rgba(49,209,127,.4);  background:rgba(49,209,127,.1); }
+  .status.err{ color:var(--err); border-color:rgba(255,95,109,.4); background:rgba(255,95,109,.1); }
+
+  /* ---------- 布局 ---------- */
+  main{
+	flex:1; min-height:0; display:grid; gap:12px; padding:12px;
+	grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+  }
+  @media (max-width:880px){
+	main{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1.4fr) minmax(0,1fr); }
+  }
+
+  .panel{
+	display:flex; flex-direction:column; min-height:0; overflow:hidden;
+	background:var(--panel); border:1px solid var(--border); border-radius:12px;
+  }
+
+  /* ---------- 工具栏 ---------- */
+  .toolbar{
+	flex:none; display:flex; flex-wrap:wrap; gap:7px; align-items:center;
+	padding:9px 10px; border-bottom:1px solid var(--border);
+  }
+  button,.file-btn{
+	font:inherit; font-size:12.5px; line-height:1;
+	padding:8px 12px; border-radius:8px; cursor:pointer; white-space:nowrap;
+	color:var(--text); background:var(--panel-2);
+	border:1px solid var(--border);
+	transition:.15s;
+  }
+  button:hover,.file-btn:hover{ background:#243049; border-color:#33436b; }
+  button:active{ transform:translateY(1px); }
+  button.primary{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.primary:hover{ background:#3d7bf0; }
+
+  .file-btn{ display:inline-flex; align-items:center; }
+  .file-btn input{ display:none; }
+
+  .switch{
+	display:inline-flex; align-items:center; gap:6px; margin-left:auto;
+	font-size:12.5px; color:var(--muted); cursor:pointer; user-select:none; padding:0 4px;
+  }
+  .switch input{ accent-color:var(--accent); cursor:pointer; }
+
+  /* ---------- 编辑器 ---------- */
+  .editor{
+	flex:1; min-height:0; display:flex; margin:10px;
+	background:var(--panel-2); border:1px solid var(--border); border-radius:9px;
+	overflow:hidden; transition:.15s;
+  }
+  .editor.dragover{ border-color:var(--accent); background:rgba(79,140,255,.08); }
+
+  .line-numbers{
+	flex:none; width:56px; overflow:hidden;
+	padding:12px 8px 12px 0; text-align:right;
+	font:13px/20px var(--mono); color:#4f5d78;
+	background:rgba(255,255,255,.02);
+	border-right:1px solid var(--border);
+	user-select:none;
+  }
+  .line-numbers .ln{ height:20px; border-radius:3px; padding-right:2px; }
+  .line-numbers .ln.error{ background:var(--err); color:#fff; font-weight:700; }
+  .line-numbers .ln.focus{ background:var(--accent); color:#fff; font-weight:700; }
+
+  #jsonInput{
+	flex:1; min-width:0; border:0; outline:none; resize:none;
+	padding:12px 12px 12px 10px;
+	background:transparent; color:var(--text); caret-color:var(--accent);
+	font:13px/20px var(--mono);
+	white-space:pre; overflow:auto; tab-size:2;
+  }
+  #jsonInput::placeholder{ color:#4a5875; }
+
+  /* ---------- 错误卡片 ---------- */
+  .error-box{
+	flex:none; margin:0 10px 10px; padding:10px 12px; border-radius:9px;
+	background:rgba(255,95,109,.09); border:1px solid rgba(255,95,109,.35);
+	font:12.5px/1.65 var(--mono);
+	max-height:34%; overflow:auto;
+  }
+  .eb-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;}
+  .eb-head .eb-title{flex:1;min-width:0;}
+  .eb-actions{display:flex;gap:6px;flex:none;}
+  .eb-actions button{padding:5px 10px;font-size:11.5px;line-height:1.3;border-radius:6px;}
+
+  .eb-title{ color:#ff8a92; font-weight:700; margin-bottom:4px; }
+  .eb-msg{ color:#ffc9cd; word-break:break-word; white-space:pre-wrap; }
+  .eb-path{margin-top:4px;color:#ffb3b8;font-size:12px;word-break:break-all;}
+  .eb-hint{ margin-top:6px; color:#c9a0a4; font-size:12px; }
+  .eb-hint:empty{ display:none; }
+
+  .eb-ctx{
+	margin:8px 0 0;padding:8px 10px;border-radius:7px;
+	background:rgba(0,0,0,.3);border:1px solid rgba(255,95,109,.2);
+	color:#c9d4e6;font:12px/1.55 var(--mono);
+	max-height:160px;overflow:auto;white-space:pre;
+	user-select:text;cursor:text;
+  }
+
+  /* ---------- 结构树 ---------- */
+  .panel-title{
+	flex:none; padding:11px 14px; font-size:12.5px; letter-spacing:.4px;
+	color:var(--muted); border-bottom:1px solid var(--border);
+  }
+  .tree{
+	flex:1; min-height:0; overflow:auto; padding:10px 8px;
+	font:12.5px/1.75 var(--mono);
+  }
+  .tree .empty{ color:#5b6b88; padding:6px 8px; }
+  .row{
+	display:flex; align-items:flex-start; gap:5px;
+	padding:1px 6px; border-radius:5px; white-space:nowrap; cursor:default;
+  }
+  .row:hover{ background:rgba(255,255,255,.045); }
+  .caret{ flex:none; width:13px; color:var(--muted); cursor:pointer; user-select:none; }
+  .key { color:#8ab4ff; }
+  .punc{ color:#6f7f9c; }
+  .val.s { color:#7ee787; }
+  .val.n { color:#ffa657; }
+  .val.b { color:#d2a8ff; }
+  .val.nl{ color:#7c8aa6; }
+  .children.collapsed{ display:none; }
+
+  /* ---------- 通用弹窗 ---------- */
+  dialog.report{
+	width:min(760px,92vw);max-height:82vh;padding:0;
+	border:1px solid var(--border);border-radius:14px;
+	background:var(--panel);color:var(--text);
+	box-shadow:0 24px 60px rgba(0,0,0,.55);
+	display:none;
+  }
+  dialog.report[open]{display:flex;flex-direction:column;}
+  dialog.report::backdrop{background:rgba(6,10,18,.66);backdrop-filter:blur(2px);}
+
+  .rep-head{
+	flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+	padding:12px 14px;border-bottom:1px solid var(--border);font-size:13.5px;
+  }
+  .rep-head button{padding:5px 9px;font-size:12px;}
+
+  .rep-body{
+	flex:1;min-height:0;margin:0;padding:14px;overflow:auto;
+	font:12.5px/1.7 var(--mono);color:#cbd6e8;
+	white-space:pre-wrap;word-break:break-word;
+	user-select:text;cursor:text;
+  }
+
+  .rep-foot{
+	flex:none;display:flex;align-items:center;justify-content:space-between;
+	gap:10px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--border);
+  }
+  .rep-tip{font-size:11.5px;color:var(--muted);}
+
+  /* ---------- 后端报错解析弹窗 ---------- */
+  dialog.errparse{ min-height:300px; }
+
+  .errparse-body{ flex:1; min-height:0; overflow:auto; padding:12px 14px; }
+
+  dialog.errparse textarea{
+	width:100%; min-height:130px; padding:10px;
+	background:var(--panel-2); border:1px solid var(--border); border-radius:8px;
+	color:var(--text); font:12.5px/1.55 var(--mono);
+	outline:none; resize:vertical;
+  }
+  dialog.errparse textarea:focus{ border-color:var(--accent); }
+
+  .errparse-info{
+	margin-top:10px; padding:8px 10px; border-radius:7px;
+	background:var(--panel-2); border:1px solid var(--border);
+	font:12px/1.6 var(--mono); color:var(--muted);
+	white-space:pre-wrap; word-break:break-word;
+  }
+  .errparse-info.ok  { color:var(--ok);   border-color:rgba(49,209,127,.4);  background:rgba(49,209,127,.08); }
+  .errparse-info.warn{ color:#ffa657;     border-color:rgba(255,166,87,.4);   background:rgba(255,166,87,.08); }
+  .errparse-info.err { color:var(--err);  border-color:rgba(255,95,109,.4);   background:rgba(255,95,109,.08); }
+
+  /* ---------- 轻提示 ---------- */
+  .toast{
+	position:fixed; left:50%; bottom:26px; transform:translate(-50%,12px);
+	padding:9px 18px; border-radius:999px; font-size:13px;
+	background:#243049; color:#fff; border:1px solid #33436b;
+	opacity:0; pointer-events:none; transition:.25s; z-index:99;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+</style>
+ </head>
+ <body>
+  <header>
+   <h1>JSON <span>校验</span>工具</h1>
+   <div class="status" id="status">等待输入…</div>
+  </header>
+  <main>
+   <!-- ================= 左：编辑区 ================= -->
+   <section class="panel">
+    <div class="toolbar">
+     <button class="primary" id="btnValidate">校验</button>
+     <button id="btnFormat">格式化</button>
+     <button id="btnMinify">压缩</button>
+     <button id="btnCopy">复制</button>
+     <button id="btnDownload">下载</button>
+     <button id="btnClear">清空</button>
+     <label class="file-btn">打开文件<input type="file" id="fileInput" accept=".json,.txt,application/json"></label>
+     <button id="btnParseErr">粘贴报错定位</button>
+     <label class="switch"><input type="checkbox" id="autoCheck" checked> 实时校验</label>
+    </div>
+    <div class="editor" id="editor">
+     <div class="line-numbers" id="lineNumbers"></div>
+     <textarea id="jsonInput" spellcheck="false" wrap="off" placeholder="在此粘贴 JSON，或把 .json 文件拖进来…
+
+例如：
+{
+  &quot;name&quot;: &quot;Tom&quot;,
+  &quot;age&quot;: 18
+}"></textarea>
+    </div>
+    <div class="error-box" id="errorBox" hidden>
+     <div class="eb-head">
+      <div class="eb-title" id="ebTitle"></div>
+      <div class="eb-actions">
+       <button type="button" id="btnCopyErr">复制</button>
+       <button type="button" id="btnShowReport">详情</button>
+      </div>
+     </div>
+     <div class="eb-msg" id="ebMsg"></div>
+     <div class="eb-path" id="ebPath" hidden></div>
+     <div class="eb-hint" id="ebHint"></div>
+     <pre class="eb-ctx" id="ebCtx" hidden></pre>
+    </div>
+   </section>
+   <!-- ================= 右：结构预览 ================= -->
+   <section class="panel">
+    <div class="panel-title">结构预览（点击行可折叠）</div>
+    <div class="tree" id="tree">
+     <div class="empty">暂无内容</div>
+    </div>
+   </section>
+  </main>
+  <!-- ================= 错误报告弹窗 ================= -->
+  <dialog class="report" id="reportDialog">
+   <div class="rep-head">
+    <strong>JSON 错误报告</strong>
+    <button type="button" id="btnCloseReport">✕</button>
+   </div>
+   <pre class="rep-body" id="reportBody"></pre>
+   <div class="rep-foot">
+    <span class="rep-tip">报告全文可直接选中复制，或点右侧按钮</span>
+    <div>
+     <button type="button" id="btnCopyCtx">复制上下文</button>
+     <button type="button" class="primary" id="btnCopyReport">复制全文</button>
+    </div>
+   </div>
+  </dialog>
+  <!-- ================= 粘贴后端报错定位弹窗 ================= -->
+  <dialog class="report errparse" id="errParseDialog">
+   <div class="rep-head">
+    <strong>粘贴后端报错以定位</strong>
+    <button type="button" id="btnCloseErrParse">✕</button>
+   </div>
+   <div class="errparse-body">
+    <textarea id="errRawInput" spellcheck="false" placeholder="支持 Gson / Jackson / 浏览器 报错，例如：
+com.google.gson.stream.MalformedJsonException: Unterminated object at line 29 column 32 path $[1].parse
+Unexpected character ... at [Source: ...; line: 3, column: 5]
+Unexpected token } in JSON at position 42"></textarea>
+    <div class="errparse-info" id="errParseInfo">等待粘贴…</div>
+   </div>
+   <div class="rep-foot">
+    <span class="rep-tip">识别后将在编辑框中滚动并高亮对应行（Ctrl/Cmd + Enter 直接定位）</span>
+    <div>
+     <button type="button" id="btnCancelErrParse">取消</button>
+     <button type="button" class="primary" id="btnGotoErrParse">定位</button>
+    </div>
+   </div>
+  </dialog>
+  <div class="toast" id="toast"></div>
+  <script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+	 〇、DOM 引用
+	 ============================================================ */
+  const $ = id => document.getElementById(id);
+
+  const input       = $('jsonInput');
+  const lineNumbers = $('lineNumbers');
+  const statusEl    = $('status');
+  const errorBox    = $('errorBox');
+  const ebTitle     = $('ebTitle');
+  const ebMsg       = $('ebMsg');
+  const ebPath      = $('ebPath');
+  const ebHint      = $('ebHint');
+  const ebCtx       = $('ebCtx');
+  const treeEl      = $('tree');
+  const editorEl    = $('editor');
+  const fileInput   = $('fileInput');
+  const autoCheck   = $('autoCheck');
+  const toastEl     = $('toast');
+
+  const reportDialog = $('reportDialog');
+  const reportBody   = $('reportBody');
+
+  const errParseDialog = $('errParseDialog');
+  const errRawInput    = $('errRawInput');
+  const errParseInfo   = $('errParseInfo');
+
+  const LINE_H = 20;   // 行高，必须与 CSS 中 13px/20px 保持一致
+  const PAD_T  = 12;   // 编辑区上内边距
+
+  let validateTimer = null;
+  let lastError     = null;   // 最近一次校验错误的结构化信息
+
+  /* ============================================================
+	 一、通用小工具
+	 ============================================================ */
+  let toastTimer;
+  function toast(msg) {
+	toastEl.textContent = msg;
+	toastEl.classList.add('show');
+	clearTimeout(toastTimer);
+	toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+  }
+
+  function setStatus(text, type) {
+	statusEl.textContent = text;
+	statusEl.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  /* ============================================================
+	 二、行号渲染与滚动同步
+	 ============================================================ */
+  let lastLineCount = -1;
+
+  function updateLineNumbers() {
+	const count = input.value.split('\n').length;
+
+	if (count !== lastLineCount) {
+	  const frag = document.createDocumentFragment();
+	  for (let i = 1; i <= count; i++) {
+		const d = document.createElement('div');
+		d.className = 'ln';
+		d.dataset.line = i;
+		d.textContent = i;
+		frag.appendChild(d);
+	  }
+	  lineNumbers.replaceChildren(frag);
+	  lastLineCount = count;
+	}
+	lineNumbers.scrollTop = input.scrollTop;
+  }
+
+  input.addEventListener('scroll', () => {
+	lineNumbers.scrollTop = input.scrollTop;
+  });
+
+  /* ============================================================
+	 三、错误定位与报告
+	 ============================================================ */
+  function posToLineCol(text, pos) {
+	const lines = text.slice(0, pos).split('\n');
+	return { line: lines.length, col: lines[lines.length - 1].length + 1 };
+  }
+
+  function locate(err, text) {
+	const msg = String((err && err.message) || '');
+
+	// Gson 风格路径：path $[1].parse
+	const pm = msg.match(/path\s+(\$[^\s,;]*)/i);
+	const path = pm ? pm[1] : '';
+
+	// Gson / 新版浏览器：at line 29 column 32
+	const lc = msg.match(/line\s+(\d+)\s+column\s+(\d+)/i);
+	if (lc) return { line: +lc[1], col: +lc[2], path, msg };
+
+	// 老浏览器：at position 42
+	const p = msg.match(/position\s+(\d+)/i);
+	if (p) {
+	  const r = posToLineCol(text, Math.min(+p[1], text.length));
+	  return { line: r.line, col: r.col, path, msg };
+	}
+	return { line: 0, col: 0, path, msg };
+  }
+
+  function hintFor(msg) {
+	if (/Unexpected end of JSON input/i.test(msg))
+	  return '提示：JSON 结构不完整，通常缺少右括号 } 或 ]，或字符串缺少结束引号。';
+	if (/Expected property name|Expected double-quoted property name|Expected name/i.test(msg))
+	  return '提示：属性名必须用英文双引号包裹，例如 {"name":"Tom"}。';
+	if (/Expected ',' or '\}'/i.test(msg))
+	  return '提示：对象成员之间要用英文逗号分隔，且最后一个成员后不能有逗号。';
+	if (/Expected ',' or '\]'/i.test(msg))
+	  return '提示：数组元素之间要用英文逗号分隔，且最后一个元素后不能有逗号。';
+	if (/Unterminated object/i.test(msg))
+	  return '提示：对象没有正确闭合。Gson 的报错位置常指向对象开头，真正缺 } 的地方通常在后面几行或文件末尾。';
+	if (/Unterminated string/i.test(msg))
+	  return '提示：字符串没有结束引号，注意换行符必须写成 \\n，不能直接换行。';
+	if (/Unterminated array/i.test(msg))
+	  return '提示：数组没有正确闭合，缺少 ]。';
+	if (/MalformedJsonException/i.test(msg))
+	  return '提示：Gson 判定为畸形 JSON，常见于单引号、注释、尾随逗号、未转义控制字符。';
+	if (/Unexpected token/i.test(msg))
+	  return '提示：常见原因 —— 多余逗号、使用了单引号、写了注释、或含未转义的控制字符。';
+	return '';
+  }
+
+  /* 生成带行号与 ^ 指示的上下文片段 */
+  function buildContext(text, line, col, radius) {
+	radius = radius || 2;
+	if (!line) return '';
+	const lines = text.split('\n');
+	const i = line - 1;
+	if (i < 0 || i >= lines.length) return '';
+
+	const from = Math.max(0, i - radius);
+	const to   = Math.min(lines.length - 1, i + radius);
+	const w    = String(to + 1).length;
+	const out  = [];
+
+	for (let n = from; n <= to; n++) {
+	  const no = String(n + 1).padStart(w, ' ');
+	  out.push((n === i ? '>' : ' ') + ' ' + no + ' | ' + lines[n]);
+	  if (n === i && col > 0) {
+		out.push('  ' + ' '.repeat(w) + ' | ' + ' '.repeat(Math.max(0, col - 1)) + '^');
+	  }
+	}
+	return out.join('\n');
+  }
+
+  /* 生成纯文本报告，供复制 */
+  function buildReportText() {
+	if (!lastError) return '';
+	const e = lastError;
+	const L = [];
+	L.push('========== JSON 校验报告 ==========');
+	L.push('结果 ：JSON 无效');
+	L.push('时间 ：' + e.time);
+	L.push('位置 ：' + (e.line
+	  ? '第 ' + e.line + ' 行' + (e.col ? '，第 ' + e.col + ' 列' : '')
+	  : '未能定位'));
+	if (e.path) L.push('路径 ：' + e.path);
+	L.push('');
+	L.push('错误 ：' + e.msg);
+	if (e.hint) L.push('提示 ：' + e.hint);
+	if (e.context) {
+	  L.push('');
+	  L.push('上下文：');
+	  L.push(e.context);
+	}
+	L.push('');
+	L.push('说明 ：行号/列号按当前编辑框内容计算；若 JSON 嵌在 Java 源码字符串中，');
+	L.push('       源文件行号可能与本报告不同。');
+	L.push('===================================');
+	return L.join('\n');
+  }
+
+  async function copyText(t) {
+	if (!t) { toast('没有可复制的内容'); return false; }
+	try {
+	  await navigator.clipboard.writeText(t);
+	  return true;
+	} catch (e) {
+	  const ta = document.createElement('textarea');
+	  ta.value = t;
+	  ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+	  document.body.appendChild(ta);
+	  ta.select();
+	  let ok = false;
+	  try { ok = document.execCommand('copy'); } catch (_) {}
+	  ta.remove();
+	  return ok;
+	}
+  }
+
+  function clearError() {
+	errorBox.hidden = true;
+	ebPath.hidden = true;
+	ebCtx.hidden = true;
+	lastError = null;
+	lineNumbers.querySelectorAll('.ln.error').forEach(el => el.classList.remove('error'));
+  }
+
+  function markErrorLine(line) {
+	if (!line) return;
+	const el = lineNumbers.querySelector('.ln[data-line="' + line + '"]');
+	if (el) el.classList.add('error');
+	const target = (line - 1) * LINE_H + PAD_T;
+	input.scrollTop = Math.max(0, target - input.clientHeight / 2);
+	lineNumbers.scrollTop = input.scrollTop;
+  }
+
+  function reportError(loc, text) {
+	const hint    = hintFor(loc.msg);
+	const context = buildContext(text, loc.line, loc.col, 2);
+
+	lastError = {
+	  line: loc.line, col: loc.col, path: loc.path,
+	  msg: loc.msg, hint, context,
+	  time: new Date().toLocaleString('zh-CN', { hour12: false })
+	};
+
+	errorBox.hidden = false;
+	ebTitle.textContent = loc.line
+	  ? '第 ' + loc.line + ' 行' + (loc.col ? '，第 ' + loc.col + ' 列' : '') + ' —— JSON 语法错误'
+	  : 'JSON 语法错误';
+
+	ebMsg.textContent  = loc.msg;
+	ebHint.textContent = hint;
+
+	if (loc.path) { ebPath.textContent = '路径 ' + loc.path; ebPath.hidden = false; }
+	else ebPath.hidden = true;
+
+	if (context) { ebCtx.textContent = context; ebCtx.hidden = false; }
+	else ebCtx.hidden = true;
+  }
+
+  /* ============================================================
+	 四、核心：校验
+	 ============================================================ */
+  function summarize(data) {
+	if (Array.isArray(data)) return '数组 · ' + data.length + ' 个元素';
+	if (data !== null && typeof data === 'object') return '对象 · ' + Object.keys(data).length + ' 个键';
+	return '基础类型 · ' + (data === null ? 'null' : typeof data);
+  }
+
+  function validate() {
+	const text = input.value;
+	clearError();
+
+	if (!text.trim()) {
+	  setStatus('等待输入…', '');
+	  treeEl.innerHTML = '<div class="empty">暂无内容</div>';
+	  return;
+	}
+
+	try {
+	  const data = JSON.parse(text);
+	  setStatus('✔ JSON 有效 · ' + summarize(data), 'ok');
+	  renderTree(data);
+	} catch (err) {
+	  const loc = locate(err, text);
+	  markErrorLine(loc.line);
+	  setStatus('✘ JSON 无效' + (loc.line ? ' · 第 ' + loc.line + ' 行' : ''), 'err');
+	  reportError(loc, text);
+	  treeEl.innerHTML = '<div class="empty">存在语法错误，暂无结构预览</div>';
+	}
+  }
+
+  /* ============================================================
+	 五、结构树渲染
+	 ============================================================ */
+  function typeClass(v) {
+	if (v === null) return 'nl';
+	if (typeof v === 'string') return 's';
+	if (typeof v === 'number') return 'n';
+	if (typeof v === 'boolean') return 'b';
+	return 'nl';
+  }
+
+  function formatScalar(v) {
+	if (v === null) return 'null';
+	if (typeof v === 'string') return JSON.stringify(v);
+	return String(v);
+  }
+
+  function buildNode(key, value, depth, isRoot) {
+	const wrap = document.createElement('div');
+
+	/* ---- 对象 / 数组 ---- */
+	if (value !== null && typeof value === 'object') {
+	  const isArr  = Array.isArray(value);
+	  const entries = isArr
+		? value.map((v, i) => [String(i), v])
+		: Object.entries(value);
+
+	  const row = document.createElement('div');
+	  row.className = 'row';
+	  row.style.paddingLeft = (depth * 16) + 'px';
+
+	  const caret = document.createElement('span');
+	  caret.className = 'caret';
+	  caret.textContent = '▾';
+	  row.appendChild(caret);
+
+	  if (!isRoot) {
+		const k = document.createElement('span');
+		k.className = 'key';
+		k.textContent = key + ':';
+		row.appendChild(k);
+	  }
+
+	  const punc = document.createElement('span');
+	  punc.className = 'punc';
+	  punc.textContent = isArr
+		? '{ ' + value.length + ' 项 }'
+		: '{ ' + entries.length + ' 个键 }';
+	  row.appendChild(punc);
+
+	  wrap.appendChild(row);
+
+	  const children = document.createElement('div');
+	  children.className = 'children';
+
+	  if (entries.length) {
+		entries.forEach(([k, v]) => children.appendChild(buildNode(k, v, depth + 1, false)));
+	  } else {
+		const e = document.createElement('div');
+		e.className = 'row punc';
+		e.style.paddingLeft = ((depth + 1) * 16 + 18) + 'px';
+		e.textContent = isArr ? '[]' : '{}';
+		children.appendChild(e);
+	  }
+	  wrap.appendChild(children);
+
+	  row.addEventListener('click', () => {
+		const collapsed = children.classList.toggle('collapsed');
+		caret.textContent = collapsed ? '▸' : '▾';
+	  });
+
+	  return wrap;
+	}
+
+	/* ---- 标量 ---- */
+	const row = document.createElement('div');
+	row.className = 'row';
+	row.style.paddingLeft = (depth * 16 + 18) + 'px';
+
+	if (!isRoot) {
+	  const k = document.createElement('span');
+	  k.className = 'key';
+	  k.textContent = key + ':';
+	  row.appendChild(k);
+	}
+
+	const v = document.createElement('span');
+	v.className = 'val ' + typeClass(value);
+	v.textContent = formatScalar(value);
+	row.appendChild(v);
+
+	wrap.appendChild(row);
+	return wrap;
+  }
+
+  function renderTree(data) {
+	const frag = document.createDocumentFragment();
+	frag.appendChild(buildNode('', data, 0, true));
+	treeEl.replaceChildren(frag);
+  }
+
+  /* ============================================================
+	 六、格式化 / 压缩 / 复制 / 下载 / 清空
+	 ============================================================ */
+  function pretty(indent) {
+	const text = input.value;
+	if (!text.trim()) { toast('内容为空'); return; }
+
+	let data;
+	try {
+	  data = JSON.parse(text);
+	} catch (e) {
+	  validate();                       // 顺带把错误位置标出来
+	  toast('JSON 语法错误，无法处理');
+	  return;
+	}
+
+	input.value = indent === 0
+	  ? JSON.stringify(data)
+	  : JSON.stringify(data, null, indent);
+
+	input.scrollTop = 0;
+	updateLineNumbers();
+	validate();
+	toast(indent === 0 ? '已压缩' : '已格式化');
+  }
+
+  async function copyAll() {
+	if (!input.value) { toast('内容为空'); return; }
+	try {
+	  await navigator.clipboard.writeText(input.value);
+	  toast('已复制到剪贴板');
+	} catch (e) {
+	  input.select();
+	  document.execCommand('copy');
+	  toast('已复制');
+	}
+  }
+
+  function downloadJSON() {
+	const text = input.value;
+	if (!text.trim()) { toast('内容为空'); return; }
+
+	let data;
+	try {
+	  data = JSON.parse(text);
+	} catch (e) {
+	  validate();
+	  toast('JSON 语法错误，无法下载');
+	  return;
+	}
+
+	const blob = new Blob([JSON.stringify(data, null, 2)], {
+	  type: 'application/json;charset=utf-8'
+	});
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement('a');
+	a.href = url;
+	a.download = 'data.json';
+	document.body.appendChild(a);
+	a.click();
+	a.remove();
+	setTimeout(() => URL.revokeObjectURL(url), 1000);
+	toast('已下载 data.json');
+  }
+
+  function clearAll() {
+	input.value = '';
+	lastLineCount = -1;
+	updateLineNumbers();
+	clearError();
+	setStatus('等待输入…', '');
+	treeEl.innerHTML = '<div class="empty">暂无内容</div>';
+	input.focus();
+  }
+
+  /* ============================================================
+	 七、文件读取与拖拽
+	 ============================================================ */
+  function loadFile(file) {
+	const reader = new FileReader();
+	reader.onload = () => {
+	  input.value = reader.result;
+	  lastLineCount = -1;
+	  input.scrollTop = 0;
+	  updateLineNumbers();
+	  validate();
+	  toast('已载入：' + file.name);
+	};
+	reader.onerror = () => toast('文件读取失败');
+	reader.readAsText(file, 'UTF-8');
+  }
+
+  fileInput.addEventListener('change', e => {
+	const f = e.target.files[0];
+	if (f) loadFile(f);
+	fileInput.value = '';
+  });
+
+  // 全页面拦截默认拖放行为，防止浏览器直接打开文件
+  ['dragenter', 'dragover'].forEach(evt => {
+	document.addEventListener(evt, e => {
+	  e.preventDefault();
+	  editorEl.classList.add('dragover');
+	});
+  });
+  document.addEventListener('dragleave', e => {
+	e.preventDefault();
+	if (e.relatedTarget) return;
+	editorEl.classList.remove('dragover');
+  });
+  document.addEventListener('drop', e => {
+	e.preventDefault();
+	editorEl.classList.remove('dragover');
+	const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+	if (f) loadFile(f);
+  });
+
+  /* ============================================================
+	 八、粘贴后端报错 → 定位
+	 ============================================================ */
+  /* 解析报错文本，返回 { line, col, pos, path, msg, format } */
+  function parseBackendError(raw) {
+	const out = { line:0, col:0, pos:0, path:'', msg:(raw || '').trim(), format:'' };
+	if (!raw || !raw.trim()) return out;
+
+	let m;
+
+	// ---- 1) 识别来源 & 抽出主体消息 ----
+	if (/(MalformedJsonException|JsonSyntaxException|JsonIOException|JsonParseException)/i.test(raw)) {
+	  out.format = 'Gson';
+	  m = raw.match(/(?:MalformedJsonException|JsonSyntaxException|JsonIOException|JsonParseException)[^:]*:\s*(.+?)(?:\s+at\s+line|\s+at\s+position|\s+at\s+path|$)/i);
+	  if (m) out.msg = m[1].trim();
+	} else if (/(Jackson|JsonMappingException)/i.test(raw)) {
+	  out.format = 'Jackson';
+	} else if (/(SyntaxError|JSON\.parse|is not valid JSON)/i.test(raw)) {
+	  out.format = 'Browser';
+	}
+
+	// ---- 2) line / column ----
+	m = raw.match(/\bline\s+(\d+)\s+column\s+(\d+)/i);       // Gson / 通用
+	if (m) { out.line = +m[1]; out.col = +m[2]; }
+
+	if (!out.line) {
+	  m = raw.match(/\bline:\s*(\d+)[,\s]+column:\s*(\d+)/i); // Jackson: line: 3, column: 5
+	  if (m) { out.line = +m[1]; out.col = +m[2]; out.format = out.format || 'Jackson'; }
+	}
+	if (!out.line) {
+	  m = raw.match(/\bline\s+(\d+)/i);                       // 只有行号
+	  if (m) out.line = +m[1];
+	}
+
+	// ---- 3) path（Gson 的 $[1].parse）----
+	m = raw.match(/\bpath\s+(\$[^\s,;]+)/i);
+	if (m) out.path = m[1].replace(/[.,;]+$/, '');
+
+	// ---- 4) position（浏览器）----
+	if (!out.line) {
+	  m = raw.match(/\bposition\s+(\d+)/i);
+	  if (m) out.pos = +m[1];
+	}
+
+	return out;
+  }
+
+  /* 在报错行附近 ±6 行内查找 path 最后一段 key 的文本位置 */
+  function findPathNear(text, line, path) {
+	if (!path || !line) return -1;
+
+	const segs = path.replace(/^\$/, '').match(/\[[^\]]*\]|\.[\w$]+/g) || [];
+	if (!segs.length) return -1;
+
+	const lastRaw = segs[segs.length - 1];
+	const last = lastRaw
+	  .replace(/^\./, '')
+	  .replace(/^\[\s*["']?/, '')
+	  .replace(/["']?\s*\]$/, '');
+	if (!last) return -1;
+
+	const lines = text.split('\n');
+	const from  = Math.max(0, line - 6);
+	const to    = Math.min(lines.length - 1, line + 6);
+
+	let off = 0;
+	for (let i = 0; i < from; i++) off += lines[i].length + 1;
+
+	const nq = '"' + last + '"';
+	const sq = "'" + last + "'";
+
+	for (let i = from; i <= to; i++) {
+	  const ln = lines[i];
+	  let idx = ln.indexOf(nq);
+	  if (idx < 0) idx = ln.indexOf(sq);
+	  if (idx >= 0) return off + idx;
+	  off += ln.length + 1;
+	}
+	return -1;
+  }
+
+  /* 实时更新弹窗里的“识别结果” */
+  function updateErrParseInfo() {
+	const raw = errRawInput.value;
+	if (!raw.trim()) {
+	  errParseInfo.className = 'errparse-info';
+	  errParseInfo.textContent = '等待粘贴…';
+	  return;
+	}
+
+	const info = parseBackendError(raw);
+	const parts = [];
+	if (info.format) parts.push(info.format);
+	if (info.line) {
+	  parts.push('第 ' + info.line + ' 行' + (info.col ? '，第 ' + info.col + ' 列' : ''));
+	} else if (info.pos) {
+	  parts.push('字符位置 ' + info.pos);
+	}
+	if (info.path) parts.push('路径 ' + info.path);
+
+	if (!parts.length) {
+	  errParseInfo.className = 'errparse-info err';
+	  errParseInfo.textContent = '✘ 未能识别行号，请检查报错格式\n消息：' + info.msg;
+	  return;
+	}
+
+	errParseInfo.className = 'errparse-info ok';
+	errParseInfo.textContent = '✓ 已识别：' + parts.join(' · ') + '\n消息：' + info.msg;
+  }
+
+  /* 执行定位：滚动 + 行号高亮 + selection */
+  function gotoBackendError() {
+	const info = parseBackendError(errRawInput.value);
+	if (!info.line && !info.pos) {
+	  toast('无法从报错中提取位置');
+	  return;
+	}
+
+	const text = input.value;
+	if (!text) { toast('编辑框内容为空'); return; }
+
+	let targetLine = 1;
+	let targetPos  = 0;
+
+	if (info.line) {
+	  const lines = text.split('\n');
+	  if (info.line > lines.length) {
+		toast('行号 ' + info.line + ' 超出当前内容（共 ' + lines.length + ' 行）');
+		return;
+	  }
+	  targetLine = info.line;
+
+	  let off = 0;
+	  for (let i = 0; i < targetLine - 1; i++) off += lines[i].length + 1;
+
+	  const lnLen = (lines[targetLine - 1] || '').length;
+	  const col   = Math.max(1, Math.min(info.col || 1, lnLen + 1));
+	  targetPos   = off + col - 1;
+	} else {
+	  targetPos  = Math.min(info.pos, text.length);
+	  targetLine = text.slice(0, targetPos).split('\n').length;
+	}
+
+	// 路径精确定位（如果能找到）
+	const pathPos = findPathNear(text, targetLine, info.path);
+	if (pathPos >= 0) targetPos = pathPos;
+
+	// 关闭弹窗
+	errParseDialog.close();
+
+	// 清除旧的行号高亮
+	lineNumbers.querySelectorAll('.ln.focus').forEach(el => el.classList.remove('focus'));
+
+	// 高亮行号 + 滚动
+	const lnEl = lineNumbers.querySelector('.ln[data-line="' + targetLine + '"]');
+	if (lnEl) lnEl.classList.add('focus');
+
+	const scrollTo = (targetLine - 1) * LINE_H + PAD_T;
+	input.scrollTop = Math.max(0, scrollTo - input.clientHeight / 2);
+	lineNumbers.scrollTop = input.scrollTop;
+
+	// 选中光标位置
+	input.focus();
+	input.setSelectionRange(targetPos, Math.min(targetPos + 1, text.length));
+
+	toast(
+	  '已定位到第 ' + targetLine + ' 行' +
+	  (info.path ? ' · 路径 ' + info.path : '')
+	);
+  }
+
+  /* ============================================================
+	 九、事件绑定
+	 ============================================================ */
+
+  /* ---- 编辑区 ---- */
+  input.addEventListener('input', () => {
+	updateLineNumbers();
+	if (autoCheck.checked) {
+	  clearTimeout(validateTimer);
+	  validateTimer = setTimeout(validate, 400);
+	}
+  });
+
+  // Tab 键插入两个空格；Ctrl/Cmd+Enter 立即校验；Ctrl/Cmd+S 格式化
+  input.addEventListener('keydown', e => {
+	if (e.key === 'Tab') {
+	  e.preventDefault();
+	  const s = input.selectionStart, t = input.selectionEnd;
+	  input.value = input.value.slice(0, s) + '  ' + input.value.slice(t);
+	  input.selectionStart = input.selectionEnd = s + 2;
+	  updateLineNumbers();
+	}
+	if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+	  e.preventDefault();
+	  validate();
+	}
+	if (e.key.toLowerCase() === 's' && (e.ctrlKey || e.metaKey)) {
+	  e.preventDefault();
+	  pretty(2);
+	}
+  });
+
+  /* ---- 工具栏 ---- */
+  $('btnValidate').addEventListener('click', validate);
+  $('btnFormat').addEventListener('click', () => pretty(2));
+  $('btnMinify').addEventListener('click', () => pretty(0));
+  $('btnCopy').addEventListener('click', copyAll);
+  $('btnDownload').addEventListener('click', downloadJSON);
+  $('btnClear').addEventListener('click', clearAll);
+
+  autoCheck.addEventListener('change', () => {
+	if (autoCheck.checked) validate();
+  });
+
+  /* ---- 错误卡片：复制 / 弹窗 ---- */
+  $('btnCopyErr').addEventListener('click', async () => {
+	const ok = await copyText(buildReportText());
+	toast(ok ? '错误报告已复制' : '复制失败，请手动选中');
+  });
+
+  $('btnShowReport').addEventListener('click', () => {
+	if (!lastError) { toast('暂无错误信息'); return; }
+	reportBody.textContent = buildReportText();
+	if (typeof reportDialog.showModal === 'function') reportDialog.showModal();
+	else reportDialog.setAttribute('open', '');
+  });
+
+  $('btnCloseReport').addEventListener('click', () => reportDialog.close());
+  reportDialog.addEventListener('click', e => {
+	if (e.target === reportDialog) reportDialog.close();  // 点遮罩关闭
+  });
+
+  $('btnCopyReport').addEventListener('click', async () => {
+	const ok = await copyText(buildReportText());
+	toast(ok ? '已复制全文' : '复制失败');
+  });
+
+  $('btnCopyCtx').addEventListener('click', async () => {
+	const ok = await copyText(lastError && lastError.context);
+	toast(ok ? '已复制上下文片段' : '没有上下文可复制');
+  });
+
+  /* ---- 粘贴后端报错定位 ---- */
+  $('btnParseErr').addEventListener('click', () => {
+	updateErrParseInfo();
+	if (typeof errParseDialog.showModal === 'function') errParseDialog.showModal();
+	else errParseDialog.setAttribute('open', '');
+	setTimeout(() => errRawInput.focus(), 50);
+  });
+
+  errRawInput.addEventListener('input', updateErrParseInfo);
+  errRawInput.addEventListener('paste', () => setTimeout(updateErrParseInfo, 0));
+  errRawInput.addEventListener('keydown', e => {
+	if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+	  e.preventDefault();
+	  gotoBackendError();
+	}
+  });
+
+  $('btnCloseErrParse').addEventListener('click', () => errParseDialog.close());
+  $('btnCancelErrParse').addEventListener('click', () => errParseDialog.close());
+  $('btnGotoErrParse').addEventListener('click', gotoBackendError);
+  errParseDialog.addEventListener('click', e => {
+	if (e.target === errParseDialog) errParseDialog.close();
+  });
+
+  /* ============================================================
+	 十、初始化：填入一段示例，方便立即看到效果
+	 ============================================================ */
+  input.value = [
+	'{',
+	'  "name": "password_hash 密码加密",',
+	'  "desc": "PHP 官方推荐的用户密码哈希函数。",',
+	'  "syn": "$hash = password_hash($password, PASSWORD_DEFAULT);",',
+	'  "use": "专用于用户密码加密，严禁使用 MD5 或 SHA1 存储密码！",',
+	'  "props": [',
+	'    { "key": "algo (算法)", "val": "指定哈希算法。" },',
+	'    { "key": "options (选项)", "val": "可设置 cost 参数控制计算成本。" }',
+	'  ]',
+	'}'
+  ].join('\n');
+
+  updateLineNumbers();
+  validate();
+  input.focus();
+
+})();
+</script>
+ </body>
+</html>

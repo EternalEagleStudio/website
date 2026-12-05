@@ -1,0 +1,24 @@
+{
+  "version": 3,
+  "updated": "2026-10-29",
+  "title": "CSS 样式使用大全",
+  "color": "#3b82f6",
+  "placeholder": "搜索属性、布局、变量、函数...",
+  "categories": [
+    { "id": "layout",         "name": "布局与定位",     "file": "data/layout.json" },
+    { "id": "boxmodel",       "name": "盒模型与尺寸",   "file": "data/boxmodel.json" },
+    { "id": "typography",     "name": "文本与排版",     "file": "data/typography.json" },
+    { "id": "color-bg",       "name": "颜色与背景",     "file": "data/color-bg.json" },
+    { "id": "animation",      "name": "动画与变换",     "file": "data/animation.json" },
+    { "id": "selector",       "name": "选择器与伪类",   "file": "data/selector.json" },
+    { "id": "variables",      "name": "自定义属性 (变量)", "file": "data/variables.json" },
+    { "id": "math-functions", "name": "数学函数",       "file": "data/math-functions.json" },
+    { "id": "interaction",    "name": "交互与状态",     "file": "data/interaction.json" },
+    { "id": "responsive",     "name": "响应式与单位",   "file": "data/responsive.json" },
+    { "id": "modern-layout",  "name": "现代布局增强",   "file": "data/modern-layout.json" },
+    { "id": "modern-animation", "name": "现代动画与过渡", "file": "data/modern-animation.json" },
+    { "id": "modern-condition", "name": "条件与容器查询", "file": "data/modern-condition.json" },
+    { "id": "modern-color",   "name": "现代颜色函数",   "file": "data/modern-color.json" },
+    { "id": "modern-nesting", "name": "原生嵌套与高亮", "file": "data/modern-nesting.json" }
+  ]
+}

@@ -1,0 +1,112 @@
+[
+  {
+    "name": "<table> 表格",
+    "desc": "创建二维表格数据。",
+    "syn": "<table>\n  <caption>示例</caption>\n  <colgroup><col><col></colgroup>\n  <thead><tr><th>姓名</th><th>年龄</th></tr></thead>\n  <tbody><tr><td>张三</td><td>18</td></tr></tbody>\n</table>",
+    "use": "仅用于展示表格型数据，严禁用于页面布局。可配合 caption、colgroup、thead/tbody/tfoot 增强语义。",
+    "parse": "块级元素。浏览器会按行优先构建表格模型，未包裹的 tr 会被自动补入隐式 tbody。",
+    "props": [
+      {
+        "key": "border-collapse",
+        "val": "CSS 属性，合并相邻单元格边框（推荐，而非 border 属性）。",
+        "syn": "border-collapse: collapse;"
+      }
+    ]
+  },
+  {
+    "name": "<caption> 表格标题",
+    "desc": "为表格提供标题说明。",
+    "syn": "<table>\n  <caption>2024 年度数据</caption>\n</table>",
+    "use": "必须作为 <table> 的第一个子元素出现，利于无障碍朗读与 SEO。",
+    "parse": "由浏览器渲染在表格上方居中，不属于表格的行列结构。",
+    "props": []
+  },
+  {
+    "name": "<colgroup> / <col> 列分组",
+    "desc": "为表格的列声明分组与列级样式。",
+    "syn": "<table>\n  <colgroup>\n    <col span=\"2\" style=\"background:#f5f5f5\">\n    <col style=\"background:#fff\">\n  </colgroup>\n  <tr><td>A</td><td>B</td><td>C</td></tr>\n</table>",
+    "use": "用于对整列统一设置宽度、背景色等，避免在每个 td 上重复写样式。",
+    "parse": "colgroup 必须位于 caption 之后、thead/tbody/tfoot 之前。<col> 是空元素，span 表示跨越的列数。CSS 对 col 的支持有限（仅部分属性如 background、width 生效）。",
+    "props": [
+      {
+        "key": "span",
+        "val": "该列（或 colgroup）跨越的列数，默认 1。",
+        "syn": "span=\"3\""
+      },
+      {
+        "key": "style / class",
+        "val": "整列样式（受浏览器支持限制）。",
+        "syn": "style=\"width:120px\""
+      }
+    ]
+  },
+  {
+    "name": "<thead> / <tbody> / <tfoot> 表格分区",
+    "desc": "将表格的行划分为表头、主体与页脚三个语义区域。",
+    "syn": "<table>\n  <thead>...</thead>\n  <tbody>...</tbody>\n  <tfoot>...</tfoot>\n</table>",
+    "use": "便于样式控制（如打印时每页重复表头）与脚本按区域操作数据。",
+    "parse": "一个 table 中 thead/tfoot 各最多一个，tbody 可以有多个。DOM 顺序与渲染顺序可不同，tfoot 总是渲染在最后。",
+    "props": []
+  },
+  {
+    "name": "<tr> 表格行",
+    "desc": "定义表格中的一行。",
+    "syn": "<tr>\n  <td>单元格</td>\n</tr>",
+    "use": "作为 thead/tbody/tfoot 的子元素，内部由 th 或 td 组成。",
+    "parse": "按行构建表格模型，行内单元格数量不一致时浏览器会自动补空位。",
+    "props": []
+  },
+  {
+    "name": "<th> 表头单元格",
+    "desc": "定义表格中的表头单元格，文本默认加粗居中。",
+    "syn": "<th scope=\"col\">姓名</th>",
+    "use": "用于行列标题。scope 属性帮助屏幕阅读器正确关联表头与数据单元格。",
+    "parse": "与 td 同属单元格，但语义为“标题”，参与无障碍表格导航。",
+    "props": [
+      {
+        "key": "scope",
+        "val": "声明该表头作用于行还是列。",
+        "syn": "scope=\"col\"",
+        "options": [
+          { "key": "col", "val": "作用于整列", "syn": "scope=\"col\"" },
+          { "key": "row", "val": "作用于整行", "syn": "scope=\"row\"" },
+          { "key": "colgroup / rowgroup", "val": "作用于整组列 / 行", "syn": "scope=\"colgroup\"" }
+        ]
+      },
+      {
+        "key": "colspan / rowspan",
+        "val": "横向 / 纵向合并单元格。",
+        "syn": "colspan=\"2\" rowspan=\"2\""
+      },
+      {
+        "key": "abbr",
+        "val": "表头的简称，供屏幕阅读器在冗长表头中替代显示。",
+        "syn": "abbr=\"年龄\""
+      }
+    ]
+  },
+  {
+    "name": "<td> 数据单元格",
+    "desc": "定义表格中的一个数据单元格。",
+    "syn": "<td>张三</td>",
+    "use": "承载表格的具体数据，可通过 colspan / rowspan 合并单元格。",
+    "parse": "单元格必须位于 tr 内部；设置 colspan 会占据后续单元格的位置，导致该行实际 td 数量减少。",
+    "props": [
+      {
+        "key": "colspan",
+        "val": "横向跨越的列数。",
+        "syn": "colspan=\"3\""
+      },
+      {
+        "key": "rowspan",
+        "val": "纵向跨越的行数。",
+        "syn": "rowspan=\"2\""
+      },
+      {
+        "key": "headers",
+        "val": "关联的表头单元格 id 列表，用于复杂表格的无障碍描述。",
+        "syn": "headers=\"h1 h2\""
+      }
+    ]
+  }
+]

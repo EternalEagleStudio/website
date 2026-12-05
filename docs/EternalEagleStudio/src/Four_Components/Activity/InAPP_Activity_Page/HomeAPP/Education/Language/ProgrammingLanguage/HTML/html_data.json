@@ -1,0 +1,22 @@
+{
+  "version": 3,
+  "updated": "2026-10-31",
+  "title": "HTML 标签使用大全",
+  "color": "#e34f26",
+  "placeholder": "搜索标签、属性名或枚举值...",
+  "categories": [
+    { "id": "document",    "name": "文档与元信息",      "file": "data/document.json" },
+    { "id": "global",      "name": "全局属性",          "file": "data/global.json" },
+    { "id": "form",        "name": "表单控件",          "file": "data/form.json" },
+    { "id": "text",        "name": "文本语义",          "file": "data/text.json" },
+    { "id": "table",       "name": "表格",              "file": "data/table.json" },
+    { "id": "media",       "name": "图片与音视频",      "file": "data/media.json" },
+    { "id": "layout",      "name": "结构语义",          "file": "data/layout.json" },
+    { "id": "embed",       "name": "嵌入与图形",        "file": "data/embed.json" },
+    { "id": "interactive", "name": "交互与高级",        "file": "data/interactive.json" },
+    { "id": "security",    "name": "安全策略（CSP / SRI）", "file": "data/security.json" },
+    { "id": "a11y",        "name": "无障碍与 ARIA",     "file": "data/a11y.json" },
+    { "id": "interop",     "name": "与其他语言的协作",  "file": "data/interop.json" },
+    { "id": "legacy",      "name": "废弃与字符实体",    "file": "data/legacy.json" }
+  ]
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Date 基础与时间戳",
+    "desc": "Date 对象内部以「毫秒时间戳」表示时间点，月份从 0 开始。",
+    "syn": "Date.now();                 // 当前时间戳（毫秒）\nnew Date();                 // 当前时间\nnew Date('2026-10-27');     // 按 ISO 字符串解析\nnew Date(2026, 9, 27);      // 注意：月份 9 = 十月\nnew Date(1793000000000);\n\nd.getFullYear(); d.getMonth(); d.getDate();\nd.getDay();      // 0=周日\nd.getTime();     // 时间戳\nd.toISOString(); // UTC 字符串",
+    "use": "记录创建时间、计算时间差、排序时间序列。时间戳是最稳定的存储与比较形式。",
+    "parse": "months 从 0 开始，getDay 从 0（周日）开始，但 getDate 从 1 开始，这是最常见的坑。new Date('2026-10-27') 按 UTC 解析，new Date('2026/10/27') 按本地时区解析，两者结果可能相差数小时，推荐统一用 ISO 字符串 + 显式时区。Date 对象可变，setXxx 会直接修改自身。",
+    "props": []
+  },
+  {
+    "name": "日期计算与时间差",
+    "desc": "用时间戳做加减，避免直接修改 Date 带来的边界问题。",
+    "syn": "const DAY = 24 * 60 * 60 * 1000;\nconst now = Date.now();\nconst tomorrow = new Date(now + DAY);\nconst diff = end.getTime() - start.getTime();\nconst days = Math.floor(diff / DAY);\n\n// 月末加一个月（自动进位）\nconst d = new Date(2026, 0, 31);\nd.setMonth(d.getMonth() + 1); // 2026-03-03",
+    "use": "倒计时、有效期判断、按天/小时聚合数据。",
+    "parse": "用时间戳相减计算差值最准确，避免手动处理进位。setMonth 在月末会溢出（1月31日 + 1月 = 3月3日），需要业务上特殊处理。比较两个日期用 getTime() 或直接 d1 - d2。格式化前注意时区，展示层统一按用户时区或固定时区。",
+    "props": []
+  },
+  {
+    "name": "Intl.DateTimeFormat 日期格式化",
+    "desc": "内置的国际化日期格式化 API，无需引入 dayjs 即可满足大部分展示需求。",
+    "syn": "new Intl.DateTimeFormat('zh-CN', {\n  year: 'numeric', month: '2-digit', day: '2-digit'\n}).format(new Date()); // '2026/10/27'\n\nnew Intl.DateTimeFormat('zh-CN', {\n  dateStyle: 'full', timeStyle: 'short'\n}).format(new Date());\n\n// 相对时间\nnew Intl.RelativeTimeFormat('zh-CN', { numeric: 'auto' })\n  .format(-1, 'day'); // '昨天'",
+    "use": "多语言站点的日期展示、相对时间（几分钟前）、时区转换。",
+    "parse": "DateTimeFormat 构造较慢，大量格式化时应缓存 formatter 实例。timeZone 选项可指定时区（如 'Asia/Shanghai'）。dateStyle/timeStyle 与单独的 year/month 等选项不能混用。RelativeTimeFormat 的 numeric: 'auto' 会输出「昨天」而非「1 天前」。",
+    "props": []
+  },
+  {
+    "name": "Intl.NumberFormat 与 Collator",
+    "desc": "数字、货币、百分比格式化，以及符合语言习惯的字符串排序。",
+    "syn": "new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' })\n  .format(1234.5); // '¥1,234.50'\n\nnew Intl.NumberFormat('zh-CN', { style: 'percent' }).format(0.25); // '25%'\nnew Intl.NumberFormat('zh-CN').format(1234567); // '1,234,567'\n\n['张三','李四','王五'].sort(\n  new Intl.Collator('zh-CN').compare\n); // 按拼音排序",
+    "use": "金额展示、百分比、大数字千分位、中文/多语言列表排序。",
+    "parse": "Collator 的 compare 可直接传给 Array.prototype.sort。中文排序默认按拼音，可传 { sensitivity: 'base' } 忽略大小写与重音。NumberFormat 支持 minimumFractionDigits/maximumFractionDigits 控制小数位，notation: 'compact' 可输出 1.2万 这类紧凑格式。",
+    "props": []
+  },
+  {
+    "name": "时区与 Temporal 简介",
+    "desc": "Date 的时区处理一直很弱；Temporal 是正在标准化的新日期 API，从根本上解决时区与不可变问题。",
+    "syn": "// 获取本地时区偏移（分钟）\nnew Date().getTimezoneOffset(); // -480 表示东八区\n\n// 指定时区格式化\nnew Intl.DateTimeFormat('zh-CN', {\n  timeZone: 'America/New_York',\n  dateStyle: 'medium', timeStyle: 'short'\n}).format(new Date());\n\n// Temporal（需 polyfill，浏览器支持尚不完整）\n// Temporal.Now.zonedDateTimeISO('Asia/Shanghai')\n// Temporal.PlainDate.from('2026-10-27')",
+    "use": "跨国业务、服务器与用户时区不同时的展示、跨时区日程。",
+    "parse": "getTimezoneOffset 返回「UTC 减本地」的分钟数，东八区为 -480，符号容易记反。Date 的解析与 toString 默认使用运行环境的本地时区，服务端与客户端结果可能不一致。Temporal 提供 PlainDate（无时区日期）、ZonedDateTime（带时区时刻）等明确类型，对象不可变，但截至当前仍需 polyfill 或等浏览器支持成熟后再上生产。",
+    "props": []
+  },
+  {
+    "name": "时间库选型：dayjs / date-fns / luxon",
+    "desc": "原生 Date 与时区处理能力有限，实际项目常引入轻量库；Temporal 是未来标准，但目前仍需 polyfill。",
+    "syn": "// dayjs（2KB，API 与 moment 类似）\ndayjs().format('YYYY-MM-DD');\ndayjs().add(7, 'day').startOf('week');\n\n// date-fns（函数式，tree-shaking 友好）\nimport { format, addDays } from 'date-fns';\nformat(addDays(new Date(), 7), 'yyyy-MM-dd');\n\n// luxon（基于 Intl，时区能力强）\nDateTime.now().setZone('Asia/Shanghai').toISO();",
+    "use": "需要复杂格式化、时区转换、相对时间、日期区间计算时选库；简单展示用 Intl 即可，不必引入依赖。",
+    "parse": "dayjs 体积小、API 友好，插件机制按需引入（如 timezone、relativeTime）；date-fns 是纯函数、按需导入、无副作用；luxon 基于 Intl，时区与国际化最完善但体积较大。三者都不解决「时区存储」问题：后端应存 UTC 时间戳或 ISO 字符串，展示层再按用户时区转换。",
+    "props": []
+  }
+]

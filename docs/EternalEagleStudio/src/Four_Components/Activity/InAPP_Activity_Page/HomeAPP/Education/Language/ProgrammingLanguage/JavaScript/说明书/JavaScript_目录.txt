@@ -1,0 +1,17 @@
+"/sdcard/ 我的文件/网页设计文件/HtmlProject/衡鹰工作室/EternalEagleStudio/src/Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Education/Language/ProgrammingLanguage"
+
+
+
+# 检查的命令行↓
+
+for f in basics array async browser; do
+  node -e "JSON.parse(require('fs').readFileSync('JavaScript/data/$f.json','utf8'))" && echo "OK $f"
+done
+
+
+
+
+for f in module-eng design-patterns testing basics function object dom; do
+  node -e "JSON.parse(require('fs').readFileSync('JavaScript/data/$f.json','utf8'))" && echo "OK $f"
+done
+node -e "JSON.parse(require('fs').readFileSync('JavaScript/js_data.json','utf8'))" && echo "OK js_data"

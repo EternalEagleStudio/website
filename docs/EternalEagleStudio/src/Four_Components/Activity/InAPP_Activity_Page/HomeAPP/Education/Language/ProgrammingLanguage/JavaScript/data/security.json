@@ -1,0 +1,103 @@
+[
+  {
+    "name": "XSS 跨站脚本攻击",
+    "desc": "攻击者把恶意脚本注入页面，在受害者浏览器中执行，窃取 Cookie、Token 或冒充用户操作。分为存储型、反射型、DOM 型三类。",
+    "syn": "// 危险：直接把用户输入拼进 innerHTML\nel.innerHTML = `<div>${userInput}</div>`;\n\n// 安全：用 textContent 或先转义\nel.textContent = userInput;\n\nfunction escapeHtml(s) {\n  return String(s).replace(/[&<>\"']/g, c => ({\n    '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;'\n  }[c]));\n}\n\n// React 默认转义，但 dangerouslySetInnerHTML 会绕过\ndangerouslySetInnerHTML={{ __html: sanitize(userInput) }}",
+    "use": "所有会把用户输入渲染到页面的地方：评论、昵称、搜索关键词回显、富文本、URL 参数。",
+    "parse": "存储型：恶意脚本被存到数据库，所有访问者中招；反射型：恶意脚本藏在 URL 参数里，诱导点击；DOM 型：前端 JS 把不可信数据写入 innerHTML / eval / document.write 等危险汇聚点。防御核心是「输出编码 + 输入校验 + CSP 兜底」，单纯过滤 <script> 不够，onerror 属性、javascript: 协议都能绕过。",
+    "props": [
+      {
+        "key": "危险汇聚点",
+        "val": "以下 API 直接渲染 HTML 或执行代码，必须对输入做净化：",
+        "options": [
+          { "key": "innerHTML / outerHTML", "val": "解析 HTML 字符串，最常见入口", "syn": "el.innerHTML = str" },
+          { "key": "document.write", "val": "直接写入文档流", "syn": "document.write(str)" },
+          { "key": "eval / new Function", "val": "执行任意代码", "syn": "eval(str)" },
+          { "key": "setTimeout(string)", "val": "字符串形式会被当代码执行", "syn": "setTimeout(str, 0)" },
+          { "key": "href / src 的 javascript:", "val": "点击或加载时执行脚本", "syn": "a.href = userUrl" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "CSRF 跨站请求伪造",
+    "desc": "攻击者诱导已登录用户在不知情的情况下，向目标站点发起一个带有用户凭据的请求，执行非预期操作。",
+    "syn": "// 攻击者页面\n<form action=\"https://bank.com/transfer\" method=\"POST\">\n  <input name=\"to\" value=\"attacker\">\n  <input name=\"amount\" value=\"10000\">\n</form>\n<script>document.forms[0].submit()</script>\n\n// 防御：SameSite Cookie\n// Set-Cookie: session=abc; SameSite=Lax; Secure; HttpOnly",
+    "use": "转账、改密码、下单、删除资源等会改变服务器状态的接口都需要防护。",
+    "parse": "浏览器会自动携带目标站点的 Cookie，所以「已登录」是前提。防御组合拳：SameSite=Lax/Strict 从根源上阻止跨站携带 Cookie；CSRF Token（服务端下发、表单/请求头携带、服务端校验）；校验 Origin/Referer；敏感操作二次确认。纯前端 API 若用 Bearer Token 且不放 Cookie 中，则天然免疫 CSRF，但需防 XSS 窃取 Token。",
+    "props": [
+      {
+        "key": "SameSite 三档",
+        "val": "Cookie 属性，控制跨站请求是否携带：",
+        "options": [
+          { "key": "Strict", "val": "任何跨站请求都不携带，最严格但影响从外部链接跳回的体验", "syn": "SameSite=Strict" },
+          { "key": "Lax", "val": "顶层 GET 导航携带，跨站 POST/iframe 不携带（现代浏览器默认值）", "syn": "SameSite=Lax" },
+          { "key": "None", "val": "所有跨站请求都携带，必须同时加 Secure 且仅 HTTPS", "syn": "SameSite=None; Secure" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "CSP 内容安全策略",
+    "desc": "通过响应头或 meta 标签限制页面可加载和执行的资源来源，是 XSS 的纵深防御手段。",
+    "syn": "// 响应头\n// Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.example.com; img-src * data:; style-src 'self' 'unsafe-inline'\n\n// meta 标签（能力受限，推荐用响应头）\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'\">\n\n// 内联脚本需 nonce 或 hash\n<script nonce=\"random123\">...</script>",
+    "use": "上线前的安全加固；被第三方脚本（广告、统计）拖累的站点；需要严格限制 eval / 内联脚本的场景。",
+    "parse": "default-src 是兜底，script-src、style-src、img-src、connect-src、font-src、frame-src 分别限制各类资源。'unsafe-inline' 和 'unsafe-eval' 会大幅削弱防护，尽量用 nonce / hash 替代。CSP 违规会上报 report-uri 或 report-to 指定的端点。建议先用 Content-Security-Policy-Report-Only 观察误报再正式启用。",
+    "props": [
+      {
+        "key": "常用指令",
+        "val": "按资源类型分别限制：",
+        "options": [
+          { "key": "default-src", "val": "其他指令的默认来源", "syn": "default-src 'self'" },
+          { "key": "script-src", "val": "脚本来源，最关键", "syn": "script-src 'self' 'nonce-xxx'" },
+          { "key": "connect-src", "val": "fetch / XHR / WebSocket 的目标地址", "syn": "connect-src 'self' https://api.x.com" },
+          { "key": "frame-ancestors", "val": "谁可以嵌入本页面，防点击劫持", "syn": "frame-ancestors 'none'" },
+          { "key": "upgrade-insecure-requests", "val": "自动把 http 资源升级为 https", "syn": "upgrade-insecure-requests" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "原型污染",
+    "desc": "攻击者通过可控的 JSON 或对象合并操作修改 Object.prototype，影响全站所有对象的行为。",
+    "syn": "// 危险：深度合并未过滤 __proto__\nfunction merge(target, src) {\n  for (const k in src) {\n    if (typeof src[k] === 'object') merge(target[k] || (target[k] = {}), src[k]);\n    else target[k] = src[k];\n  }\n}\nmerge({}, JSON.parse('{\"__proto__\":{\"isAdmin\":true}}'));\n({}).isAdmin; // true\n\n// 安全：跳过危险键\nconst BLOCK = new Set(['__proto__', 'constructor', 'prototype']);\nfunction safeMerge(t, s) {\n  for (const k of Object.keys(s)) {\n    if (BLOCK.has(k)) continue;\n    if (s[k] && typeof s[k] === 'object') safeMerge(t[k] || (t[k] = {}), s[k]);\n    else t[k] = s[k];\n  }\n}",
+    "use": "处理 URL 查询参数、JSON body、多源配置合并、对象深拷贝时都需要防护。",
+    "parse": "for...in 和递归合并容易把 __proto__ 当成普通属性赋值，从而修改原型。JSON.parse 生成的 __proto__ 是自有属性，直接赋值给目标对象时若走普通赋值会改原型。防御：合并前过滤 __proto__/constructor/prototype；用 Object.create(null) 做容器；用 Map 存键值；使用结构化克隆或可靠库（lodash 已修复相关漏洞）。冻结 Object.prototype 是最后一道保险。",
+    "props": []
+  },
+  {
+    "name": "点击劫持与 iframe 安全",
+    "desc": "攻击者把目标网站用透明 iframe 覆盖在诱导按钮上，让用户在不知情下点击真实页面上的操作。",
+    "syn": "// 服务端防护（推荐）\n// X-Frame-Options: DENY\n// X-Frame-Options: SAMEORIGIN\n\n// CSP 的 frame-ancestors 更灵活\n// Content-Security-Policy: frame-ancestors 'self' https://trusted.com\n\n// 前端兜底：检测是否被嵌套\nif (window.top !== window.self) {\n  window.top.location = window.self.location;\n}",
+    "use": "涉及资金、账号、敏感操作的页面；第三方可嵌入的播放器/表单要明确设置白名单。",
+    "parse": "X-Frame-Options 已被 CSP frame-ancestors 取代，后者支持多域名与路径匹配。iframe 内嵌还需注意 sandbox 属性（限制脚本、表单、同源）、allow 属性（精细控制摄像头/麦克风/剪贴板等能力）。跨域 iframe 之间默认不能互相访问，通过 postMessage 通信时必须校验 event.origin 与 event.source。",
+    "props": []
+  },
+  {
+    "name": "前端敏感数据与存储安全",
+    "desc": "前端没有绝对安全，任何存在浏览器里的数据都可能被读走。关键是降低泄漏面与影响范围。",
+    "syn": "// 不推荐：Token 存 localStorage（XSS 可直接读取）\nlocalStorage.setItem('token', jwt);\n\n// 推荐：HttpOnly + Secure + SameSite Cookie（JS 读不到）\n// Set-Cookie: token=xxx; HttpOnly; Secure; SameSite=Lax\n\n// 如果必须用 localStorage，短有效期 + 刷新 Token\n// 不要在 URL / 日志 / 前端源码里放密钥\nconsole.log('sk-xxx'); // 危险",
+    "use": "登录态存储、接口签名、第三方密钥管理、用户隐私数据展示。",
+    "parse": "localStorage 与 sessionStorage 完全暴露给同源 JS，XSS 一旦发生即失守；HttpOnly Cookie 无法被 JS 读取，但需配合 CSRF 防护。前端打包产物可被完整查看，任何写死在代码里的密钥都等于公开，签名应放在服务端或使用短时效的服务端下发的临时凭据。控制台日志、错误上报、埋点上报都可能带出敏感字段，需脱敏。",
+    "props": [
+      {
+        "key": "存储方式安全性对比",
+        "val": "按被 XSS 读取的风险从高到低：",
+        "options": [
+          { "key": "内存变量", "val": "刷新即失效，XSS 仍可读，但泄漏窗口小", "syn": "let token = '...'" },
+          { "key": "sessionStorage", "val": "同源 JS 可读，标签页关闭即清除", "syn": "sessionStorage.setItem('t', v)" },
+          { "key": "localStorage", "val": "同源 JS 可读且长期保留，风险最高", "syn": "localStorage.setItem('t', v)" },
+          { "key": "HttpOnly Cookie", "val": "JS 无法读取，需防 CSRF，最推荐存登录态", "syn": "Set-Cookie: t=v; HttpOnly" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "依赖安全与供应链",
+    "desc": "前端项目依赖数百个 npm 包，任何一个被投毒或存在已知漏洞，都会进入生产环境。",
+    "syn": "npm audit\nnpm audit fix\nnpm outdated\n\n# 只安装锁文件中的精确版本\nnpm ci\n\n# 检查许可证\nnpx license-checker --summary\n\n# 生成 SBOM\nnpm sbom --sbom-format=cyclonedx",
+    "use": "上线前、CI 流水线、定期巡检、引入新依赖时。",
+    "parse": "npm audit 依赖漏洞库比对，但会引入误报，需结合人工判断。package-lock.json 必须提交，保证团队与 CI 装出相同版本。警惕「依赖混淆」（内网包名被公开抢注）与「抢注攻击」（拼写相近的恶意包），内网包应配置 scope 与私有 registry。锁文件也要防篡改，CI 中可使用 npm ci --ignore-scripts 降低构建脚本风险。",
+    "props": []
+  }
+]

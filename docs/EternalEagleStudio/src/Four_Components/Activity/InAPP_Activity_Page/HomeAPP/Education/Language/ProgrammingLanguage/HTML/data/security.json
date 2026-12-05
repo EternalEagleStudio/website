@@ -1,0 +1,183 @@
+[
+  {
+    "name": "CSP · 内容安全策略（指令体系与部署）",
+    "desc": "CSP 是浏览器端的资源加载白名单机制。它通过 HTTP 响应头（或 meta http-equiv）向浏览器声明“哪些来源的资源允许加载和执行”，是 XSS 的纵深防御层——即使输入净化失败，恶意脚本也无法执行。",
+    "syn": "Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.example.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+    "use": "CSP 应通过 HTTP 响应头设置，并作用于所有响应（不仅是 HTML 文档）。仅静态托管、无法改服务端头时，才用 <meta http-equiv=\"Content-Security-Policy\" content=\"...\"> 作为降级手段。部署时先上 Content-Security-Policy-Report-Only 观察违规，再切换为强制模式。",
+    "parse": "浏览器收到响应后，在文档创建时编译策略。对每个资源请求，浏览器按“指令匹配 → 源表达式校验 → 执行/阻止”的流程判定。违反策略的请求不会发出（或响应被丢弃），同时触发 violation 事件并可按报告指令上报。",
+    "props": [
+      {
+        "key": "指令分类总览",
+        "val": "CSP 指令按功能分为四组：获取指令（控制资源加载来源）、文档指令（约束文档自身行为）、导航指令（控制页面跳转与嵌入）、报告指令（配置违规上报）。default-src 是获取指令的兜底，未显式声明的获取指令都回退到它。",
+        "options": [
+          { "key": "获取指令（Fetch）", "val": "script-src、style-src、img-src、font-src、connect-src、media-src、object-src、frame-src、worker-src、child-src（已不推荐，分别用 frame-src / worker-src 替代）", "syn": "default-src 'self'; script-src 'self' https://cdn.a.com" },
+          { "key": "文档指令（Document）", "val": "base-uri（限制 <base> 的 href）、form-action（限制表单提交目标）、sandbox（对页面施加 iframe sandbox 式限制）、upgrade-insecure-requests、block-all-mixed-content", "syn": "base-uri 'none'; form-action 'self'" },
+          { "key": "导航指令（Navigation）", "val": "frame-ancestors（控制谁可以嵌入当前页，防点击劫持）、navigate-to（限制可导航的目标，支持度有限）", "syn": "frame-ancestors 'none'" },
+          { "key": "报告指令（Reporting）", "val": "report-uri（旧）、report-to（新，配合 Reporting API）、report-sample（在报告中附带违规样本片段）", "syn": "report-uri /csp-report" }
+        ]
+      },
+      {
+        "key": "关键获取指令的取值",
+        "val": "源表达式决定“允许哪些来源”。取值可以是关键字（'self' 'none'）、主机源（https://cdn.a.com、*.a.com）、协议源（https:）、nonce、hash，以及 unsafe-* 系列。",
+        "options": [
+          { "key": "'self'", "val": "同源（协议 + 主机 + 端口完全一致）", "syn": "script-src 'self'" },
+          { "key": "'none'", "val": "禁止任何来源（object-src 'none' 是严格 CSP 的标配）", "syn": "object-src 'none'" },
+          { "key": "主机源", "val": "精确主机、通配子域、带路径前缀（路径匹配从右往左，且以 / 结尾才按目录匹配）", "syn": "https://cdn.a.com https://*.a.com/static/" },
+          { "key": "协议源", "val": "所有 HTTPS 来源（过宽，严格模式中会被 strict-dynamic 忽略）", "syn": "https:" },
+          { "key": "nonce-<base64>", "val": "匹配带有对应 nonce 属性的 <script> / <style>（每次响应必须唯一且不可预测）", "syn": "script-src 'nonce-r4nd0mB64=='" },
+          { "key": "'sha256-<base64>'", "val": "匹配内容哈希完全一致的脚本/样式（适合静态内联代码）", "syn": "script-src 'sha256-abc123...'" },
+          { "key": "'strict-dynamic'", "val": "信任由已通过 nonce/hash 校验的脚本动态创建的脚本，同时忽略主机白名单和 'self'（CSP3）", "syn": "script-src 'nonce-r4nd0mB64==' 'strict-dynamic'" }
+        ]
+      },
+      {
+        "key": "'unsafe-inline' 与 'unsafe-eval' 的危害",
+        "val": "两者都会实质性瓦解 CSP 的 XSS 防护能力，严格模式下应完全避免。",
+        "options": [
+          { "key": "'unsafe-inline'", "val": "允许所有内联 <script> 和事件属性（onclick 等）。攻击者一旦注入内联脚本，CSP 形同虚设。替代方案：nonce 或 hash。注意：nonce/hash 存在时，'unsafe-inline' 会被浏览器忽略（除旧浏览器外）。", "syn": "script-src 'unsafe-inline'" },
+          { "key": "'unsafe-eval'", "val": "允许 eval()、new Function()、setTimeout(\"string\") 等动态代码执行。攻击者可将注入内容作为字符串交给 eval 执行。现代应用通常不需要。", "syn": "script-src 'unsafe-eval'" }
+        ]
+      },
+      {
+        "key": "frame-ancestors 与点击劫持",
+        "val": "frame-ancestors 是 CSP 中专门控制“当前页能否被嵌入”的导航指令，粒度高于 X-Frame-Options。两者同时设置时，现代浏览器以 frame-ancestors 为准。",
+        "options": [
+          { "key": "frame-ancestors 'none'", "val": "禁止任何页面嵌入（等价于 XFO DENY，且更严格）", "syn": "frame-ancestors 'none'" },
+          { "key": "frame-ancestors 'self'", "val": "仅允许同源嵌入（等价于 XFO SAMEORIGIN）", "syn": "frame-ancestors 'self'" },
+          { "key": "frame-ancestors https://a.com", "val": "只允许指定来源嵌入（XFO 无法表达这种粒度）", "syn": "frame-ancestors https://trusted.a.com" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "CSP · 严格模式（nonce / hash / strict-dynamic）",
+    "desc": "严格 CSP 是现代防御 XSS 的推荐形态：不使用主机白名单和 'unsafe-inline'，只信任携带正确 nonce 或 hash 的脚本，并可选配合 'strict-dynamic' 自动放行可信脚本创建的依赖。",
+    "syn": "Content-Security-Policy: script-src 'nonce-r4nd0mB64==' 'strict-dynamic'; object-src 'none'; base-uri 'none'",
+    "use": "适合服务端能动态注入 nonce 的场景（SSR、模板引擎、框架中间件）。纯静态站点若无法每次生成新 nonce，则退而使用基于 hash 的严格 CSP，但需把所有内联脚本的哈希维护进策略。",
+    "parse": "nonce 必须每次响应唯一、不可预测（CSPRNG），且不能出现在可被攻击者读取的位置。'strict-dynamic' 的行为分浏览器版本：CSP1 浏览器把它当 'unsafe-inline' https:，CSP2 浏览器按 nonce，CSP3 浏览器才启用动态信任传播。因此需要以渐进兼容的方式部署。",
+    "props": [
+      {
+        "key": "nonce 机制",
+        "val": "为每个 <script>（以及必要时 <style>）添加与服务端响应头中 nonce 值一致的属性。攻击者注入的脚本没有正确的 nonce，因此不会执行。",
+        "syn": "<script nonce=\"r4nd0mB64\">...</script>",
+        "options": [
+          { "key": "优点", "val": "不必枚举脚本 URL，第三方脚本也可通过服务端注入 nonce 放行；对动态渲染友好", "syn": "script-src 'nonce-r4nd0mB64='" },
+          { "key": "约束", "val": "每次响应必须新 nonce；不能缓存 HTML 而不更新 nonce；事件属性（onclick）无法使用 nonce，需移除或改用 addEventListener", "syn": "每次响应重新生成" }
+        ]
+      },
+      {
+        "key": "hash 机制",
+        "val": "对每个内联脚本/样式的精确内容计算 SHA-256/384/512，并将 base64 哈希写入 CSP。内容任何字符变化都会导致哈希不匹配、脚本不执行。",
+        "syn": "script-src 'sha384-abc123...'",
+        "options": [
+          { "key": "适用", "val": "内容稳定的内联引导脚本、静态站点、无法动态注入 nonce 的场景", "syn": "script-src 'sha256-...'" },
+          { "key": "限制", "val": "内联脚本一改就要重算哈希；事件属性和 javascript: URL 不能靠 hash 放行", "syn": "需同步维护哈希列表" }
+        ]
+      },
+      {
+        "key": "'strict-dynamic' 的信任传播",
+        "val": "带有有效 nonce/hash 的脚本通过 document.createElement('script') 或类似非解析器插入方式创建的脚本，会自动获得信任并允许加载；document.write 产生的解析器插入脚本则不被信任。同时，主机白名单和 'self' 在该指令下被忽略。",
+        "syn": "script-src 'nonce-r4nd0mB64==' 'strict-dynamic'",
+        "options": [
+          { "key": "信任链", "val": "nonce 脚本 → 动态创建脚本 → 其依赖继续被信任（递归）", "syn": "可信脚本可加载其依赖" },
+          { "key": "风险点", "val": "如果可信脚本在运行时从不可信来源决定脚本 URL，'strict-dynamic' 会放行任意脚本。使用该指令时应审计所有“运行时决定脚本地址”的代码", "syn": "审计 non-parser-inserted API" },
+          { "key": "不被信任的路径", "val": "document.write() 生成的 script 是 parser-inserted，不受 strict-dynamic 信任", "syn": "document.write('<script ...>') 被阻止" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "CSP · 报告机制（report-uri / report-to）",
+    "desc": "CSP 的报告指令用于在策略拦截资源时，把违规详情发送到服务端或通过 ReportingObserver 在页面内读取，是“先观察、后强制”部署流程的关键。",
+    "syn": "Content-Security-Policy-Report-Only: default-src 'self'; report-uri /csp-report\nContent-Security-Policy: default-src 'self'; report-to csp-endpoint",
+    "use": "新项目先使用 Content-Security-Policy-Report-Only 收集违规，确认真实业务所需来源后再切换为强制模式。report-to 是较新的标准，配合 Reporting-Endpoints 响应头使用；report-uri 是旧机制，仍在广泛支持中。",
+    "parse": "当同时存在 report-to 与 report-uri 时，report-to 优先生效，report-uri 作为不支持新机制浏览器的回退。报告以 POST（application/csp-report 或 application/reports+json）发送，包含 blocked-uri、violated-directive、document-uri、original-policy 等字段。",
+    "props": [
+      {
+        "key": "report-uri（旧）",
+        "val": "直接给出一个或多个上报 URL，浏览器向每个 URL POST 违规报告。兼容性广，但功能较基础。",
+        "syn": "report-uri /csp-report /backup-csp-report"
+      },
+      {
+        "key": "report-to（新）",
+        "val": "引用一个“报告组”，该组的端点在 Reporting-Endpoints 响应头中定义。更符合 Reporting API 规范，可复用于崩溃、弃用等多种报告类型。",
+        "syn": "report-to csp-endpoint",
+        "options": [
+          { "key": "Reporting-Endpoints 头", "val": "定义报告组与端点的映射", "syn": "Reporting-Endpoints: csp-endpoint=\"/reports/csp\"" },
+          { "key": "CSP 中引用", "val": "使用组名而非 URL", "syn": "report-to csp-endpoint" }
+        ]
+      },
+      {
+        "key": "页面内观察",
+        "val": "在浏览器端用 ReportingObserver 监听 CSP 违规，适合调试或把违规日志发往前端监控。",
+        "syn": "new ReportingObserver(cb, { types: ['csp-violation'] }).observe()"
+      },
+      {
+        "key": "仅报告模式",
+        "val": "使用 Content-Security-Policy-Report-Only 头，策略不强制执行，只产生报告。",
+        "syn": "Content-Security-Policy-Report-Only: default-src 'self'; report-uri /csp-report"
+      }
+    ]
+  },
+  {
+    "name": "SRI · 子资源完整性",
+    "desc": "SRI（Subresource Integrity）让浏览器校验从外部（尤其是 CDN）获取的 <script> 和样式表内容是否与预期哈希一致。如果 CDN 被篡改、文件被替换或传输中被注入，哈希不匹配，浏览器拒绝执行/应用该资源。",
+    "syn": "<script src=\"https://cdn.example.com/lib.js\" integrity=\"sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC\" crossorigin=\"anonymous\"></script>",
+    "use": "对所有从第三方 CDN 加载的 <script> 和 <link rel=\"stylesheet\"> 使用。同源资源也建议加，防御服务器被篡改或中间缓存污染。SRI 只保证“内容匹配”，不提供机密性，仍需 HTTPS。",
+    "parse": "浏览器获取资源后，按 integrity 中声明的算法计算内容哈希并与 base64 值比对。多个哈希用空格分隔，只要匹配任意一个即通过（用于哈希轮换和算法迁移）。跨域资源在 SRI 校验之外还额外要求 CORS：资源服务器必须返回 Access-Control-Allow-Origin，<script>/<link> 必须设置 crossorigin，否则浏览器拒绝加载。",
+    "props": [
+      {
+        "key": "integrity 值的格式",
+        "val": "一个或多个“算法-哈希”对，空格分隔。算法前缀目前允许 sha256、sha384、sha512；哈希部分为 base64 编码的加密摘要。",
+        "syn": "integrity=\"sha384-abc... sha512-def...\"",
+        "options": [
+          { "key": "sha256", "val": "较短，兼容性好", "syn": "sha256-<base64>" },
+          { "key": "sha384", "val": "推荐默认值，安全与长度平衡", "syn": "sha384-<base64>" },
+          { "key": "sha512", "val": "最长，安全强度最高", "syn": "sha512-<base64>" }
+        ]
+      },
+      {
+        "key": "crossorigin 是 SRI 的硬性前置条件",
+        "val": "对于跨域资源，仅加 integrity 而不加 crossorigin，SRI 校验不会生效或资源会被拒绝。crossorigin=\"anonymous\" 让浏览器以匿名方式发起 CORS 请求；CDN 必须返回 Access-Control-Allow-Origin。",
+        "syn": "crossorigin=\"anonymous\"",
+        "options": [
+          { "key": "anonymous", "val": "不带凭据的 CORS 请求，SRI 的标准搭配", "syn": "crossorigin=\"anonymous\"" },
+          { "key": "use-credentials", "val": "携带凭据，需 CDN 明确允许，较少用于公开 CDN 静态资源", "syn": "crossorigin=\"use-credentials\"" }
+        ]
+      },
+      {
+        "key": "多哈希容错与轮换",
+        "val": "integrity 可以写多个哈希。浏览器匹配任意一个即放行。这用于：同时支持新旧内容、渐进迁移哈希算法、避免 CDN 灰度发布导致的短时不可用。",
+        "syn": "integrity=\"sha384-oldHash sha384-newHash\""
+      },
+      {
+        "key": "浏览器行为",
+        "val": "哈希不匹配时，资源不会被执行或应用，控制台报告 SRI 错误。旧版不支持 SRI 的浏览器会忽略 integrity 和 crossorigin 属性，资源照常加载——因此 SRI 是渐进增强，不是所有环境的强制阻断。",
+        "syn": "不支持 SRI 的浏览器忽略 integrity"
+      }
+    ]
+  },
+  {
+    "name": "CSP 与 SRI 的协同：纵深防御中的不同层",
+    "desc": "CSP 和 SRI 解决的是两个不同维度的问题：CSP 控制“什么来源的代码可以执行”，SRI 校验“从某个来源拿到的代码是否完整”。两者互补，但不互相替代。",
+    "syn": "script-src 'nonce-r4nd0mB64==' 'strict-dynamic' https://cdn.a.com;\n<script src=\"https://cdn.a.com/lib.js\" integrity=\"sha384-...\" crossorigin=\"anonymous\" nonce=\"r4nd0mB64==\"></script>",
+    "use": "典型组合：CSP 的 script-src 允许 CDN 来源（或配合 nonce/strict-dynamic），同时每个 CDN 脚本加 SRI。即使 CDN 被入侵返回恶意内容，SRI 会因哈希不匹配而拒绝执行；即使 SRI 被绕过或旧浏览器不支持，CSP 的源限制/nonce 仍构成第二道防线。",
+    "parse": "SRI 在资源获取后、执行前校验内容哈希；CSP 在请求发起前/响应接收时按来源和 nonce 判定是否允许。两者在浏览器内部是独立的检查阶段，任何一项失败都导致资源不可用。",
+    "props": [
+      {
+        "key": "CSP 防的是",
+        "val": "XSS 注入的内联脚本、未授权来源的脚本、eval 动态执行、点击劫持、混合内容等",
+        "syn": "script-src 'nonce-r4nd0mB64==' 'strict-dynamic'"
+      },
+      {
+        "key": "SRI 防的是",
+        "val": "CDN 被篡改、供应链投毒、传输/缓存层注入、文件被替换等“来源可信但内容不可信”的情况",
+        "syn": "integrity=\"sha384-...\""
+      },
+      {
+        "key": "协同要点",
+        "val": "SRI 的 crossorigin 与 CSP 的 connect-src/script-src 需要同时放行 CDN；如果 CSP 用 nonce 放行脚本，SRI 仍应保留在标签上，二者不冲突。",
+        "syn": "CSP 放行来源 + SRI 锁定内容"
+      }
+    ]
+  }
+]

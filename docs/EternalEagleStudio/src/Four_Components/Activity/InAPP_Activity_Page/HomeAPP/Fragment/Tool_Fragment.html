@@ -1,10 +1,31 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
  <head>
+  <!-- 编码 -->
   <meta charset="utf-8">
+  
+  <!-- CSP安全策略 -->
+  <meta http-equiv="Content-Security-Policy" content="
+   upgrade-insecure-requests
+  ">
+  
+  <!-- 网页基准地址 -->
   <base href="/website/EternalEagleStudio/src/">
+  
+  <!-- 适配环境 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- 机器人策略 -->
+  
+  <!-- 缓存策略 -->
   <meta http-equiv="cache-control" content="no-cache">
+  
+  <!-- 跳转 -->
+  
+  <!-- 声明其他信息 -->
+  <meta name="author" content="衡鹰工作室 (EternalEagleStudio)">
+  <meta name="description" content="工具子碎片">
+  
   <title>衡鹰工作室</title>
   <style>
 	/* 页面基础样式 */
@@ -79,6 +100,29 @@
 	</a>
 	
 	<!-- 以后可以在这里继续添加新工具，只需要复制上面的 <a> 标签并修改内容即可 -->
+	
+	<!-- 跳转到 Hash 编辑器（同样去掉了 target="_blank"） -->
+	<a href="Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Tool/Hash/HashTool.html" class="tool-card">
+	  <div class="icon"></div>
+	  <div class="name">Hash</div>
+	  <div class="desc">哈希生成与校验</div>
+	</a>
+	
+	<!-- 跳转到 JSON 编辑器（同样去掉了 target="_blank"） -->
+	<a href="Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Tool/JSON/JSON.html" class="tool-card">
+	  <div class="icon"></div>
+	  <div class="name">JSON</div>
+	  <div class="desc">检测JSON文件</div>
+	</a>
+	
+	<!-- 跳转到 AIDE 编辑器（同样去掉了 target="_blank"） -->
+	<a href="Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Tool/AIDE/AIDE.html" class="tool-card">
+	  <div class="icon"></div>
+	  <div class="name">AIDE</div>
+	  <div class="desc">AIDE编辑文件</div>
+	</a>
+	
+	
   </div>
  </body>
 </html>

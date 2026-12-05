@@ -1,0 +1,53 @@
+[
+  {
+    "name": "原生 CSS 嵌套 (Native Nesting)",
+    "desc": "在 CSS 中直接嵌套规则，无需 Sass/Less 等预处理器，浏览器原生展开。",
+    "syn": ".card {\n  padding: 1rem;\n  h2 { margin: 0 0 0.5rem; }\n  &:hover { border-color: #000; }\n  @media (min-width: 40rem) { padding: 2rem; }\n}",
+    "use": "组件化样式编写，将子元素、状态、媒体查询收拢在同一个父规则内，提升可读性和模块化。",
+    "parse": "Baseline 广泛可用（2026-06 起）。Chrome 120、Firefox 117、Safari 17.2 开始支持当前语法，即以元素名开头的嵌套规则无需 & 前缀[reference:25]。& 是父选择器引用，但它表示“选择器”而非文本拼接，因此 &__title 不会生成 BEM 风格的类名[reference:26]。当父选择器是列表时，嵌套规则的行为类似于 :is(父列表) 后代，可能带入列表中最高优先级的特异性[reference:27]。",
+    "props": [
+      {
+        "key": "基本嵌套",
+        "val": "子元素选择器直接写在父规则内。",
+        "syn": ".card { h2 { margin: 0; } }"
+      },
+      {
+        "key": "父选择器引用",
+        "val": "& 引用父选择器，用于伪类或组合。",
+        "syn": ".card { &:hover { border-color: #000; } }"
+      },
+      {
+        "key": "嵌套 at-rule",
+        "val": "媒体查询和容器查询也可以嵌套。",
+        "syn": ".card { @media (min-width: 40rem) { padding: 2rem; } }"
+      }
+    ]
+  },
+  {
+    "name": "自定义高亮伪元素 (::search-text / ::target-text)",
+    "desc": "使用专门的伪元素为页面内搜索命中（Ctrl+F）和文本片段（URL 片段）设置高亮样式。",
+    "syn": "::search-text {\n  background: oklch(0.9 0.12 90);\n  color: #111;\n}\n::search-text:current {\n  background: oklch(0.75 0.16 60);\n}\n::target-text {\n  background: oklch(0.88 0.1 250);\n}",
+    "use": "品牌化浏览器原生查找高亮、提高搜索命中在当前背景下的对比度、为 URL 文本片段落地提供自定义视觉。",
+    "parse": "高亮伪元素家族包括 ::selection、::target-text、::search-text、::highlight()、::spelling-error、::grammar-error 等[reference:28]。::search-text 于 Chrome 144 起支持，目前仅 Chromium 内核（Chrome/Edge）可用，Firefox 和 Safari 尚未支持[reference:29]。::target-text 用于 URL 文本片段，支持面略广但仍需核实目标浏览器。高亮伪元素可用的 CSS 属性是受限的，background、color、text-decoration 等安全属性通常可用，但 backdrop-filter、background-clip: text 等并不保证生效[reference:30]。",
+    "props": [
+      {
+        "key": "::search-text",
+        "val": "页面内查找命中，:current 匹配当前目标。",
+        "options": [
+          { "key": "普通命中", "val": "所有匹配项。", "syn": "::search-text { background: yellow; }" },
+          { "key": "当前命中", "val": "当前聚焦的那一项。", "syn": "::search-text:current { background: orange; }" }
+        ]
+      },
+      {
+        "key": "::target-text",
+        "val": "URL 文本片段定位到的文本。",
+        "syn": "::target-text { background: lightblue; }"
+      },
+      {
+        "key": "可用属性限制",
+        "val": "并非所有 CSS 属性都适用于高亮伪元素。",
+        "syn": "background / color / text-decoration 等较为安全；backdrop-filter 等不保证生效。"
+      }
+    ]
+  }
+]

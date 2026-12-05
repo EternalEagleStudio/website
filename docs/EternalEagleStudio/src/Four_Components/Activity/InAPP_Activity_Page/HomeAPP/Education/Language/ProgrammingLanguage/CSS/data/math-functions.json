@@ -1,0 +1,77 @@
+[
+  {
+    "name": "calc() 计算表达式",
+    "desc": "在 CSS 属性值中执行 +、-、*、/ 数学运算，支持混合单位。",
+    "syn": "width: calc(100% - 40px);\nheight: calc(100vh - var(--header-height));",
+    "use": "用于动态尺寸计算，如“铺满剩余空间”“侧边栏固定宽度 + 主内容自适应”。可嵌套自定义属性。",
+    "parse": "calc() 中的 + 和 - 运算符两侧必须有空格。运算符优先级遵循标准数学规则。calc() 的结果类型必须与属性期望的类型匹配。",
+    "props": [
+      {
+        "key": "运算符与空格",
+        "val": "+ 和 - 两侧必须有空白字符，* 和 / 则无此要求。",
+        "options": [
+          { "key": "加减", "val": "必须带空格，否则解析为符号而非运算符。", "syn": "calc(100% - 20px) /* 正确 */" },
+          { "key": "乘除", "val": "空格可选。", "syn": "calc(10px * 2) / calc(100% / 3)" }
+        ]
+      },
+      {
+        "key": "与 var() 配合",
+        "val": "自定义属性中的无单位数值可通过 calc() 补全单位。",
+        "syn": "--gap: 20;\nmargin-top: calc(var(--gap) * 1px);"
+      }
+    ]
+  },
+  {
+    "name": "min() / max() 边界控制",
+    "desc": "min() 返回一组值中的最小值，max() 返回最大值，用于施加“安全边界”而无需媒体查询。",
+    "syn": "width: min(90vw, 600px);\nwidth: max(45ch, 50%);",
+    "use": "min() 常用于“不超过某值”的上限控制；max() 常用于“不低于某值”的下限保障。二者可嵌套使用。",
+    "parse": "min() 与 max() 接受逗号分隔的多个 calc-sum 参数，可包含完整数学表达式，无需嵌套 calc()。注意语义上的反直觉：用 max() 来施加最小值限制，用 min() 来施加上限限制。",
+    "props": [
+      {
+        "key": "语义对照",
+        "val": "函数名与“边界效果”的对应关系。",
+        "options": [
+          { "key": "min()", "val": "取最小值，产生“不超过”的效果（上限）。", "syn": "width: min(75ch, 50%); /* 最大 75ch */" },
+          { "key": "max()", "val": "取最大值，产生“不低于”的效果（下限）。", "syn": "width: max(45ch, 50%); /* 最小 45ch */" }
+        ]
+      },
+      {
+        "key": "多参数",
+        "val": "支持两个以上参数，适用于多条件约束。",
+        "syn": "width: min(1rem, 50%, 10vw);"
+      }
+    ]
+  },
+  {
+    "name": "clamp() 区间限制",
+    "desc": "将值限制在最小值与最大值之间：clamp(MIN, VAL, MAX)，语义清晰，天然适合流式排版。",
+    "syn": "font-size: clamp(1.2rem, 4vw, 2rem);\nwidth: clamp(45ch, 50%, 75ch);",
+    "use": "流式字号、容器宽度控制等需要“理想值 + 安全区间”的场景。语法比嵌套 min/max 更易读。",
+    "parse": "clamp(MIN, VAL, MAX) 等价于 max(MIN, min(VAL, MAX))。若 MIN > MAX，则 MIN 获胜（最小值优先于最大值）。全数学表达式可直接作为参数，无需嵌套 calc()。",
+    "props": [
+      {
+        "key": "参数顺序",
+        "val": "三个参数固定为：最小值、首选值、最大值。",
+        "options": [
+          { "key": "MIN", "val": "允许的最小值。", "syn": "clamp(1rem, 4vw, 2rem)" },
+          { "key": "VAL", "val": "理想/首选值，通常为相对单位。", "syn": "4vw" },
+          { "key": "MAX", "val": "允许的最大值。", "syn": "2rem" }
+        ]
+      },
+      {
+        "key": "MIN > MAX 的行为",
+        "val": "CSS 规范规定 clamp() 中最小值优先：clamp(100px, ..., 50px) 解析为 100px。",
+        "syn": "clamp(100px, 10vw, 50px) /* 若 10vw 在 50~100 之间，仍取 100px */"
+      },
+      {
+        "key": "与 min/max 嵌套",
+        "val": "如需改变优先级，可结合 min/max 使用。",
+        "options": [
+          { "key": "MAX 优先", "val": "clamp(min(MIN, MAX), VAL, MAX)", "syn": "clamp(min(100px, 50px), 10vw, 50px)" },
+          { "key": "MIN/MAX 互换", "val": "clamp(min(MIN, MAX), VAL, max(MIN, MAX))", "syn": "—" }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,127 @@
+[
+  {
+    "name": "伪类与伪元素",
+    "desc": "伪类用于选择处于特定状态的元素；伪元素用于创建不在 DOM 树中的虚拟元素。",
+    "syn": "a:hover { color: red; }\n.box::before { content: ''; display: block; }",
+    "use": "伪类（单冒号）如 :hover, :focus, :nth-child()；伪元素（双冒号）如 ::before, ::after, ::placeholder。",
+    "parse": "::before 和 ::after 必须带有 content 属性才能渲染，常用于清除浮动、绘制图标、小装饰线。伪元素默认是行内元素。",
+    "props": [
+      {
+        "key": "常用伪类",
+        "val": "基于元素状态或位置进行选择。",
+        "options": [
+          { "key": ":hover", "val": "鼠标悬停", "syn": "a:hover" },
+          { "key": ":focus", "val": "获取焦点", "syn": "input:focus" },
+          { "key": ":nth-child(n)", "val": "选择第 n 个子元素，支持 odd/even 与 an+b 公式。", "syn": "li:nth-child(2n)" },
+          { "key": ":not()", "val": "排除匹配选择器的元素。", "syn": "div:not(.ignore)" }
+        ]
+      },
+      {
+        "key": "常用伪元素",
+        "val": "在元素内部创建虚拟节点。",
+        "options": [
+          { "key": "::before", "val": "在内容最前面插入", "syn": ".icon::before { content: '★'; }" },
+          { "key": "::after", "val": "在内容最后面插入", "syn": ".clearfix::after { content: ''; clear: both; }" },
+          { "key": "::selection", "val": "用户选中文本时的样式。", "syn": "::selection { background: var(--primary); }" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "组合器与属性选择器",
+    "desc": "通过组合器建立元素间的结构关系，通过属性选择器根据 HTML 属性匹配元素。",
+    "syn": "ul > li + li { margin-top: 4px; }\na[target=\"_blank\"] { color: orange; }",
+    "use": "组合器用于精确控制层级与相邻关系；属性选择器适用于表单控件、链接外部标识、data-* 状态标记等场景。",
+    "parse": "组合器包括后代（空格）、子代（>）、相邻兄弟（+）和通用兄弟（~）。属性选择器支持 =、~=、|=、^=、$=、*= 等匹配模式，值默认大小写敏感。",
+    "props": [
+      {
+        "key": "组合器",
+        "val": "元素间的结构关系。",
+        "options": [
+          { "key": "后代", "val": "空格，选中所有后代。", "syn": "div p" },
+          { "key": "子代", "val": ">，仅选中直接子元素。", "syn": "ul > li" },
+          { "key": "相邻兄弟", "val": "+，选中紧邻的一个兄弟。", "syn": "h2 + p" },
+          { "key": "通用兄弟", "val": "~，选中后续所有兄弟。", "syn": "h2 ~ p" }
+        ]
+      },
+      {
+        "key": "属性匹配模式",
+        "val": "根据属性值进行灵活匹配。",
+        "options": [
+          { "key": "[attr=\"val\"]", "val": "精确匹配。", "syn": "input[type=\"text\"]" },
+          { "key": "[attr^=\"val\"]", "val": "以 val 开头。", "syn": "a[href^=\"https\"]" },
+          { "key": "[attr$=\"val\"]", "val": "以 val 结尾。", "syn": "a[href$=\".pdf\"]" },
+          { "key": "[attr*=\"val\"]", "val": "包含 val。", "syn": "a[href*=\"example\"]" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "CSS 变量 (Custom Properties) 在 selector 中的角色",
+    "desc": "自定义属性本身不是选择器，但其声明位置（选择器）决定了变量的作用域与级联行为；data-* 属性选择器则是切换变量作用域最常用的手段之一。",
+    "syn": ":root { --global: #333; }\n.component { --local: 1rem; }\n:root[data-theme=\"dark\"] { --bg: #111; }\n.component .child { padding: var(--local); }",
+    "use": "理解变量声明所在的选择器如何影响变量的可见范围，是组织可维护样式表的关键。主题切换的经典模式是 :root[data-theme=\"dark\"] 覆盖 :root 上的默认变量。",
+    "parse": "自定义属性遵循普通属性的级联与继承规则。在 :root 上声明产生全局变量；在组件选择器上声明产生局部作用域，后代可继承；更具体的选择器、源码顺序靠后或 !important 会覆盖变量值。属性选择器的特异性与类选择器相同，因此 :root[data-theme=\"dark\"] 会覆盖 :root 上的同名变量。",
+    "props": [
+      {
+        "key": "声明位置的影响",
+        "val": "选择器决定了变量的作用域边界。",
+        "options": [
+          { "key": ":root", "val": "全局作用域，所有元素可继承。", "syn": ":root { --brand: #3b82f6; }" },
+          { "key": "组件选择器", "val": "局部作用域，仅该元素及后代可见。", "syn": ".card { --pad: 1rem; }" },
+          { "key": "属性选择器", "val": "按状态切换变量作用域，常用于主题与变体。", "syn": ":root[data-theme=\"dark\"] { --bg: #111; }" },
+          { "key": "媒体查询内", "val": "可在媒体查询中重新声明，实现响应式变量切换。", "syn": "@media (max-width: 600px) { :root { --pad: 0.5rem; } }" }
+        ]
+      },
+      {
+        "key": "变量覆盖优先级",
+        "val": "与普通属性一致：更具体的选择器、源码顺序靠后、!important 可覆盖变量值。",
+        "syn": ".card { --theme: dark; }\n.card.featured { --theme: light; } /* 覆盖 */"
+      }
+    ]
+  },
+  {
+    "name": "data-* 属性选择器与主题切换",
+    "desc": "利用 HTML 的 data-* 自定义属性承载状态（如主题、尺寸、变体），通过属性选择器在 CSS 中切换变量或样式，是比 class 切换更语义化、更易扩展的模式。",
+    "syn": "<html data-theme=\"dark\">\n\n:root { --bg: #fff; --text: #111; }\n:root[data-theme=\"dark\"] {\n  --bg: #111;\n  --text: #eee;\n}\n\n[data-size=\"compact\"] .card {\n  padding: 0.5rem;\n}",
+    "use": "主题切换（light/dark）、组件尺寸变体（compact/comfortable）、状态标记（loading/error）。data-* 属性由 HTML 承载，CSS 读取，JavaScript 只需切换一个属性值，职责清晰。相比 class，data-* 可以携带“键值对”语义，一个属性名对应多个值，避免类名爆炸（如 theme-dark、theme-light、size-compact 等）。",
+    "parse": "data-* 是 HTML5 规范的自定义数据属性，CSS 可完全访问。属性选择器 [attr=\"val\"] 精确匹配属性值，默认大小写敏感。主题切换的经典组合是 :root[data-theme=\"dark\"] 配合自定义属性：变量声明在 :root 上，通过 data 属性切换作用域，所有引用 var() 的元素自动更新。属性选择器的特异性与类选择器相同（0,1,0），因此 :root[data-theme=\"dark\"] 能覆盖 :root 上的默认变量。与 @media (prefers-color-scheme) 配合时，可用 :root:not([data-theme]) 作为“未手动指定”的回退，实现“跟随系统 + 手动覆盖”。",
+    "props": [
+      {
+        "key": "基本语法",
+        "val": "属性选择器匹配 data-* 属性，支持多种匹配模式。",
+        "options": [
+          { "key": "[data-theme=\"dark\"]", "val": "精确匹配属性值，最常用。", "syn": "[data-theme=\"dark\"] { ... }" },
+          { "key": "[data-theme]", "val": "只要存在该属性即匹配，不关心值。", "syn": "[data-theme] { transition: background 0.3s; }" },
+          { "key": "[data-theme^=\"d\"]", "val": "值以 d 开头，可用于前缀分组。", "syn": "[data-theme^=\"d\"] { ... }" }
+        ]
+      },
+      {
+        "key": "主题切换模式",
+        "val": "data 属性与自定义属性的经典配合。",
+        "options": [
+          { "key": "变量声明", "val": "在 :root 上声明默认变量，在 [data-theme=\"dark\"] 上覆盖。", "syn": ":root { --bg: #fff; }\n:root[data-theme=\"dark\"] { --bg: #111; }" },
+          { "key": "HTML 承载", "val": "主题状态写在 html 或 body 上，便于全局继承。", "syn": "<html data-theme=\"dark\">" },
+          { "key": "JS 切换", "val": "只需切换属性值，无需增删类名。", "syn": "document.documentElement.dataset.theme = \"dark\";" }
+        ]
+      },
+      {
+        "key": "与 prefers-color-scheme 配合",
+        "val": "实现“默认跟随系统，手动可覆盖”。",
+        "syn": ":root:not([data-theme]) { ... }",
+        "options": [
+          { "key": "系统回退", "val": "未手动设置 data-theme 时，跟随系统偏好。", "syn": "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) { --bg: #111; }\n}" },
+          { "key": "手动优先", "val": ":root[data-theme] 的优先级高于媒体查询内的 :root:not(...)，手动设置生效。", "syn": ":root[data-theme=\"light\"] { --bg: #fff; }" }
+        ]
+      },
+      {
+        "key": "与 class 的对比",
+        "val": "两种状态承载方式的取舍。",
+        "options": [
+          { "key": "data-*", "val": "键值对语义，一个属性名多值，适合主题、尺寸、变体等枚举状态。", "syn": "<div data-size=\"compact\" data-theme=\"dark\">" },
+          { "key": "class", "val": "布尔语义，适合“有/无”型状态或需要复用的工具类。", "syn": "<div class=\"is-loading\">" }
+        ]
+      }
+    ]
+  }
+]

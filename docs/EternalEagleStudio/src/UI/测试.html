@@ -1,0 +1,150 @@
+<!doctype html>
+<html>
+ <head>
+  <title>Hello World</title>
+  <!-- 适配环境 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ </head>
+ <body>
+  <h1>Hello World</h1>
+  <button onclick="一()">点击创建</button>
+  <div>Div</div>
+  <script>
+	function 一() {
+	  let A = document.createElement('div');
+	  A.textContent = "测试";
+	  document.body.appendChild(A);
+	}
+  </script>
+  <script>
+  let B =document.createElement('div');
+  B.textContent = "无函数测试";
+  document.body.appendChild(B);
+  </script>
+  <script>
+  let C = document.createElement('div');
+  C.textContent = "测试更新";
+  document.body.appendChild(C);
+  
+  C.textContent = "测试更新/测试更新";
+  </script>
+  <button type="button" onclick="加()">加数</button>
+  <script>
+  let 数字 = 0;
+  const D = document.createElement('div');
+  D.setAttribute('id', '加数')
+  D.textContent = 数字;
+  document.body.appendChild(D);
+  
+  function 加() {
+	  // 函数体
+	  数字 ++;
+	  document.getElementById('加数').textContent = 数字;
+  }
+  </script>
+  <!-- 
+  <script>
+  let E = document.createElement('div');
+
+E.textContent = document.body.classList;
+
+document.body.appendChild(E);
+  </script>
+  <p>LogAPP</p>
+  <script>
+  
+  alert("LogAPP");
+  
+/**
+ * 由 HTML 文件调用，最终输出到独立的 Div 方框里展示日志。
+ * 参数 ：
+ * @param {标签} 默认 Tag
+ * @param {内容} 默认 Null
+ * @param {文字颜色} 默认 black
+ * @param {边框颜色} 默认 yellow
+ * @param {边框背景颜色} 默认 white
+ * @param {位置} 默认 [left top(左上↖️角)]
+ * @returns 在 HTML 指定的 地方 创建 Div 方框层并展示日志
+ */
+ 
+var 已创建 = false;
+function 渲染(标签 = "Tag", 内容 = "Null", 文字颜色 ="black", 边框颜色 ="yellow", 边框背景颜色="white", 位置="left top") {
+	// 函数体
+	
+	alert("函数");
+	
+	// static #创建 = false;
+	// let 创建 = false;
+	
+	// 如果没有创建，则尝试创建
+	if (已创建 == false) {
+		// 代码块
+		
+		alert("已创建");
+		
+		try {
+			// 可能出错的代码
+			
+			alert("try");
+			
+			function 创建(标签, 内容, 文字颜色, 边框颜色, 边框背景颜色, 位置) {
+				// 函数体
+				
+				let 日志输出框 = document.createElement('div');
+				日志输出框.setAttribute('id', '日志输出框');
+				日志输出框.textContent = 内容;
+				日志输出框.style.color = 文字颜色;
+				document.body.appendChild(日志输出框);
+				
+				已创建 = true;
+				alert("创建成功");
+			}
+			
+			创建(标签, 内容, 文字颜色, 边框颜色, 边框背景颜色, 位置);
+		} catch (错误) {
+		    // 错误处理
+			alert("LogAPP 的 UI 被重复初始化6685358");
+			alert(错误);
+			throw new Error('LogAPP 的 UI 被重复初始化');
+			// throw new Error(错误)
+		}
+	}
+	
+	else {
+		// 代码块
+		function 更新(标签, 内容, 文字颜色, 边框颜色, 边框背景颜色, 位置) {
+			// 函数体
+			document.getElementById('日志输出框').textContent = 内容;
+			document.getElementById('日志输出框').style.color = 文字颜色;
+		}
+		更新(标签, 内容, 文字颜色, 边框颜色, 边框背景颜色, 位置);
+	}
+	
+}
+渲染("Tag", "Null", "black", "green", "white", "left on");
+   渲染("Tag", "你好", "green", "green", "white", "left on");
+  </script>
+  <script>
+const LogAPP = { log(){} }
+const Log = new Proxy(LogAPP, {
+  get(target, prop){
+	alert('读取属性：' + prop);
+	return function(){}
+  }
+})
+Log.i;   // 只读取，不调用
+alert("分割线");
+Log.w(); // 读取 + 调用
+</script>
+
+-->
+  <script type="module">
+  import LogAPP from '../Tool/LogAPP.js';
+  window.LogAPP = LogAPP; // 全局
+  LogAPP.i("测试","不知道");
+  </script>
+  <script type="module">
+   LogAPP.w("测试","测试警告");
+  </script>
+ </body>
+</html>

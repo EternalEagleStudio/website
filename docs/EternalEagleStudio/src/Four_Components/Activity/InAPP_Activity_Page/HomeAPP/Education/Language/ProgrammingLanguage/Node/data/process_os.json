@@ -1,0 +1,28 @@
+[
+  {
+    "name": "os 操作系统模块",
+    "desc": "获取当前操作系统的硬件信息（CPU、内存、平台）。",
+    "syn": "const os = require('os');\nconsole.log(os.platform());  // 'win32' 或 'darwin'\nconsole.log(os.cpus().length); // CPU 核心数\nconsole.log(os.totalmem());  // 总内存（字节）",
+    "use": "根据系统类型做兼容处理、在启动集群（Cluster）时获取 CPU 核心数。",
+    "parse": "所有值都是在当前进程启动时快照的。totalmem() 和 freemem() 返回的是字节数。",
+    "props": []
+  },
+  {
+    "name": "child_process 子进程",
+    "desc": "允许 Node 执行外部命令行程序或其他脚本（如 Python、FFmpeg）。",
+    "syn": "const { exec } = require('child_process');\nexec('ls -la', (err, stdout, stderr) => {\n  if (err) throw err;\n  console.log(stdout);\n});",
+    "use": "调用系统命令、执行耗时的计算任务（防阻塞主线程）、与其他语言的脚本交互。",
+    "parse": "exec 会缓冲全部输出放入内存（适合小数据量）。如果是处理大文件或大量输出，应使用 spawn（返回流）。",
+    "props": [
+      {
+        "key": "常用方法",
+        "val": "执行命令的三种方式。",
+        "options": [
+          { "key": "exec", "val": "执行 shell 命令，有最大数据量限制", "syn": "exec('cmd')" },
+          { "key": "spawn", "val": "流式接收输出，适合大数据量或长运行进程", "syn": "spawn('cmd', args)" },
+          { "key": "fork", "val": "专门衍生新的 Node.js 进程（用于多进程计算）", "syn": "fork('child.js')" }
+        ]
+      }
+    ]
+  }
+]

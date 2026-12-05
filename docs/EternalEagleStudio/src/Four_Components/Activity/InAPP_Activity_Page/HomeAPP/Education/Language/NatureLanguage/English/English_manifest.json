@@ -1,0 +1,9 @@
+{
+  "categories": [
+    { "id": "affix", "name": "词根词缀", "file": "dicts/English_Core.json" },
+    { "id": "ielts", "name": "雅思核心词", "file": "dicts/IELTS_3_T.json" },
+    { "id": "cet4",  "name": "四级词汇",   "file": "dicts/CET4_T.json" },
+    { "id": "cet6",  "name": "六级词汇",   "file": "dicts/CET6_T.json" },
+    { "id": "phrase", "name": "高频短语 (8000+)", "file": "dicts/englishPhrase.json" }
+  ]
+}

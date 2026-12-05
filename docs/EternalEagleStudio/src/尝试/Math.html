@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN" data-主题="浅色">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>数学知识库 · MSC2020</title>
+  <link rel="stylesheet" href="依赖项/katex/katex.min.css">
+  <!-- 代码高亮亮色主题 -->
+  <link id="代码主题" rel="stylesheet" href="../Tool/npm/@highlightjs/cdn-assets@11.12.0/styles/github.min.css">
+  <!-- 代码高亮暗色主题（初始禁用） -->
+  <link id="代码暗色主题" rel="stylesheet" href="../Tool/npm/@highlightjs/cdn-assets@11.12.0/styles/github-dark.min.css" disabled>
+  <link rel="stylesheet" href="样式/数学样式.css">
+ </head>
+ <body>
+  <header class="顶栏">
+   <div class="品牌">
+    <button id="菜单按钮" class="图标按钮 菜单按钮" type="button">☰</button>
+    <span class="品牌图标">∑</span>
+    <h1 class="品牌标题">数学知识库</h1>
+   </div>
+   <div class="顶栏工具">
+    <input id="搜索框" class="搜索框" type="search" placeholder="搜索标题、标签..." autocomplete="off">
+    <button id="主题按钮" class="图标按钮" type="button">🌙</button>
+   </div>
+  </header>
+  <div class="主体">
+   <aside class="侧边栏" id="侧边栏"></aside>
+   <div class="侧边遮罩" id="侧边遮罩" hidden></div>
+   <main class="内容区" id="内容区"></main>
+  </div>
+  <div class="详情遮罩" id="详情遮罩" hidden>
+   <div class="详情面板" id="详情面板" role="dialog" aria-modal="true"></div>
+  </div>
+  <script src="依赖项/katex/katex.min.js"></script>
+  <script src="依赖项/katex/contrib/auto-render.min.js"></script>
+  <script src="../Tool/npm/marked@18.1.1/lib/marked.umd.js"></script>
+  <script src="../Tool/npm/@highlightjs/cdn-assets@11.12.0/highlight.min.js"></script>
+  <script src="脚本/数学工具.js"></script>
+  <script src="脚本/数据加载器.js"></script>
+  <script src="脚本/数学主程序.js"></script>
+ </body>
+</html>

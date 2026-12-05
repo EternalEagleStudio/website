@@ -1,302 +1,584 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>依赖版本调度中心</title>
-<style>
-  * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif; margin: 0; background: #f6f8fa; color: #1f2328; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
-  .panel { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-  h1 { font-size: 20px; margin: 0 0 6px; }
-  h2 { font-size: 15px; margin: 0 0 12px; color: #0969da; border-left: 4px solid #0969da; padding-left: 8px; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-  .row:last-child { margin-bottom: 0; }
-  button { padding: 8px 14px; border: 1px solid transparent; border-radius: 6px; background: #0969da; color: #fff; cursor: pointer; font-size: 14px; transition: .2s; }
-  button:hover { filter: brightness(1.06); }
-  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
-  button.ghost { background: #fff; color: #1f2328; border-color: #d0d7de; }
-  button.green { background: #1f883d; }
-  textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; padding: 10px; border: 1px solid #d0d7de; border-radius: 6px; resize: vertical; min-height: 150px; }
-  input[type=text] { padding: 8px 10px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #d0d7de; vertical-align: top; }
-  th { background: #f6f8fa; font-size: 12px; letter-spacing: .03em; color: #57606a; font-weight: 600; }
-  tr:last-child td { border-bottom: none; }
-  .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-  .t-ok      { background: #dafbe1; color: #1a7f37; }
-  .t-patch   { background: #ddf4ff; color: #0969da; }
-  .t-minor   { background: #fff8c5; color: #7d4e00; }
-  .t-major   { background: #ffebe9; color: #cf222e; }
-  .t-unknown { background: #eaeef2; color: #57606a; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
-  .muted { color: #57606a; font-size: 13px; line-height: 1.6; }
-  #log { font-family: ui-monospace, monospace; font-size: 12px; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 10px; max-height: 150px; overflow: auto; white-space: pre-wrap; display: none; }
-  .empty { color: #8c959f; font-size: 14px; padding: 20px; text-align: center; }
-  .action-btn { padding: 4px 8px; font-size: 12px; border-radius: 4px; margin-top: 4px; display: inline-block; text-decoration: none; border: 1px solid #d0d7de; background: #f6f8fa; color: #1f2328; cursor: pointer; }
-  .action-btn:hover { background: #eaeef2; }
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center; padding: 20px; }
-  .modal-content { background: #fff; border-radius: 10px; padding: 20px; width: 100%; max-width: 600px; max-height: 90vh; display: flex; flex-direction: column; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <h1>🩺 依赖版本调度中心</h1>
-  <p class="muted" style="margin-top:0">发现问题 → 解决问题。支持生成标准 package.json、获取更新命令、直达 CDN 下载。</p>
-
-  <div class="panel">
-	<h2>1. 依赖清单</h2>
-	<div class="row">
-	  <button class="ghost" id="btnScanDir">📁 扫描本地项目目录…</button>
-	  <button class="green" id="btnGenPkg">生成 package.json</button>
-	</div>
-	<textarea id="manifest" spellcheck="false" placeholder="格式：[{'pkg': '包名', 'current': '当前版本'}]"></textarea>
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>依赖版本调度中心</title>
+  <!-- fflate：仅用于「下载完整目录」时的 gunzip 解包与 zip 打包，已本地化 -->
+  <script src="npm/fflate@0.8.2/umd/index.js"></script>
+  <style>
+	* { box-sizing: border-box; }
+	body { font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif; margin: 0; background: #f6f8fa; color: #1f2328; }
+	.主容器 { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
+	.面板 { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+	h1 { font-size: 20px; margin: 0 0 6px; }
+	h2 { font-size: 15px; margin: 0 0 12px; color: #0969da; border-left: 4px solid #0969da; padding-left: 8px; }
+	.行 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+	.行:last-child { margin-bottom: 0; }
+	button { padding: 8px 14px; border: 1px solid transparent; border-radius: 6px; background: #0969da; color: #fff; cursor: pointer; font-size: 14px; transition: .2s; }
+	button:hover { filter: brightness(1.06); }
+	button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+	button.次要按钮 { background: #fff; color: #1f2328; border-color: #d0d7de; }
+	button.成功按钮 { background: #1f883d; }
+	textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; padding: 10px; border: 1px solid #d0d7de; border-radius: 6px; resize: vertical; min-height: 150px; }
+	input[type=text] { padding: 8px 10px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 14px; }
+	table { width: 100%; border-collapse: collapse; font-size: 14px; }
+	th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #d0d7de; vertical-align: top; }
+	th { background: #f6f8fa; font-size: 12px; letter-spacing: .03em; color: #57606a; font-weight: 600; }
+	tr:last-child td { border-bottom: none; }
+	.标签 { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+	.标签-最新   { background: #dafbe1; color: #1a7f37; }
+	.标签-补丁   { background: #ddf4ff; color: #0969da; }
+	.标签-次版本 { background: #fff8c5; color: #7d4e00; }
+	.标签-主版本 { background: #ffebe9; color: #cf222e; }
+	.标签-未知   { background: #eaeef2; color: #57606a; }
+	.等宽 { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+	.辅助说明 { color: #57606a; font-size: 13px; line-height: 1.6; }
+	.加粗 { font-weight: bold; }
+	#日志 { font-family: ui-monospace, monospace; font-size: 12px; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 10px; max-height: 150px; overflow: auto; white-space: pre-wrap; display: none; }
+	.空提示 { color: #8c959f; font-size: 14px; padding: 20px; text-align: center; }
+	.操作按钮 { padding: 4px 8px; font-size: 12px; border-radius: 4px; margin-top: 4px; display: inline-block; text-decoration: none; border: 1px solid #d0d7de; background: #f6f8fa; color: #1f2328; cursor: pointer; }
+	.操作按钮:hover { background: #eaeef2; }
+	.操作盒 { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+	.弹窗 { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center; padding: 20px; }
+	.弹窗内容 { background: #fff; border-radius: 10px; padding: 20px; width: 100%; max-width: 600px; max-height: 90vh; display: flex; flex-direction: column; }
+  </style>
+ </head>
+ <body>
+  <div class="主容器">
+   <h1>🩺 依赖版本调度中心</h1>
+   <p class="辅助说明" style="margin-top:0">发现问题 → 解决问题。支持生成标准 package.json、获取更新命令、下载完整目录结构。</p>
+   <div class="面板">
+    <h2>1. 依赖清单</h2>
+    <div class="行">
+     <button class="次要按钮" id="扫描目录按钮" type="button">📁 扫描本地项目目录…</button>
+     <button class="成功按钮" id="生成包配置按钮" type="button">生成 package.json</button>
+    </div>
+    <textarea id="清单输入" spellcheck="false" placeholder="支持两种格式：数组 [{'pkg':'包名','current':'版本'}]，或标准 package.json 对象 {name,dependencies,...}"></textarea>
+   </div>
+   <div class="面板">
+    <h2>2. 检查更新</h2>
+    <div class="行">
+     <input type="text" id="源地址" value="https://registry.npmmirror.com" style="flex:1; min-width:200px;">
+     <button id="检查按钮" type="button">🔍 检查最新版本</button>
+    </div>
+    <div id="日志"></div>
+   </div>
+   <div class="面板">
+    <h2>3. 调度结果</h2>
+    <div id="结果区">
+     <div class="空提示">请先扫描并检查更新</div>
+    </div>
+   </div>
   </div>
-
-  <div class="panel">
-	<h2>2. 检查更新</h2>
-	<div class="row">
-	  <input type="text" id="registry" value="https://registry.npmjs.org" style="flex:1; min-width:200px;">
-	  <button id="btnCheck">🔍 检查最新版本</button>
-	</div>
-	<div id="log"></div>
+  <!-- 弹窗：展示生成的 package.json -->
+  <div class="弹窗" id="包配置弹窗">
+   <div class="弹窗内容">
+    <h3 style="margin-top:0;">📝 标准 package.json</h3>
+    <p class="辅助说明" style="font-size:12px; margin-bottom:10px;">复制此内容保存到项目根目录，即可使用 <code>npm install</code> 管理依赖。</p>
+    <textarea id="包配置内容" style="flex:1; min-height:300px;"></textarea>
+    <div class="行" style="margin-top:15px; justify-content:flex-end;">
+     <button class="次要按钮" id="关闭弹窗按钮" type="button">关闭</button>
+     <button class="成功按钮" id="复制包配置按钮" type="button">📋 复制到剪贴板</button>
+    </div>
+   </div>
   </div>
+  <script>
+  'use strict';
 
-  <div class="panel">
-	<h2>3. 调度结果</h2>
-	<div id="resultWrap"><div class="empty">请先扫描并检查更新</div></div>
-  </div>
-</div>
+  const $ = id => document.getElementById(id);
+  let report = null;
 
-<!-- 弹窗：展示生成的 package.json -->
-<div class="modal" id="pkgModal">
-  <div class="modal-content">
-	<h3 style="margin-top:0;">📝 标准 package.json</h3>
-	<p class="muted" style="font-size:12px; margin-bottom:10px;">复制此内容保存到项目根目录，即可使用 <code>npm install</code> 管理依赖。</p>
-	<textarea id="pkgJsonContent" style="flex:1; min-height:300px;"></textarea>
-	<div class="row" style="margin-top:15px; justify-content:flex-end;">
-	  <button class="ghost" onclick="document.getElementById('pkgModal').style.display='none'">关闭</button>
-	  <button id="btnCopyPkg" class="green">📋 复制到剪贴板</button>
-	</div>
-  </div>
-</div>
-
-<script>
-'use strict';
-
-const $ = id => document.getElementById(id);
-let report = null;
-
-function log(msg) {
-  const el = $('log');
-  el.style.display = 'block';
-  el.textContent += msg + '\n';
-  el.scrollTop = el.scrollHeight;
-}
-
-function setManifest(arr) { $('manifest').value = JSON.stringify(arr, null, 2); }
-function readManifest() {
-  try { return JSON.parse($('manifest').value); }
-  catch (e) { alert('JSON 格式错误：' + e.message); return null; }
-}
-
-function parseVer(v) {
-  if (!v) return null;
-  let s = String(v).trim().replace(/^[=v]+/, '').split('+')[0].split('-')[0];
-  return s ? s.split('.').map(n => parseInt(n, 10)) : null;
-}
-
-// 比较两个版本号的大小（返回 1 表示 v1 > v2，-1 表示 v1 < v2，0 表示相等）
-function compareVer(v1, v2) {
-  const p1 = parseVer(v1);
-  const p2 = parseVer(v2);
-  if (!p1) return -1;
-  if (!p2) return 1;
-  for (let i = 0; i < Math.max(p1.length, p2.length); i++) {
-	const n1 = p1[i] || 0;
-	const n2 = p2[i] || 0;
-	if (n1 > n2) return 1;
-	if (n1 < n2) return -1;
+  function log(msg) {
+	const el = $('日志');
+	el.style.display = 'block';
+	el.textContent += msg + '\n';
+	el.scrollTop = el.scrollHeight;
   }
-  return 0;
-}
 
-function diffLevel(spec, latestStr) {
-  const c = parseVer(spec), lat = parseVer(latestStr);
-  if (!c || !lat) return 'unknown';
-  for (let i = 0; i < Math.min(c.length, 3); i++) {
-	if (c[i] !== (lat[i] || 0)) return i === 0 ? 'major' : i === 1 ? 'minor' : 'patch';
+  function setManifest(arr) { $('清单输入').value = JSON.stringify(arr, null, 2); }
+
+  /* ---------------- 解析清单：兼容数组与 package.json 对象 ---------------- */
+
+  function normalizeManifest(raw) {
+	if (Array.isArray(raw)) {
+	  return raw
+		.map(item => ({ pkg: String(item.pkg || '').trim(), current: item.current || '未标版本' }))
+		.filter(item => item.pkg);
+	}
+	if (raw && typeof raw === 'object') {
+	  const list = [];
+	  const 加入 = (deps) => {
+		if (deps && typeof deps === 'object') {
+		  for (const [pkg, ver] of Object.entries(deps)) {
+			list.push({ pkg, current: String(ver) });
+		  }
+		}
+	  };
+	  加入(raw.dependencies);
+	  加入(raw.devDependencies);
+	  return list;
+	}
+	return null;
   }
-  return 'ok';
-}
 
-async function fetchLatest(registry, pkg) {
-  const base = registry.replace(/\/+$/, '');
-  const path = pkg.startsWith('@') ? pkg.replace('/', '%2F') : encodeURIComponent(pkg);
-  const res = await fetch(`${base}/${path}/latest`, { headers: { Accept: 'application/json' } });
-  if (!res.ok) throw new Error('请求失败');
-  return (await res.json()).version;
-}
+  function readDeps() {
+	let raw;
+	try { raw = JSON.parse($('清单输入').value); }
+	catch (e) { alert('JSON 格式错误：' + e.message); return null; }
+	const list = normalizeManifest(raw);
+	if (!list || list.length === 0) { alert('未解析到依赖，请检查清单格式'); return null; }
+	return list;
+  }
 
-async function runCheck() {
-  const list = readManifest();
-  if (!list) return;
-  const registry = $('registry').value.trim();
+  function parseVer(v) {
+	if (!v) return null;
+	const cleaned = String(v).trim().replace(/^[\^~><=v\s]+/, '').split('+')[0].split('-')[0];
+	if (!cleaned) return null;
+	const parts = cleaned.split('.').map(n => parseInt(n, 10));
+	if (parts.some(Number.isNaN)) return null;
+	return parts;
+  }
 
-  $('btnCheck').disabled = true;
-  $('log').textContent = '';
+  function compareVer(v1, v2) {
+	const p1 = parseVer(v1);
+	const p2 = parseVer(v2);
+	if (!p1) return -1;
+	if (!p2) return 1;
+	const len = Math.max(p1.length, p2.length);
+	for (let i = 0; i < len; i++) {
+	  const n1 = p1[i] || 0;
+	  const n2 = p2[i] || 0;
+	  if (n1 > n2) return 1;
+	  if (n1 < n2) return -1;
+	}
+	return 0;
+  }
 
-  const results = await Promise.all(list.map(async item => {
-	const pkg = item.pkg.trim();
-	const spec = item.current || '未标版本';
+  function diffLevel(spec, latestStr) {
+	const c = parseVer(spec), lat = parseVer(latestStr);
+	if (!c || !lat) return 'unknown';
+	for (let i = 0; i < Math.min(c.length, 3); i++) {
+	  if (c[i] !== (lat[i] || 0)) return i === 0 ? 'major' : i === 1 ? 'minor' : 'patch';
+	}
+	return 'ok';
+  }
+
+  function 编码包名(pkg) {
+	return pkg.startsWith('@') ? pkg.replace('/', '%2F') : encodeURIComponent(pkg);
+  }
+
+  async function fetchLatest(registry, pkg) {
+	const base = registry.replace(/\/+$/, '');
+	const path = 编码包名(pkg);
+	const res = await fetch(`${base}/${path}/latest`, { headers: { Accept: 'application/json' } });
+	if (!res.ok) throw new Error('请求失败（HTTP ' + res.status + '）');
+	return (await res.json()).version;
+  }
+
+  function validateRegistry(url) {
 	try {
-	  const latest = await fetchLatest(registry, pkg);
-	  const level = diffLevel(spec, latest);
-	  return { ...item, spec, latest, level, error: null };
+	  const u = new URL(url);
+	  if (u.protocol !== 'https:') { alert('源地址仅支持 HTTPS 协议'); return false; }
+	  const host = u.hostname;
+	  if (['localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]'].includes(host) ||
+		  host.endsWith('.local') || /^10\./.test(host) || /^192\.168\./.test(host)) {
+		alert('不允许使用本地或内网地址作为源'); return false;
+	  }
+	  if (/^172\./.test(host)) {
+		const part = parseInt(host.split('.')[1], 10);
+		if (part >= 16 && part <= 31) { alert('不允许使用本地或内网地址作为源'); return false; }
+	  }
+	  return true;
+	} catch {
+	  alert('源地址格式无效');
+	  return false;
+	}
+  }
+
+  /* ---------------- 检查更新 ---------------- */
+
+  async function runCheck() {
+	const list = readDeps();
+	if (!list) return;
+	const registry = $('源地址').value.trim();
+	if (!validateRegistry(registry)) return;
+
+	const btn = $('检查按钮');
+	btn.disabled = true;
+	$('日志').textContent = '';
+
+	try {
+	  const results = await Promise.all(list.map(async item => {
+		try {
+		  const latest = await fetchLatest(registry, item.pkg);
+		  const level = diffLevel(item.current, latest);
+		  return { ...item, latest, level, error: null };
+		} catch (e) {
+		  return { ...item, latest: null, level: 'unknown', error: (e && e.message) ? e.message : '未知错误' };
+		}
+	  }));
+	  report = results;
+	  renderReport(results);
 	} catch (e) {
-	  return { ...item, spec, latest: null, level: 'unknown', error: e.message };
+	  alert('检查更新出错：' + (e && e.message ? e.message : '未知错误'));
+	} finally {
+	  btn.disabled = false;
 	}
-  }));
+  }
 
-  report = results;
-  renderReport(results);
-  $('btnCheck').disabled = false;
-}
+  // 使用 DOM API 构建结果，所有外部数据经 textContent 写入，避免 XSS
+  function renderReport(rows) {
+	const order = { major: 0, minor: 1, patch: 2, unknown: 3, ok: 4 };
+	rows.sort((a, b) => (order[a.level] ?? 9) - (order[b.level] ?? 9));
 
-function renderReport(rows) {
-  const order = { major: 0, minor: 1, patch: 2, unknown: 3, ok: 4 };
-  rows.sort((a, b) => (order[a.level] ?? 9) - (order[b.level] ?? 9));
+	const wrap = $('结果区');
+	wrap.innerHTML = '';
 
-  const trs = rows.map(r => {
-	let tagCls = 't-unknown', tagTxt = '未知';
-	if (r.level === 'ok') { tagCls = 't-ok'; tagTxt = '已是最新'; }
-	else if (r.level === 'patch') { tagCls = 't-patch'; tagTxt = '补丁更新'; }
-	else if (r.level === 'minor') { tagCls = 't-minor'; tagTxt = '次版本更新'; }
-	else if (r.level === 'major') { tagCls = 't-major'; tagTxt = '主版本跨越'; }
+	const levelStyles = {
+	  ok:      ['标签-最新', '已是最新'],
+	  patch:   ['标签-补丁', '补丁更新'],
+	  minor:   ['标签-次版本', '次版本更新'],
+	  major:   ['标签-主版本', '主版本跨越'],
+	  unknown: ['标签-未知', '未知']
+	};
 
-	let actions = '';
-	if (r.level !== 'ok' && r.latest && !r.error) {
-	  const installCmd = `npm install ${r.pkg}@${r.latest}`;
-	  const cdnUrl = `https://cdn.jsdelivr.net/npm/${r.pkg}@${r.latest}/`;
-	  actions = `
-		<div style="display:flex; flex-direction:column; gap:5px;">
-		  <button class="action-btn" onclick="navigator.clipboard.writeText('${installCmd}');alert('命令已复制：${installCmd}')">📋 复制 npm 命令</button>
-		  <a class="action-btn" href="${cdnUrl}" target="_blank" rel="noopener">🌐 去 jsDelivr 下载</a>
-		</div>
-	  `;
-	} else if (r.error) {
-	  actions = `<span style="color:#cf222e;font-size:12px">${r.error}</span>`;
-	} else {
-	  actions = `<span class="muted">无需操作</span>`;
-	}
+	const table = document.createElement('table');
+	const thead = document.createElement('thead');
+	const headRow = document.createElement('tr');
+	['包名', '当前', '最新', '判定', '操作'].forEach(text => {
+	  const th = document.createElement('th');
+	  th.textContent = text;
+	  headRow.appendChild(th);
+	});
+	thead.appendChild(headRow);
+	table.appendChild(thead);
 
-	return `<tr>
-	  <td><div class="mono" style="font-weight:bold;">${r.pkg}</div></td>
-	  <td class="mono">${r.spec}</td>
-	  <td class="mono">${r.latest || '—'}</td>
-	  <td><span class="tag ${tagCls}">${tagTxt}</span></td>
-	  <td>${actions}</td>
-	</tr>`;
-  }).join('');
+	const tbody = document.createElement('tbody');
 
-  $('resultWrap').innerHTML = `
-	<table>
-	  <thead><tr><th>包名</th><th>当前</th><th>最新</th><th>判定</th><th>操作 (方案一 / 方案三)</th></tr></thead>
-	  <tbody>${trs}</tbody>
-	</table>`;
-}
+	for (const r of rows) {
+	  const tr = document.createElement('tr');
 
-/* ---------------- 智能扫描：自动去重并提取最高版本 ---------------- */
-async function scanProject() {
-  if (!window.showDirectoryPicker) return alert('请使用 Chrome/Edge 浏览器');
-  try {
-	const dir = await window.showDirectoryPicker({ mode: 'read' });
-	const found = new Map();
+	  const tdPkg = document.createElement('td');
+	  const divPkg = document.createElement('div');
+	  divPkg.className = '等宽 加粗';
+	  divPkg.textContent = r.pkg;
+	  tdPkg.appendChild(divPkg);
+	  tr.appendChild(tdPkg);
 
-	// 统一的保存逻辑：如果发现同名包，比对版本，保留高的
-	function savePkg(pkg, ver) {
-	  if (!ver) return; // 忽略未标版本的
-	  if (!found.has(pkg)) {
-		found.set(pkg, { pkg, current: ver });
+	  const tdSpec = document.createElement('td');
+	  tdSpec.className = '等宽';
+	  tdSpec.textContent = r.spec !== undefined ? r.spec : r.current;
+	  tr.appendChild(tdSpec);
+
+	  const tdLatest = document.createElement('td');
+	  tdLatest.className = '等宽';
+	  tdLatest.textContent = r.latest || '—';
+	  tr.appendChild(tdLatest);
+
+	  const tdLevel = document.createElement('td');
+	  const [levelClass, levelText] = levelStyles[r.level] || levelStyles.unknown;
+	  const tag = document.createElement('span');
+	  tag.className = '标签 ' + levelClass;
+	  tag.textContent = levelText;
+	  tdLevel.appendChild(tag);
+	  tr.appendChild(tdLevel);
+
+	  const tdAction = document.createElement('td');
+	  const box = document.createElement('div');
+	  box.className = '操作盒';
+
+	  if (r.level !== 'ok' && r.latest && !r.error) {
+		const installCmd = `npm install ${r.pkg}@${r.latest}`;
+		const cdnUrl = `https://cdn.jsdelivr.net/npm/${r.pkg}@${r.latest}/`;
+
+		const copyBtn = document.createElement('button');
+		copyBtn.type = 'button';
+		copyBtn.className = '操作按钮';
+		copyBtn.textContent = '📋 复制 npm 命令';
+		copyBtn.addEventListener('click', () => {
+		  navigator.clipboard.writeText(installCmd).then(() => alert('命令已复制：' + installCmd));
+		});
+		box.appendChild(copyBtn);
+
+		const dirBtn = document.createElement('button');
+		dirBtn.type = 'button';
+		dirBtn.className = '操作按钮';
+		dirBtn.textContent = '📦 下载完整目录(zip)';
+		dirBtn.addEventListener('click', () => downloadPackageTree(r.pkg, r.latest));
+		box.appendChild(dirBtn);
+
+		const tarBtn = document.createElement('button');
+		tarBtn.type = 'button';
+		tarBtn.className = '操作按钮';
+		tarBtn.textContent = '🗜 下载 tarball(.tgz)';
+		tarBtn.addEventListener('click', () => downloadTarball(r.pkg, r.latest));
+		box.appendChild(tarBtn);
+
+		const viewLink = document.createElement('a');
+		viewLink.className = '操作按钮';
+		viewLink.textContent = '🌐 jsDelivr 目录浏览';
+		viewLink.href = cdnUrl;
+		viewLink.target = '_blank';
+		viewLink.rel = 'noopener noreferrer';
+		box.appendChild(viewLink);
+	  } else if (r.error) {
+		const errSpan = document.createElement('span');
+		errSpan.style.cssText = 'color:#cf222e;font-size:12px;';
+		errSpan.textContent = r.error;
+		box.appendChild(errSpan);
 	  } else {
-		const existVer = found.get(pkg).current;
-		// 如果新发现的版本比现存的更高，就覆盖它
-		if (compareVer(ver, existVer) > 0) {
+		const noneSpan = document.createElement('span');
+		noneSpan.className = '辅助说明';
+		noneSpan.textContent = '无需操作';
+		box.appendChild(noneSpan);
+	  }
+
+	  tdAction.appendChild(box);
+	  tr.appendChild(tdAction);
+	  tbody.appendChild(tr);
+	}
+
+	table.appendChild(tbody);
+	wrap.appendChild(table);
+  }
+
+  /* ---------------- 下载 tarball / 目录结构 ---------------- */
+
+  function 触发下载(bytes, filename, mime) {
+	const blob = new Blob([bytes], { type: mime });
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement('a');
+	a.href = url;
+	a.download = filename;
+	document.body.appendChild(a);
+	a.click();
+	a.remove();
+	setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // 关键修复：按「当前源地址」直接拼接 tarball 地址，避免 dist.tarball 写死官方源
+  function 构造tarball地址(registry, pkg, version) {
+	const base = registry.replace(/\/+$/, '');
+	const 短名 = pkg.includes('/') ? pkg.split('/').pop() : pkg;
+	return `${base}/${pkg}/-/${短名}-${version}.tgz`;
+  }
+
+  // 方案一：直接下载 tarball（解压后即完整目录结构）
+  function downloadTarball(pkg, version) {
+	const registry = $('源地址').value.trim();
+	const url = 构造tarball地址(registry, pkg, version);
+	window.open(url, '_blank', 'noopener');
+	log('已打开 tarball 下载：' + pkg + '@' + version);
+  }
+
+  // 方案二：把 tarball 解压后重新打包成 zip 文件夹下载
+  async function downloadPackageTree(pkg, version) {
+	if (!window.fflate) { alert('缺少 fflate 依赖，无法打包 zip，请确认 npm/fflate@0.8.2 已就位'); return; }
+	try {
+	  log('正在下载 ' + pkg + '@' + version + ' 的 tarball…');
+	  const registry = $('源地址').value.trim();
+	  const tarball = 构造tarball地址(registry, pkg, version); // 直接构造，不再 fetch metadata
+	  const resp = await fetch(tarball);
+	  if (!resp.ok) throw new Error('tarball 下载失败（HTTP ' + resp.status + '）');
+	  const gz = new Uint8Array(await resp.arrayBuffer());
+
+	  log('正在解压 gzip…');
+	  const tarBuf = fflate.gunzipSync(gz);
+
+	  log('正在解析 tar 文件结构…');
+	  const files = parseTar(tarBuf);
+
+	  if (files.length === 0) throw new Error('未从包中解析到任何文件');
+
+	  const fileMap = {};
+	  for (const f of files) fileMap[f.name] = f.data;
+
+	  log('正在打包 zip…');
+	  const zipBytes = fflate.zipSync(fileMap);
+
+	  触发下载(zipBytes, `${pkg.replace('/', '-')}-${version}.zip`, 'application/zip');
+	  log('已开始下载：' + pkg + '@' + version + '.zip（共 ' + files.length + ' 个文件）');
+	} catch (e) {
+	  alert('下载完整目录失败：' + (e && e.message ? e.message : '未知错误'));
+	}
+  }
+
+  // 极简 USTAR/PAX tar 解析：只提取普通文件（名称与二进制内容）
+  function parseTar(buf) {
+	const files = [];
+	const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+	let offset = 0;
+	let pendingLongName = null;
+	let pendingPaxPath = null;
+
+	const readAscii = (off, len) => {
+	  let s = '';
+	  for (let i = 0; i < len; i++) {
+		const code = view.getUint8(off + i);
+		if (code === 0) break;
+		s += String.fromCharCode(code);
+	  }
+	  return s;
+	};
+
+	while (offset + 512 <= buf.length) {
+	  if (buf[offset] === 0) break;
+
+	  const name = readAscii(offset, 100);
+	  const sizeStr = readAscii(offset + 124, 12).trim();
+	  const size = sizeStr ? parseInt(sizeStr, 8) : 0;
+	  const typeflag = readAscii(offset + 156, 1);
+	  const prefix = readAscii(offset + 345, 155);
+	  const dataStart = offset + 512;
+	  const dataEnd = dataStart + size;
+	  const nextOffset = dataStart + Math.ceil(size / 512) * 512;
+
+	  if (typeflag === 'L') {
+		pendingLongName = new TextDecoder().decode(buf.subarray(dataStart, dataEnd)).replace(/\0+$/, '');
+	  } else if (typeflag === 'x') {
+		const pax = new TextDecoder().decode(buf.subarray(dataStart, dataEnd));
+		const m = pax.match(/[0-9]+ path=([^\n]*)\n/);
+		if (m) pendingPaxPath = m[1];
+	  } else if (typeflag === '0' || typeflag === '') {
+		let fullName = pendingLongName || (prefix ? prefix + '/' + name : name);
+		if (pendingPaxPath) fullName = pendingPaxPath;
+		if (fullName && !fullName.endsWith('/')) {
+		  files.push({ name: fullName, data: buf.subarray(dataStart, dataEnd) });
+		}
+		pendingLongName = null;
+		pendingPaxPath = null;
+	  } else {
+		pendingLongName = null;
+		pendingPaxPath = null;
+	  }
+	  offset = nextOffset;
+	}
+	return files;
+  }
+
+  /* ---------------- 智能扫描：自动去重并提取最高版本（支持作用域包） ---------------- */
+
+  async function scanProject() {
+	if (!window.showDirectoryPicker) return alert('请使用 Chrome/Edge 浏览器');
+	try {
+	  const dir = await window.showDirectoryPicker({ mode: 'read' });
+	  const found = new Map();
+
+	  function savePkg(pkg, ver) {
+		if (!ver) return;
+		if (!found.has(pkg)) {
+		  found.set(pkg, { pkg, current: ver });
+		} else if (compareVer(ver, found.get(pkg).current) > 0) {
 		  found.get(pkg).current = ver;
 		}
 	  }
-	}
 
-	async function scan(currentDir) {
-	  for await (const [name, handle] of currentDir.entries()) {
-		if (name.startsWith('.') || name === 'node_modules') continue;
-		
-		if (handle.kind === 'directory') {
-		  // 解析文件夹名（如 handsontable@18.1.2）
-		  let pkg = name, ver = '';
-		  if (name.includes('@') && !name.startsWith('@')) {
-			[pkg, ver] = name.split('@');
+	  // 更新：增加 scope 参数，支持深入 @scope 文件夹并拼接包名
+	  async function scan(currentDir, scope = '') {
+		for await (const [name, handle] of currentDir.entries()) {
+		  if (name.startsWith('.') || name === 'node_modules') continue;
+		  
+		  if (handle.kind === 'directory') {
+			let pkg = name, ver = '';
+			
+			// 1. 遇到作用域文件夹（如 @highlightjs），递归进入，带上 scope 标记
+			if (name.startsWith('@') && !scope) {
+				await scan(handle, name);
+				continue;
+			}
+
+			// 2. 尝试提取版本号
+			if (name.includes('@') && !name.startsWith('@')) {
+				const idx = name.lastIndexOf('@');
+				pkg = name.slice(0, idx);
+				ver = name.slice(idx + 1);
+			} else if (name.includes('-')) {
+				const match = name.match(/^(.+)-(\d+\.\d+\.\d+.*)$/);
+				if (match) {
+					pkg = match[1];
+					ver = match[2];
+				}
+			}
+			
+			// 3. 如果在作用域下，拼装成 @scope/pkg
+			if (scope && pkg) {
+				pkg = `${scope}/${pkg}`;
+			}
+
+			if (ver) savePkg(pkg, ver);
+			else await scan(handle, scope);
+			
+		  } else if (handle.kind === 'file' && /\.(js|css)$/i.test(name)) {
+			let base = name.replace(/\.(min\.)?(js|css)$/i, '');
+			let pkg = base, ver = '';
+			
+			if (base.includes('@') && !base.startsWith('@')) {
+			  const idx = base.lastIndexOf('@');
+			  pkg = base.slice(0, idx);
+			  ver = base.slice(idx + 1);
+			  pkg = pkg.replace(/\.(full|bundle|min|esm)$/i, '');
+			} else {
+			  const match = base.match(/^(.+)-(\d+\.\d+\.\d+.*)$/);
+			  if (match) {
+				pkg = match[1];
+				ver = match[2];
+			  }
+			}
+			
+			if (ver) {
+				if (scope) pkg = `${scope}/${pkg}`;
+				savePkg(pkg, ver);
+			}
 		  }
-		  if (ver) {
-			savePkg(pkg, ver);
-		  } else {
-			// 没带版本的文件夹（如 handsontable），继续往里找
-			await scan(handle);
-		  }
-		} else if (handle.kind === 'file' && /\.(js|css)$/i.test(name)) {
-		  // 解析散落文件名（如 alasql@4.js）
-		  let base = name.replace(/\.(min\.)?(js|css)$/i, '');
-		  let pkg = base, ver = '';
-		  if (base.includes('@') && !base.startsWith('@')) {
-			[pkg, ver] = base.split('@');
-			pkg = pkg.replace(/\.(full|bundle|min|esm)$/i, ''); // 剥离多余后缀
-		  }
-		  if (ver) savePkg(pkg, ver);
 		}
 	  }
+
+	  await scan(dir);
+	  setManifest([...found.values()]);
+	  alert(`扫描完成，去重后共发现 ${found.size} 个主包`);
+	} catch (e) {
+	  if (e.name !== 'AbortError') console.error(e);
 	}
-
-	await scan(dir);
-	setManifest([...found.values()]);
-	alert(`扫描完成，去重后共发现 ${found.size} 个主包`);
-  } catch (e) { 
-	if (e.name !== 'AbortError') console.error(e); 
   }
-}
 
-function generatePackageJson() {
-  const list = readManifest();
-  if (!list) return;
+  /* ---------------- 生成 package.json ---------------- */
 
-  const deps = {};
-  list.forEach(item => {
-	const reportItem = report?.find(r => r.pkg === item.pkg);
-	const targetVer = (reportItem && reportItem.latest) ? reportItem.latest : (item.current || '*');
-	deps[item.pkg] = targetVer.replace(/^[^\d]*/, '^');
+  function generatePackageJson() {
+	const list = readDeps();
+	if (!list) return;
+
+	const deps = {};
+	list.forEach(item => {
+	  const reportItem = report?.find(r => r.pkg === item.pkg);
+	  const targetVer = (reportItem && reportItem.latest) ? reportItem.latest : (item.current || '*');
+	  const clean = String(targetVer).replace(/^[\^~><=v\s]+/, '');
+	  deps[item.pkg] = clean === '*' ? '*' : '^' + clean;
+	});
+
+	const pkg = {
+	  name: "my-frontend-tools",
+	  version: "1.0.0",
+	  description: "由依赖调度中心生成的 package.json",
+	  dependencies: deps
+	};
+
+	$('包配置内容').value = JSON.stringify(pkg, null, 2);
+	$('包配置弹窗').style.display = 'flex';
+  }
+
+  /* ---------------- 事件绑定 ---------------- */
+
+  $('扫描目录按钮').addEventListener('click', scanProject);
+  $('检查按钮').addEventListener('click', runCheck);
+  $('生成包配置按钮').addEventListener('click', generatePackageJson);
+  $('关闭弹窗按钮').addEventListener('click', () => { $('包配置弹窗').style.display = 'none'; });
+  $('复制包配置按钮').addEventListener('click', () => {
+	navigator.clipboard.writeText($('包配置内容').value).then(() => {
+	  alert('package.json 已复制到剪贴板！');
+	  $('包配置弹窗').style.display = 'none';
+	});
   });
-
-  const pkg = {
-	name: "my-frontend-tools",
-	version: "1.0.0",
-	description: "由依赖调度中心生成的 package.json",
-	dependencies: deps
-  };
-
-  $('pkgJsonContent').value = JSON.stringify(pkg, null, 2);
-  $('pkgModal').style.display = 'flex';
-}
-
-$('btnScanDir').onclick = scanProject;
-$('btnCheck').onclick = runCheck;
-$('btnGenPkg').onclick = generatePackageJson;
-
-$('btnCopyPkg').onclick = () => {
-  navigator.clipboard.writeText($('pkgJsonContent').value).then(() => {
-	alert('package.json 已复制到剪贴板！');
-	$('pkgModal').style.display = 'none';
-  });
-};
-</script>
-</body>
+  </script>
+ </body>
 </html>

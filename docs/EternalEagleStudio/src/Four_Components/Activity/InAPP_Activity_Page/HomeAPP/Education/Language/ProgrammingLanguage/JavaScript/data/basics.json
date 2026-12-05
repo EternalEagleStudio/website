@@ -1,0 +1,145 @@
+[
+  {
+    "name": "let / const / var 变量声明",
+    "desc": "JavaScript 中声明变量的三种方式。现代开发中几乎不再使用 var。",
+    "syn": "let count = 1;\nconst PI = 3.14;\nvar legacy = 'old';",
+    "use": "优先使用 const 声明不会被重新赋值的变量；需要重新赋值时用 let；除非维护老代码，否则不要用 var。",
+    "parse": "var 存在变量提升（提升到当前作用域顶部）和函数作用域；let/const 具有块级作用域（{} 内有效）和暂时性死区（TDZ，声明前访问会抛 ReferenceError）。const 阻止的是「绑定」而非「内容」，对象/数组内部属性仍可修改。",
+    "props": [
+      {
+        "key": "三者核心差异",
+        "val": "作用域、提升、重复声明：",
+        "options": [
+          { "key": "var", "val": "函数作用域，可重复声明，存在变量提升并初始化为 undefined", "syn": "var a = 1;" },
+          { "key": "let", "val": "块级作用域，不可重复声明，存在 TDZ（声明前不可访问）", "syn": "let a = 1;" },
+          { "key": "const", "val": "同 let，但声明时必须初始化，且不能重新赋值", "syn": "const a = 1;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "数据类型与深浅拷贝",
+    "desc": "JS 分为 7 种原始类型（String, Number, Boolean, Null, Undefined, Symbol, BigInt）和 1 种引用类型（Object，含数组、函数、Date 等）。",
+    "syn": "const obj = { a: 1, nested: { b: 2 } };\nconst shallow = { ...obj };\nconst deep = structuredClone(obj);",
+    "use": "原始类型按值传递，赋值即复制；引用类型按引用传递，多个变量共享同一内存地址。",
+    "parse": "浅拷贝（展开运算符、Object.assign）只复制第一层，嵌套对象仍共享引用；深拷贝（structuredClone、JSON 序列化）会递归复制所有层级。structuredClone 支持 Date/Map/Set/循环引用，但无法克隆函数和 DOM 节点。",
+    "props": [
+      {
+        "key": "常用拷贝方式",
+        "val": "针对对象/数组：",
+        "options": [
+          { "key": "浅拷贝", "val": "展开运算符或 Object.assign，只复制第一层", "syn": "{ ...obj }" },
+          { "key": "深拷贝", "val": "structuredClone（推荐）或 JSON.parse(JSON.stringify(obj))", "syn": "structuredClone(obj)" },
+          { "key": "局限", "val": "JSON 方案会丢失 undefined、函数、Symbol、Date 变字符串", "syn": "JSON.parse(JSON.stringify(obj))" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "typeof / instanceof 类型判断",
+    "desc": "常用的三种判断数据类型的方式，各有适用场景与坑点。",
+    "syn": "typeof 1;            // 'number'\ntypeof null;         // 'object'（历史遗留 bug）\ntypeof [];           // 'object'\n[] instanceof Array; // true\nObject.prototype.toString.call([]); // '[object Array]'",
+    "use": "typeof 判断原始类型；instanceof 判断引用类型是否位于其原型链上；Object.prototype.toString 是最精确的通用判断方案。",
+    "parse": "typeof 对 null 返回 'object'，对函数返回 'function'。instanceof 依赖 prototype 链，跨 iframe 或跨 Realm 时会失效。Array.isArray() 是判断数组最可靠的方法。Number.isNaN 只对真正的 NaN 返回 true。",
+    "props": [
+      {
+        "key": "typeof 返回值",
+        "val": "原始类型基本可准确识别：",
+        "options": [
+          { "key": "string / number / boolean / bigint / symbol", "val": "返回对应类型字符串", "syn": "typeof 'a' // 'string'" },
+          { "key": "undefined", "val": "未声明或未赋值的变量", "syn": "typeof undefined // 'undefined'" },
+          { "key": "object", "val": "null、数组、普通对象、Date 等均返回 object", "syn": "typeof null // 'object'" },
+          { "key": "function", "val": "函数、class、async 函数", "syn": "typeof (()=>{}) // 'function'" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "类型转换与 == / ===",
+    "desc": "显式转换（Number/String/Boolean/parseInt）与隐式转换（+、-、==、!）的规则差异。",
+    "syn": "'1' == 1;        // true（隐式转换）\n'1' === 1;       // false（推荐）\nNumber('12px');  // NaN\nparseInt('12px'); // 12\n+'42';           // 42\n!!'abc';         // true",
+    "use": "始终使用 === 和 !==；把字符串转数字用 Number 或 +，需要解析前缀数字用 parseInt/parseFloat 并显式传入进制。",
+    "parse": "== 会先做类型转换再比较：null == undefined 为 true；NaN 与任何值（包括自己）都不相等。对象转原始值会依次调用 Symbol.toPrimitive → valueOf → toString。+ 号遇到字符串会变成拼接，是隐式转换最常见的坑。",
+    "props": [
+      {
+        "key": "假值（Falsy）",
+        "val": "只有这 7 个值转布尔为 false，其余全为真值：",
+        "options": [
+          { "key": "false / 0 / -0 / 0n", "val": "布尔假、数字零、BigInt 零", "syn": "Boolean(0) // false" },
+          { "key": "'' / null / undefined", "val": "空字符串、null、undefined", "syn": "Boolean('') // false" },
+          { "key": "NaN", "val": "非数字", "syn": "Boolean(NaN) // false" },
+          { "key": "注意", "val": "'0'、[]、{} 都是真值", "syn": "Boolean([]) // true" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "数值、精度与 BigInt",
+    "desc": "JS 的 Number 是 IEEE 754 双精度浮点数，存在精度误差；超过 2^53-1 的整数需使用 BigInt。",
+    "syn": "0.1 + 0.2;              // 0.30000000000000004\n(0.1 + 0.2).toFixed(2); // '0.30'\nNumber.isInteger(5);    // true\nNumber.isNaN(NaN);      // true\n10n + 20n;              // 30n",
+    "use": "金额等精确计算可先放大为整数（以分为单位）再运算，或使用 decimal.js / big.js；超大整数 ID 用 BigInt 或字符串存储。",
+    "parse": "Number.MAX_SAFE_INTEGER = 9007199254740991。BigInt 不能与 Number 直接混算，需显式转换；JSON.stringify 不支持 BigInt，需先用 String() 或自定义 replacer。Number.isNaN 比全局 isNaN 更严格（不做类型转换）。",
+    "props": [
+      {
+        "key": "Math 常用方法",
+        "val": "内置数学对象，均为静态方法：",
+        "options": [
+          { "key": "Math.round", "val": "四舍五入取整", "syn": "Math.round(1.5) // 2" },
+          { "key": "Math.floor / ceil", "val": "向下 / 向上取整", "syn": "Math.floor(1.9) // 1" },
+          { "key": "Math.random", "val": "返回 [0,1) 的随机数", "syn": "Math.floor(Math.random()*10)" },
+          { "key": "Math.max / min", "val": "求最大 / 最小值，参数是数值列表而非数组", "syn": "Math.max(...arr)" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "字符串常用方法",
+    "desc": "字符串是不可变的原始值，所有方法都返回新字符串，不会修改原值。",
+    "syn": "const s = 'Hello World';\ns.slice(0, 5);        // 'Hello'\ns.includes('World');  // true\ns.replace('World', 'JS');\ns.split(' ');         // ['Hello', 'World']\ns.padStart(15, '*');\ns.trim();\ns.at(-1);             // 'd'",
+    "use": "处理用户输入、拼接 URL、解析文本。推荐用模板字符串拼接，用 replaceAll 替代「正则 + replace」的写法。",
+    "parse": "slice 支持负数索引；substring 不支持且会自动交换参数顺序；substr 已废弃。字符串方法大多支持链式调用。'abc'.length 由临时包装对象提供，对原始字符串赋值属性会被静默忽略。",
+    "props": []
+  },
+  {
+    "name": "Symbol 唯一值",
+    "desc": "Symbol 是 ES6 新增的原始类型，每次调用 Symbol() 都返回一个独一无二的值。",
+    "syn": "const id = Symbol('id');\nconst obj = { [id]: 123 };\nObject.keys(obj);   // []（Symbol 键不会被枚举）\nSymbol.for('app');  // 全局注册表中查找或创建",
+    "use": "用作对象的「私有」或「元」属性键，避免命名冲突；也用于定义语言内置行为（如 Symbol.iterator）。",
+    "parse": "Symbol 键不会出现在 Object.keys、for...in、JSON.stringify 中，但可通过 Object.getOwnPropertySymbols 取出。Symbol.for 走全局注册表，Symbol.keyFor 可反向查询。Symbol 不能被 new。",
+    "props": [
+      {
+        "key": "内置 Symbol",
+        "val": "用于定制对象的语言级行为：",
+        "options": [
+          { "key": "Symbol.iterator", "val": "定义对象的默认迭代器，使其可被 for...of 遍历", "syn": "[Symbol.iterator]() { ... }" },
+          { "key": "Symbol.toPrimitive", "val": "定义对象转原始值的逻辑", "syn": "[Symbol.toPrimitive](hint) { ... }" },
+          { "key": "Symbol.toStringTag", "val": "定制 Object.prototype.toString 的返回标签", "syn": "get [Symbol.toStringTag]() { return 'My'; }" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "内存管理与垃圾回收",
+    "desc": "JS 引擎自动管理内存，主流采用「标记清除」（Mark-and-Sweep）算法。",
+    "syn": "let big = new Array(1e6).fill(0);\nbig = null; // 断开引用，等待 GC 回收",
+    "use": "避免内存泄漏：及时移除不再需要的全局变量、事件监听、定时器，以及闭包中长期持有的大对象引用。",
+    "parse": "常见泄漏场景：意外的全局变量、未清理的 setInterval、被闭包长期持有的 DOM 引用、未解绑的事件监听、使用 Map 缓存对象却从不删除。现代引擎使用分代回收 + 增量标记，开发者无法手动强制 GC。WeakMap/WeakSet 的键是弱引用，可用于缓存而不阻止回收。",
+    "props": []
+  },
+  {
+    "name": "运算符与位运算",
+    "desc": "算术、比较、逻辑、位运算符，以及它们的优先级与短路特性。",
+    "syn": "1 + 2; 7 % 3; 2 ** 8;\n'a' + 1;          // 'a1'\n'5' - 1;          // 4\n5 & 3;            // 1\n5 | 3;            // 7\n5 ^ 3;            // 6\n~5;               // -6\n1 << 3;           // 8\n-16 >> 2;         // -4\n8 >>> 0;          // 8（无符号右移）\na && b;  a || b;  a ?? b;",
+    "use": "位运算常用于权限标志位（按位与/或）、取整（~~x 或 x | 0，仅限 32 位）、颜色通道处理、哈希。短路运算常用于默认值与条件执行。",
+    "parse": "位运算会先把操作数转为 32 位有符号整数，因此超过 2^31 的数会被截断，大整数场景不要用位运算。优先级：() > 一元 > ** > * / % > + - > 移位 > 比较 > 相等 > & > ^ > | > && > || > ?? > ?: > 赋值 > 逗号。?? 不能与 && / || 直接混用，需加括号。",
+    "props": []
+  },
+  {
+    "name": "严格模式 use strict",
+    "desc": "严格模式让 JS 在更严格的语法与运行时约束下执行，把一些静默失败变成显式报错。",
+    "syn": "'use strict';\n\n// 模块与 class 内部自动严格模式\n// ESM: <script type=\"module\"> 默认严格\n// class A {} 内部默认严格\n\n// 常见变化\nx = 1;                 // ReferenceError（未声明变量）\nfunction f(a, a) {}    // SyntaxError（重复参数）\nconst o = { get x() {} };\no.x = 1;               // TypeError（只读 getter）\ndelete Object.prototype; // TypeError\nfunction g() { return this; }\ng();                   // undefined（非严格为 window）",
+    "use": "新项目、库、工具函数默认开启；排查静默失败的错误；避免意外的全局变量与 this 误用。",
+    "parse": "严格模式的主要变化：未声明变量赋值报错、重复参数报错、只读属性赋值报错、delete 不可删除属性报错、this 在普通函数调用时为 undefined、arguments 不与形参同步、禁止 with、禁止八进制字面量。ESM 与 class 自动严格，所以现代代码很少需要手写 'use strict'。",
+    "props": []
+  }
+]

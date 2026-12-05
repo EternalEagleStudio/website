@@ -1,0 +1,74 @@
+[
+  {
+    "name": "font 字体与字号",
+    "desc": "设置文本的字体系列、大小、粗细和样式。",
+    "syn": "body {\n  font-family: \"PingFang SC\", sans-serif;\n  font-size: 16px;\n  font-weight: 400;\n}",
+    "use": "基础排版属性。常设置一个字体列表作为回退机制（Fallback），确保跨设备显示正常。",
+    "parse": "如果字体名包含空格，必须用引号包裹。font-size 可被继承，建议使用 rem 做全局缩放。",
+    "props": [
+      {
+        "key": "字号单位",
+        "val": "推荐使用 rem，相对于根元素 html 的 font-size。",
+        "syn": "font-size: 1.2rem;"
+      },
+      {
+        "key": "字重",
+        "val": "font-weight 常用数值或关键字。",
+        "syn": "font-weight: 700;",
+        "options": [
+          { "key": "normal", "val": "正常（400）", "syn": "font-weight: normal;" },
+          { "key": "bold", "val": "加粗（700）", "syn": "font-weight: bold;" },
+          { "key": "100~900", "val": "精确控制（需字体本身支持）", "syn": "font-weight: 500;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "color 文本颜色",
+    "desc": "设置文本内容的颜色。",
+    "syn": ".text {\n  color: #3b82f6;\n  color: rgba(255, 255, 255, 0.8);\n}",
+    "use": "支持十六进制、RGB、RGBA（带透明度）、HSL 以及 CSS 颜色变量。",
+    "parse": "会被继承到子元素，注意样式的继承优先级。",
+    "props": []
+  },
+  {
+    "name": "line-height / text-align 对齐与行高",
+    "desc": "控制文本的行间距和水平对齐方式。",
+    "syn": ".box {\n  line-height: 1.5;\n  text-align: center;\n}",
+    "use": "line-height 设置为无单位数字最推荐（按倍数缩放）；单行文本可以配合 line-height 等于高度实现垂直居中。",
+    "parse": "text-align 是继承属性。line-height 不仅影响文本，也影响行内替换元素（如图片）的基线对齐。",
+    "props": [
+      {
+        "key": "对齐方式",
+        "val": "text-align 的可选值。",
+        "options": [
+          { "key": "left / right", "val": "左对齐 / 右对齐", "syn": "text-align: left;" },
+          { "key": "center", "val": "居中对齐", "syn": "text-align: center;" },
+          { "key": "justify", "val": "两端对齐（常用于英文排版）", "syn": "text-align: justify;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "文本溢出与换行控制",
+    "desc": "控制长英文单词、URL 或单行文本超出容器时的截断与换行行为。",
+    "syn": ".ellipsis {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}",
+    "use": "单行省略号是高频需求；处理长英文撑破盒子需使用 word-break。",
+    "parse": "单行省略号必须同时具备 white-space: nowrap、overflow: hidden 和固定宽度。多行省略通常使用 -webkit-line-clamp。",
+    "props": [
+      {
+        "key": "单行省略",
+        "val": "以省略号显示超出的部分。",
+        "syn": "text-overflow: ellipsis;"
+      },
+      {
+        "key": "强制换行",
+        "val": "防止长单词撑破容器。",
+        "options": [
+          { "key": "word-break: break-all", "val": "任意位置强行换行（适合长 URL）", "syn": "word-break: break-all;" },
+          { "key": "overflow-wrap: break-word", "val": "尽量保持单词完整，实在放不下才拆", "syn": "overflow-wrap: break-word;" }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "updated": "2026-10-27",
+  "title": "PHP 语法使用大全",
+  "color": "#8b8fe8",
+  "placeholder": "搜索函数、语法、特性...",
+  "categories": [
+    { "id": "basics",        "name": "基础与超全局变量", "file": "data/basics.json" },
+    { "id": "string_array",  "name": "字符串与数组",     "file": "data/string_array.json" },
+    { "id": "function",      "name": "函数与闭包",       "file": "data/function.json" },
+    { "id": "oop",           "name": "面向对象与命名空间", "file": "data/oop.json" },
+    { "id": "file_request",  "name": "文件与请求处理",   "file": "data/file_request.json" },
+    { "id": "database",      "name": "数据库操作 (PDO)", "file": "data/database.json" },
+    { "id": "security",      "name": "安全防御",         "file": "data/security.json" },
+    { "id": "session_error", "name": "会话与错误处理",   "file": "data/session_error.json" }
+  ]
+}

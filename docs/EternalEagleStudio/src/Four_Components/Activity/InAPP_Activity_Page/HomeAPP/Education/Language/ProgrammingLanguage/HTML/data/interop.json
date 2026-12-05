@@ -1,0 +1,216 @@
+[
+  {
+    "name": "与 CSS 的挂载契约 · 选择器钩子与样式入口",
+    "desc": "HTML 为 CSS 提供三类挂载点：全局属性（class / id / data-*）作为选择器钩子、link / style 作为样式入口、元素原生状态作为选择器语义来源。",
+    "syn": "<link rel=\"stylesheet\" href=\"app.css\" media=\"(min-width: 768px)\">\n<div id=\"app\" class=\"card\" data-theme=\"dark\">...</div>",
+    "use": "HTML 只负责「暴露可被选中的钩子」，不负责样式逻辑。class 用于可复用的样式组，id 用于唯一锚点与 label 关联（不宜作样式主选择器），data-* 承载状态与变体以便属性选择器读取。media 属性让样式表按条件挂载，是 @media 之外的另一条入口。",
+    "parse": "样式入口有三种：外链 <link rel=\"stylesheet\"> 阻塞首次渲染；<style> 内联同样阻塞；元素 style 属性为内联样式，优先级高于外部表。选择器钩子中，id 与 class 在 DOM 中分别映射到 element.id 与 element.classList，data-* 映射到 element.dataset（短横线转驼峰）。class 是空格分隔的集合，可叠加多个；id 必须全文档唯一，重复时 getElementById 只返回第一个。标签语法详见「文档与元信息」分类。",
+    "props": [
+      {
+        "key": "样式挂载入口",
+        "val": "三种把 CSS 挂到文档上的方式，阻塞行为不同。",
+        "syn": "<link rel=\"stylesheet\" href=\"a.css\">",
+        "options": [
+          { "key": "<link rel=\"stylesheet\">", "val": "外链样式表，阻塞首次渲染，可缓存、可复用", "syn": "<link rel=\"stylesheet\" href=\"a.css\">" },
+          { "key": "<style>", "val": "内联样式表，随文档一起下发，适合关键首屏样式", "syn": "<style>.a{color:red}</style>" },
+          { "key": "style 属性", "val": "内联样式，作用域仅当前元素，优先级高但难维护", "syn": "style=\"color:red\"" },
+          { "key": "media 属性", "val": "为样式表设置生效条件，不满足时浏览器可降级为不阻塞", "syn": "media=\"print\"" }
+        ]
+      },
+      {
+        "key": "选择器钩子",
+        "val": "HTML 属性中可被 CSS 选中的三类：class、id、data-*。",
+        "options": [
+          { "key": "class", "val": "可复用、可叠加的样式组，空格分隔多个类名", "syn": "class=\"card highlight\"" },
+          { "key": "id", "val": "全文档唯一，用于锚点、label for、ARIA 引用；不推荐作为样式主选择器（优先级高且不可复用）", "syn": "id=\"main\"" },
+          { "key": "data-*", "val": "承载状态与变体，配合 [data-theme=\"dark\"] 等属性选择器切换", "syn": "data-theme=\"dark\"" }
+        ]
+      },
+      {
+        "key": "原生状态即选择器语义",
+        "val": "无需 JS 加 class，HTML 元素自身的状态属性可直接被伪类选中。",
+        "options": [
+          { "key": ":checked / :disabled", "val": "表单控件原生状态", "syn": "input:checked + label { ... }" },
+          { "key": ":invalid / :required", "val": "原生校验状态", "syn": "input:invalid { border-color: crimson; }" },
+          { "key": ":target", "val": "URL 片段命中的元素", "syn": "#section:target { ... }" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "与 JavaScript 的脚本加载契约 · defer / async / module",
+    "desc": "HTML 通过 <script> 的属性决定脚本的下载与执行时机。理解这个时序契约，是避免「脚本运行时 DOM 还没解析完」类问题的前提。",
+    "syn": "<script src=\"app.js\" defer></script>\n<script src=\"analytics.js\" async></script>\n<script type=\"module\" src=\"main.js\"></script>\n<script nomodule src=\"legacy.js\"></script>",
+    "use": "依赖 DOM 的业务脚本用 defer（按文档顺序、解析完成后执行）；独立无依赖的第三方脚本（统计、广告）用 async；ES Module 默认自带 defer 语义，且只在支持模块的浏览器中执行。需要为旧浏览器提供降级时，用 nomodule 标注旧版脚本。",
+    "parse": "默认 <script> 是解析阻塞：浏览器暂停 HTML 解析，下载并执行完才继续，因此脚本执行时后续 DOM 尚不存在。defer 让脚本在文档解析完成后、DOMContentLoaded 之前按出现顺序执行；async 让脚本下载完立即执行，顺序不保证，可能在 DOMContentLoaded 前后。type=\"module\" 自动 defer，且模块内顶层 this 为 undefined、默认严格模式。nomodule 的脚本只在「不支持 module 的浏览器」中执行，支持 module 的浏览器会忽略它。标签属性详解见「文档与元信息」分类的 <script> 卡片。",
+    "props": [
+      {
+        "key": "三种执行模式",
+        "val": "决定脚本相对 HTML 解析的时机。",
+        "options": [
+          { "key": "默认（无属性）", "val": "解析阻塞：暂停解析 → 下载 → 执行 → 继续解析", "syn": "<script src=\"a.js\"></script>" },
+          { "key": "defer", "val": "并行下载，解析完成后按顺序执行，在 DOMContentLoaded 前", "syn": "defer" },
+          { "key": "async", "val": "并行下载，下载完立即执行，顺序不保证", "syn": "async" }
+        ]
+      },
+      {
+        "key": "模块化加载",
+        "val": "type=module 引入的额外语义。",
+        "options": [
+          { "key": "type=\"module\"", "val": "支持 import/export，自动 defer，严格模式，顶层 this 为 undefined", "syn": "type=\"module\"" },
+          { "key": "type=\"importmap\"", "val": "声明模块说明符到 URL 的映射表，必须在首个模块脚本之前", "syn": "type=\"importmap\"" },
+          { "key": "nomodule", "val": "布尔属性，仅在「不支持 module」的旧浏览器中执行，用于降级", "syn": "nomodule" }
+        ]
+      },
+      {
+        "key": "与文档生命周期对接",
+        "val": "脚本能安全操作 DOM 的前提。",
+        "options": [
+          { "key": "defer 脚本", "val": "执行时 DOM 已完整解析，可直接操作", "syn": "document.querySelector('#app')" },
+          { "key": "async 脚本", "val": "执行时 DOM 可能未解析完，需自行判断 readyState 或监听事件", "syn": "if (document.readyState === 'loading') { ... }" },
+          { "key": "<noscript>", "val": "脚本被禁用时的降级内容，head 内只能放 link/style/meta", "syn": "<noscript><link rel=\"stylesheet\" href=\"no-js.css\"></noscript>" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "与 JavaScript 的 DOM 与数据契约 · 属性映射与模板",
+    "desc": "HTML 与 JS 之间通过属性、事件属性、<template> 三种通道交换数据与行为。选择哪条通道，决定了可维护性与安全性。",
+    "syn": "<button class=\"btn\" data-id=\"42\" data-action=\"save\">保存</button>\n<template id=\"row\"><li class=\"item\"></li></template>",
+    "use": "业务数据优先走 data-*（JS 读取 dataset），行为优先走 addEventListener（不要用 onclick 内联）。需要批量生成同构节点时，用 <template> 存骨架再 cloneNode，避免字符串拼接 HTML 带来的转义与 XSS 风险。",
+    "parse": "data-* 属性在 DOM 中映射为 element.dataset，属性名中的短横线转为驼峰：data-user-id ↔ dataset.userId。内联事件属性（onclick 等）的属性值被包进函数体，受 CSP 的 script-src 约束，且与结构耦合，现代实践应改用 addEventListener。<template> 的内容存放在独立的 DocumentFragment 中，其中的图片不会加载、脚本不会执行，只有被插入文档后才「活过来」。属性本身的定义见「全局属性」分类。",
+    "props": [
+      {
+        "key": "数据传递通道",
+        "val": "从 HTML 把数据交给 JS 的三种方式，推荐度递减。",
+        "options": [
+          { "key": "data-*", "val": "推荐。语义化自定义数据，dataset 读写，不污染 class", "syn": "data-id=\"42\" → el.dataset.id" },
+          { "key": "隐藏域 input", "val": "随表单一并提交的场景", "syn": "<input type=\"hidden\" name=\"token\" value=\"...\">" },
+          { "key": "内联状态对象", "val": "服务端注入初始数据，需注意转义与 CSP", "syn": "<script>window.__DATA__ = {...}</script>" }
+        ]
+      },
+      {
+        "key": "行为绑定通道",
+        "val": "把行为挂到元素上的两种方式。",
+        "options": [
+          { "key": "addEventListener", "val": "推荐。JS 中绑定，可移除、可多监听、不受 CSP 内联限制", "syn": "el.addEventListener('click', fn)" },
+          { "key": "内联 on* 属性", "val": "属性值即函数体，耦合结构，受 CSP script-src 约束", "syn": "onclick=\"fn()\"" }
+        ]
+      },
+      {
+        "key": "节点生成通道",
+        "val": "动态创建大量同构节点时的两种思路。",
+        "options": [
+          { "key": "<template> + cloneNode", "val": "推荐。骨架写在 HTML 中，clone 后填充，天然防注入", "syn": "tpl.content.cloneNode(true)" },
+          { "key": "innerHTML 字符串拼接", "val": "需对插入内容做转义，否则有 XSS 风险", "syn": "el.innerHTML = '<li>' + name + '</li>'" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "与后端（PHP / Node）的表单提交契约",
+    "desc": "HTML 表单是浏览器与后端之间最古老也最稳定的接口。<form> 的 action / method / enctype 与控件的 name 共同定义了请求的形状。",
+    "syn": "<form action=\"/api/login\" method=\"post\" enctype=\"multipart/form-data\">\n  <input name=\"user\" required>\n  <input type=\"hidden\" name=\"csrf\" value=\"...\">\n  <input type=\"file\" name=\"avatar\">\n  <button type=\"submit\">提交</button>\n</form>",
+    "use": "method 决定数据放在 URL 查询串还是请求体：查询类用 get，写操作与敏感数据用 post。含文件上传必须用 post + multipart/form-data。字段名由控件的 name 决定，没有 name 的控件不参与提交。CSRF token 用隐藏域承载。前端异步提交时，用 JS 监听 submit 事件并 preventDefault，再自行发起 fetch。",
+    "parse": "点击 type=\"submit\" 的按钮触发表单提交，浏览器按 enctype 编码所有「有 name 且未被禁用」的成功控件，然后按 method 与 action 发起导航。GET 会把数据拼进 URL，有长度限制且暴露在历史记录与日志中；POST 放在请求体。enctype 仅在 POST 下有效：application/x-www-form-urlencoded 为默认，multipart/form-data 用于文件，text/plain 仅调试。后端如何读取这些数据（PHP 的 $_POST、Node 的 body 解析）属于各自知识库，此处只约定浏览器发出去的形状。控件属性详见「表单控件」分类。",
+    "props": [
+      {
+        "key": "请求形状三件套",
+        "val": "决定浏览器把数据发到哪里、怎么发。",
+        "options": [
+          { "key": "action", "val": "提交目标 URL，缺省为当前页面", "syn": "action=\"/api/login\"" },
+          { "key": "method", "val": "get 拼到 URL；post 放请求体；dialog 提交给父 dialog", "syn": "method=\"post\"" },
+          { "key": "enctype", "val": "仅 post 有效，含文件时必须 multipart/form-data", "syn": "enctype=\"multipart/form-data\"" }
+        ]
+      },
+      {
+        "key": "控件如何变成键值对",
+        "val": "决定请求里出现哪些字段。",
+        "options": [
+          { "key": "name", "val": "字段名，决定后端收到的键；无 name 的控件不提交", "syn": "name=\"user\"" },
+          { "key": "value", "val": "提交的值；checkbox / radio 未选中则不提交", "syn": "value=\"1\"" },
+          { "key": "disabled", "val": "禁用控件不参与提交；readonly 仍会提交", "syn": "disabled" }
+        ]
+      },
+      {
+        "key": "与 JS 的衔接",
+        "val": "渐进增强与异步提交的边界。",
+        "options": [
+          { "key": "submit 事件", "val": "可在提交前校验或拦截，preventDefault 后自行 fetch", "syn": "form.addEventListener('submit', e => { e.preventDefault(); ... })" },
+          { "key": "FormData", "val": "把表单整体序列化，直接作为 fetch 的 body", "syn": "new FormData(form)" },
+          { "key": "reportValidity()", "val": "触发浏览器原生校验 UI，返回是否通过", "syn": "form.reportValidity()" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "与服务端模板 / SSR 的契约 · 首屏结构与注水",
+    "desc": "PHP、Node 模板引擎、SSR 框架最终都输出 HTML。要让「服务端渲染的 HTML」与「客户端接管的 JS」正确衔接，需要约定结构、状态与资源顺序。",
+    "syn": "<html lang=\"zh-CN\" data-theme=\"light\">\n  <head>\n    <link rel=\"canonical\" href=\"https://a.com/\">\n    <link rel=\"preload\" as=\"style\" href=\"app.css\">\n  </head>\n  <body>\n    <div id=\"app\"><!-- 服务端输出的首屏 HTML --></div>\n    <script>window.__STATE__ = {...};</script>\n    <script src=\"app.js\" defer></script>\n  </body>\n</html>",
+    "use": "首屏内容由服务端输出，客户端脚本只做接管（注水）。约定三件事：根节点 id 固定、初始状态随 HTML 下发、脚本在 DOM 之后加载。这样即使 JS 失败，页面仍有可读内容（渐进增强）。",
+    "parse": "注水的本质是客户端复用服务端已生成的 DOM，而不是重新渲染。因此服务端与客户端首次渲染的输出必须一致，否则会出现结构不匹配导致的闪烁或报错。初始状态常以 window.__STATE__ 形式内联下发，需注意转义（< 转义为 \\u003c），否则可能提前闭合 script 标签。资源顺序上，CSS 放在 head 尽早阻塞渲染以避免 FOUC，脚本用 defer 放在 body 末尾或 head 中。SEO 方面，<title>、<meta name=\"description\">、<link rel=\"canonical\"> 必须由服务端输出，爬虫不执行 JS。",
+    "props": [
+      {
+        "key": "首屏结构约定",
+        "val": "服务端与客户端共享的锚点。",
+        "options": [
+          { "key": "根节点 id", "val": "固定 id 供客户端定位接管范围", "syn": "<div id=\"app\">" },
+          { "key": "结构一致性", "val": "首次渲染输出必须与服务端一致，否则注水报错", "syn": "SSR 与 CSR 同源组件" },
+          { "key": "渐进增强", "val": "JS 失败时页面仍有可读内容", "syn": "服务端输出完整 HTML" }
+        ]
+      },
+      {
+        "key": "状态与数据下发",
+        "val": "把初始数据安全地交给客户端。",
+        "options": [
+          { "key": "内联状态", "val": "window.__STATE__ 或 JSON script 块，需转义 <", "syn": "<script>window.__STATE__ = {...}</script>" },
+          { "key": "application/ld+json", "val": "结构化数据，供搜索引擎读取", "syn": "type=\"application/ld+json\"" },
+          { "key": "data-* 属性", "val": "小量静态配置，随元素下发", "syn": "data-locale=\"zh-CN\"" }
+        ]
+      },
+      {
+        "key": "资源顺序与 SEO",
+        "val": "模板输出时必须保证的顺序。",
+        "options": [
+          { "key": "CSS 在 head", "val": "尽早阻塞渲染，避免无样式闪烁（FOUC）", "syn": "<link rel=\"stylesheet\" href=\"app.css\">" },
+          { "key": "脚本 defer", "val": "不阻塞解析，按顺序在 DOM 完成后执行", "syn": "<script src=\"app.js\" defer></script>" },
+          { "key": "SEO 元信息", "val": "title / description / canonical 必须服务端输出，爬虫不执行 JS", "syn": "<link rel=\"canonical\" href=\"https://a.com/\">" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "与安全 / 网络层的契约 · CSP、SRI、沙箱与资源提示",
+    "desc": "HTML 是安全策略的落点之一：CSP 可通过 meta 声明、CDN 资源可加 SRI 校验、iframe 可加沙箱、资源可提前提示。这些能力都有明确的边界与前置条件。",
+    "syn": "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'\">\n<script src=\"https://cdn.a.com/lib.js\" integrity=\"sha384-...\" crossorigin=\"anonymous\"></script>\n<link rel=\"preconnect\" href=\"https://cdn.a.com\">\n<iframe src=\"https://b.com\" sandbox=\"allow-scripts\"></iframe>",
+    "use": "CSP 应优先通过 HTTP 响应头下发，meta 只是无法改服务端头时的降级手段，且不支持 frame-ancestors 等指令。跨域脚本 / 样式使用 SRI 时，必须同时设置 crossorigin=\"anonymous\"，且 CDN 需返回 CORS 头，否则校验不生效。第三方 iframe 默认应加 sandbox 并按需放行能力。资源提示（preconnect / prefetch / preload）是性能优化，不是安全措施。",
+    "parse": "meta http-equiv 的 CSP 只在文档解析到该标签后生效，因此无法约束此前已加载的资源，且部分指令（frame-ancestors、report-uri）在 meta 中无效或被忽略。SRI 在资源获取后、执行前比对哈希，不匹配则拒绝执行；跨域资源还需通过 CORS 检查。sandbox 默认为空字符串即最严格模式，禁用脚本、表单、弹窗、同源等能力，需逐项放行。完整的 CSP 指令体系与 SRI 细节见「安全策略（CSP / SRI）」分类。",
+    "props": [
+      {
+        "key": "CSP 的下发方式",
+        "val": "两种声明位置的能力差异。",
+        "options": [
+          { "key": "HTTP 响应头", "val": "推荐。全量指令可用，作用于整个响应", "syn": "Content-Security-Policy: default-src 'self'" },
+          { "key": "meta http-equiv", "val": "降级。解析到该标签后生效，不支持 frame-ancestors / report-uri", "syn": "<meta http-equiv=\"Content-Security-Policy\" content=\"...\">" }
+        ]
+      },
+      {
+        "key": "SRI 的前置条件",
+        "val": "让完整性校验真正生效的两个条件。",
+        "options": [
+          { "key": "integrity", "val": "sha256 / 384 / 512 的 base64 哈希，可写多个以容错", "syn": "integrity=\"sha384-...\"" },
+          { "key": "crossorigin", "val": "跨域资源必须设为 anonymous，CDN 需返回 CORS 头", "syn": "crossorigin=\"anonymous\"" }
+        ]
+      },
+      {
+        "key": "沙箱与资源提示",
+        "val": "嵌入第三方与提前建连的两类属性。",
+        "options": [
+          { "key": "sandbox", "val": "默认全禁，按需放行 allow-scripts / allow-forms 等", "syn": "sandbox=\"allow-scripts\"" },
+          { "key": "preconnect", "val": "提前完成 DNS/TCP/TLS，降低第三方资源首包延迟", "syn": "<link rel=\"preconnect\" href=\"https://cdn.a.com\">" },
+          { "key": "preload", "val": "提前加载当前页即将用到的资源，需配合 as 声明类型", "syn": "<link rel=\"preload\" as=\"font\" href=\"a.woff2\" crossorigin>" }
+        ]
+      }
+    ]
+  }
+]

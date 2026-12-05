@@ -1,84 +1,249 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
  <head>
-  <meta charset="utf-8">
-  <base href="/">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="cache-control" content="no-cache">
-  <title>衡鹰工作室</title>
+  <title>数学公式与定理速查大全</title>
+  <style>
+  :root{ --bg:#0e1120; --card1:#1b2040; --card2:#161a33; --line:#2a3159; --text:#e8ecff; --muted:#8f99c0; --c:#4f7dfb; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{ font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); padding:20px; padding-bottom:60px; line-height:1.6; }
+  header{text-align:center; margin-bottom:20px;}
+  header h1{font-size:24px; font-weight:800; color:var(--c);}
+  header p{font-size:12.5px; color:var(--muted); margin-top:6px;}
   
-  <!-- 浏览器不支持或关闭 JavaScript -->
-  <noscript>
-   您的浏览器不能执行 JavaScript 语言，页面无法正常显示。
-  </noscript>
+  .search-box{max-width:600px; margin:0 auto 20px; position:relative;}
+  .search-box input{ width:100%; padding:12px 16px 12px 40px; border-radius:11px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--text); outline:none; }
+  .search-box::before{ content:"🔍"; position:absolute; left:14px; top:50%; transform:translateY(-50%); }
+  
+  .cat-bar{ max-width:1280px; margin:0 auto 18px; display:flex; flex-wrap:wrap; gap:8px; }
+  .cat-btn{ font-family:inherit; font-size:12.5px; cursor:pointer; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--muted); transition:.15s; }
+  .cat-btn b{font-weight:700; opacity:.65; margin-left:2px;}
+  .cat-btn:hover{color:var(--text); border-color:var(--c);}
+  .cat-btn.active{ background:var(--c); border-color:var(--c); color:#04141a; font-weight:800; }
+  .cat-btn.active b{opacity:.85;}
+  
+  .cards{ max-width:1280px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:18px; }
+  
+  .card{ 
+	background:linear-gradient(180deg,var(--card1),var(--card2)); 
+	border:1px solid var(--line); 
+	border-radius:14px; 
+	padding:18px; 
+	display:flex; 
+	flex-direction:column; 
+	gap:11px; 
+	position:relative; 
+	overflow:hidden; 
+	min-width:0; 
+	content-visibility: auto;
+	contain-intrinsic-size: 0 200px;
+  }
+  
+  .card::before{ content:""; position:absolute; left:0;right:0;top:0; height:3px; background:var(--c); }
+  .cat-badge{ position:absolute; top:12px; right:14px; font-size:10.5px; letter-spacing:.3px; color:var(--c); background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:999px; padding:1px 8px; max-width:52%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .card h3{font-size:15.5px; color:#fff; padding-right:70px;}
+  .desc{font-size:13.5px; color:#c8cff0;}
+  .f{display:flex; gap:8px; font-size:13px; align-items:flex-start;}
+  .f .k{ font-size:11.5px; color:var(--muted); background:rgba(255,255,255,.06); border-radius:6px; padding:2px 7px; margin-top:2px; white-space:nowrap; flex:0 0 auto; }
+  .f .v{flex:1; color:#b9c2e8; min-width:0; word-break:break-word;}
+  
+  /* 数学公式代码块风格 */
+  .code{ display:block; font-family:"Courier New", Courier, monospace, sans-serif; font-size:13.5px; background:#0b0e1f; border:1px solid #232a4d; border-radius:8px; padding:12px; color:#9dffc8; white-space:pre-wrap; width:100%; word-break:break-all; text-align:center; letter-spacing:0.5px;}
+  
+  .props-box{ background:rgba(0,0,0,0.2); border-radius:8px; padding:12px; border:1px dashed var(--line); min-width:0; }
+  .props-title{ font-size:12px; color:var(--c); margin-bottom:10px; font-weight:bold; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:5px; }
+  .prop-item{margin-bottom:14px; min-width:0;}
+  .prop-item:last-child{margin-bottom:0;}
+  .prop-head{ display:flex; flex-wrap:wrap; gap:8px; font-size:12.5px; margin-bottom:6px; line-height:1.5; min-width:0; }
+  .prop-key{ font-family:monospace; color:#9dffc8; background:rgba(255,255,255,0.1); padding:0 6px; border-radius:4px; flex:0 1 auto; max-width:100%; word-break:break-word; }
+  .prop-val{ flex:1 1 180px; color:#b9c2e8; min-width:0; word-break:break-word; }
+  .prop-code{ display:block; font-family:monospace; font-size:12px; background:#0b0e1f; border:1px solid #232a4d; border-radius:6px; padding:4px 8px; color:#e5c209; white-space:pre-wrap; word-break:break-all; margin-top:4px; }
+  .options-box{ margin-top:6px; padding-left:10px; border-left:2px solid var(--line); display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .option-item{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:6px; min-width:0; }
+  .opt-key{ font-family:monospace; font-size:11.5px; color:#ff9f43; font-weight:bold; flex:0 1 auto; max-width:100%; word-break:break-word; }
+  .opt-val{ font-size:12px; color:var(--muted); flex:1 1 120px; min-width:0; word-break:break-word; }
+  .opt-code{ font-family:monospace; font-size:11px; color:#9dffc8; background:rgba(255,255,255,0.03); padding:1px 4px; border-radius:3px; white-space:pre-wrap; word-break:break-all; max-width:100%; flex:0 1 auto; }
+  .empty{text-align:center; padding:40px; color:var(--muted); grid-column:1/-1;}
+  .error-box{ background: rgba(255,0,0,0.1); border: 1px solid red; color: #ff6b6b; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-family: monospace; }
+</style>
  </head>
- 
- 
- 
- <body style="text-align: center;">
-  
-  
-  
-  <script type="text/javascript">
-	 if (!('blocking' in document.createElement('link'))) {
-	 // 轻提示：建议升级浏览器以获得最佳体验
-	 const banner = document.createElement('div');
-	 banner.textContent = '检测到您的浏览器版本较旧，部分功能可能受限。建议使用 谷歌Chrome ， 微软Edge ， 百度Baidu ， QQ浏览器 ， 360浏览器 等浏览器 或更新系统。';
-	 banner.style.cssText = 'background:#ffc107;color:#333;text-align:center;padding:8px;';
-	 document.body.prepend(banner);
-	}
-  </script>
-  
-  
-  
-  <header>数学</header>
-  <main>
-   <section>
-	<table>
-	 <colgroup>          <!-- 控制列宽/列样式，不产生内容 -->
-	  <col span="1" style="width: 80px;">
-	  <col span="3">
-	 </colgroup>
-	 
-	 <caption>数学知识</caption>
-	 
-	 <!-- 表头行 -->
-	 <thead>
-	  <tr>
-	   <th>索引</th>
-	   <th>分类</th>
-	   <th>标签</th>
-	   <th>内容</th>
-	  </tr>
-	  
-	  <tr>
-	   <td>小学数学</td>
-	   <td>初中数学</td>
-	   <td>高中数学</td>
-	   <td>大学数学</td>
-	  </tr>
-	 </tbody>
-	 
-	 <!-- 数据行，可多个 -->
-	 <tbody>
-	  <tr>
-	   <td>加法</td>
-	  </tr>
-	 </tbody>
-	 
-	 <!-- 汇总行 -->
-	 <tfoot>
-	  <tr>
-	   <td colspan="4">备注</td>
-	  </tr>
-	 </tfoot>
-	 
-	</table>
-   </section>
+ <body>
+  <header>
+   <h1>数学公式与定理速查大全</h1>
+   <p>代数 · 三角函数 · 几何向量 · 数列 · 统计与复数</p>
+  </header>
+  <div class="search-box">
+   <input type="text" id="search" placeholder="搜索公式、定理名称或解析..." autocomplete="off">
+  </div>
+  <div class="cat-bar" id="catBar"></div>
+  <main class="cards" id="grid">
+   <div class="empty">正在加载数据...</div>
   </main>
+  <script>
+const grid     = document.getElementById("grid");
+const searchEl = document.getElementById("search");
+const catBar   = document.getElementById("catBar");
+
+const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+let DATA = [];
+let activeCat = "";
+
+const BATCH_SIZE = 30; 
+let currentList = [];
+let renderedCount = 0;
+let isLoadingMore = false;
+
+function cardHTML(item) {
+  let propsHTML = '';
+  if (item.props && item.props.length > 0) {
+	propsHTML = '<div class="props-box"><div class="props-title">进阶说明与分类讨论</div>' +
+	  item.props.map(p => {
+		let optionsHTML = '';
+		if (p.options && p.options.length > 0) {
+		  optionsHTML = '<div class="options-box">' +
+			p.options.map(opt => ('<div class="option-item"><span class="opt-key">' + esc(opt.key) + '</span><span class="opt-val">' + esc(opt.val) + '</span>' + (opt.syn ? '<code class="opt-code">' + esc(opt.syn) + '</code>' : '') + '</div>')).join('') +
+		  '</div>';
+		}
+		return '<div class="prop-item"><div class="prop-head"><span class="prop-key">' + esc(p.key) + '</span><span class="prop-val">' + esc(p.val) + '</span></div>' + (p.syn ? '<code class="prop-code">' + esc(p.syn) + '</code>' : '') + optionsHTML + '</div>';
+	  }).join('') + '</div>';
+  }
+
+  const badge = item.__catName ? '<span class="cat-badge">' + esc(item.__catName) + '</span>' : '';
+
+  return '<article class="card">' + badge + 
+	'<h3>' + esc(item.name) + '</h3>' +
+	'<p class="desc">' + esc(item.desc) + '</p>' +
+	(item.syn ? '<div class="f"><span class="k">公式/定理</span><div class="v"><code class="code">' + esc(item.syn) + '</code></div></div>' : '') +
+	(item.use ? '<div class="f"><span class="k">应用场景</span><div class="v">' + esc(item.use) + '</div></div>' : '') +
+	propsHTML +
+	(item.parse ? '<div class="f"><span class="k">解析/注意</span><div class="v">' + esc(item.parse) + '</div></div>' : '') +
+  '</article>';
+}
+
+function appendCards() {
+  if (isLoadingMore || renderedCount >= currentList.length) return;
+  isLoadingMore = true;
+
+  const nextBatch = currentList.slice(renderedCount, renderedCount + BATCH_SIZE);
+  const html = nextBatch.map(cardHTML).join("");
   
+  grid.insertAdjacentHTML('beforeend', html);
+  renderedCount += nextBatch.length;
+  isLoadingMore = false;
+
+  requestAnimationFrame(() => {
+	if (document.documentElement.scrollHeight <= window.innerHeight && renderedCount < currentList.length) {
+	  appendCards();
+	}
+  });
+}
+
+function render(resetScroll = false) {
+  const kw = searchEl.value.trim().toLowerCase();
   
+  currentList = DATA.filter(item => {
+	if (activeCat && item.__cat !== activeCat) return false;
+	const propsText = item.props ? item.props.map(p => (p.key || "") + (p.val || "") + (p.syn || "")).join(" ") : "";
+	return !kw || [item.name, item.desc, item.syn, item.use, item.parse, propsText].join(" ").toLowerCase().includes(kw);
+  });
+
+  grid.innerHTML = "";
+  renderedCount = 0;
+
+  if (resetScroll) window.scrollTo(0, 0);
+
+  if (currentList.length === 0) {
+	grid.innerHTML = '<div class="empty">没有找到匹配结果</div>';
+	return;
+  }
+  appendCards();
+}
+
+let ticking = false;
+window.addEventListener("scroll", () => {
+  if (!ticking) {
+	window.requestAnimationFrame(() => {
+	  if (renderedCount < currentList.length && !isLoadingMore) {
+		const scrollBottom = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+		if (scrollBottom < 500) appendCards();
+	  }
+	  ticking = false;
+	});
+	ticking = true;
+  }
+});
+
+function renderCatBar() {
+  const catMap = new Map();
+  DATA.forEach(d => { if (d.__cat) catMap.set(d.__cat, d.__catName || d.__cat); });
   
-  <hr>
+  let html = '<button class="cat-btn' + (activeCat === "" ? " active" : "") + '" data-cat="">全部 <b>' + DATA.length + '</b></button>';
+  catMap.forEach((name, id) => {
+	const count = DATA.filter(d => d.__cat === id).length;
+	html += '<button class="cat-btn' + (activeCat === id ? " active" : "") + '" data-cat="' + esc(id) + '">' + esc(name) + ' <b>' + count + '</b></button>';
+  });
+  
+  catBar.innerHTML = html;
+  catBar.querySelectorAll(".cat-btn").forEach(btn => {
+	btn.addEventListener("click", () => { 
+	  activeCat = btn.dataset.cat; 
+	  renderCatBar(); 
+	  render(true); 
+	});
+  });
+}
+
+let timer = null;
+searchEl.addEventListener("input", () => { 
+  clearTimeout(timer); 
+  timer = setTimeout(() => render(true), 300); 
+});
+
+async function fetchJSON(url) {
+  const res = await fetch(url, { cache: "no-cache" });
+  if (!res.ok) throw new Error(`[HTTP ${res.status}] 找不到文件: ${url}`);
+  return res.json();
+}
+
+async function init() {
+  try {
+	const manifest = await fetchJSON('math_data.json');
+	const cats = Array.isArray(manifest.categories) ? manifest.categories : [];
+	if(cats.length === 0) throw new Error("math_data.json 中 categories 数组为空");
+
+	const results = await Promise.allSettled(cats.map(c => fetchJSON(c.file).then(arr => ({ c, arr }))));
+
+	const buf = [];
+	results.forEach((r, i) => {
+	  const c = cats[i];
+	  if (r.status !== 'fulfilled') throw new Error(`加载分片失败: ${c.file}，请检查路径。`);
+	  
+	  const arr = Array.isArray(r.value.arr) ? r.value.arr : [];
+	  arr.forEach(item => {
+		if (!item || !item.name) return;
+		buf.push({ 
+		  name: item.name, 
+		  desc: item.desc || '', 
+		  syn: item.syn || '', 
+		  use: item.use || '', 
+		  parse: item.parse || '', 
+		  props: item.props || [],
+		  __cat: c.id, 
+		  __catName: c.name 
+		});
+	  });
+	});
+	
+	DATA = buf;
+	renderCatBar();
+	render();
+  } catch (e) {
+	grid.innerHTML = `<div class="error-box"><strong>❌ 数据加载失败</strong><br><br>错误信息：${esc(e.message)}<br><br>👉 请检查 JSON 文件是否合法或路径是否正确（注意必须通过 HTTP 服务器运行，不能直接双击 HTML）。</div>`;
+  }
+}
+
+init();
+</script>
  </body>
 </html>

@@ -1,0 +1,101 @@
+[
+  {
+    "name": "<div> 块级容器",
+    "desc": "通用的块级元素，用于页面布局与内容分组。",
+    "syn": "<div class=\"box\">\n  内容\n</div>",
+    "use": "最常用的布局容器。配合 class 挂载 CSS，通过 id 提供唯一标识；现代布局常与 flex/grid 搭配。",
+    "parse": "块级元素，默认独占一行，宽度撑满父容器，可自由设置宽高与外边距。",
+    "props": [
+      {
+        "key": "class / id / style",
+        "val": "挂载样式与标识（详见“全局属性”分类）。",
+        "syn": "class=\"box card\" id=\"main\""
+      },
+      {
+        "key": "data-*",
+        "val": "自定义数据属性，可通过 dataset 读取。",
+        "syn": "data-index=\"1\""
+      }
+    ]
+  },
+  {
+    "name": "<header> 页眉",
+    "desc": "表示页面或某个区块的头部区域。",
+    "syn": "<header>\n  <h1>站点标题</h1>\n  <nav>导航</nav>\n</header>",
+    "use": "通常包含标题、Logo、导航。一个页面可以有多个 header（如每篇文章内各有一个）。",
+    "parse": "块级语义元素，默认无特殊样式，需自行通过 CSS 布局。",
+    "props": []
+  },
+  {
+    "name": "<nav> 导航",
+    "desc": "表示页面中的主要导航链接区域。",
+    "syn": "<nav>\n  <a href=\"/\">首页</a>\n  <a href=\"/about\">关于</a>\n</nav>",
+    "use": "包裹主要的站内导航或目录。并非所有链接组都需要 nav，只用于主要的导航区块。",
+    "parse": "块级语义元素，屏幕阅读器可据此快速跳转到导航区。",
+    "props": []
+  },
+  {
+    "name": "<main> 主体内容",
+    "desc": "表示文档的主要内容区域。",
+    "syn": "<main>\n  <article>正文</article>\n</main>",
+    "use": "每个页面只应有一个 main，且不应包含在 header/footer/nav/aside 内部。",
+    "parse": "块级语义元素，可作为“跳到主内容”无障碍链接的目标。",
+    "props": []
+  },
+  {
+    "name": "<section> 区块",
+    "desc": "表示文档中按主题划分的独立区块。",
+    "syn": "<section>\n  <h2>章节标题</h2>\n  <p>内容</p>\n</section>",
+    "use": "通常应包含一个标题（h2~h6）。若只是为了套样式，请用 div。",
+    "parse": "块级语义元素，会出现在文档大纲中。",
+    "props": []
+  },
+  {
+    "name": "<article> 独立文章",
+    "desc": "表示可独立分发或复用的完整内容单元。",
+    "syn": "<article>\n  <h2>文章标题</h2>\n  <p>正文...</p>\n</article>",
+    "use": "适用于博客文章、新闻、论坛帖子、商品卡片等能脱离上下文单独存在的内容。",
+    "parse": "块级语义元素，内部可嵌套 header/footer，article 之间也可嵌套（如评论）。",
+    "props": []
+  },
+  {
+    "name": "<aside> 侧边栏",
+    "desc": "表示与主内容相关但可独立存在的旁支内容。",
+    "syn": "<aside>\n  <h3>相关推荐</h3>\n</aside>",
+    "use": "用于侧边栏、广告位、作者简介、相关链接等辅助信息。",
+    "parse": "块级语义元素，不影响主内容阅读顺序。",
+    "props": []
+  },
+  {
+    "name": "<footer> 页脚",
+    "desc": "表示页面或区块的底部信息区域。",
+    "syn": "<footer>\n  <p>© 2024 衡鹰工作室</p>\n</footer>",
+    "use": "通常包含版权、联系方式、备案号、相关链接等。",
+    "parse": "块级语义元素，可出现在页面底部，也可出现在 article/section 内部。",
+    "props": []
+  },
+  {
+    "name": "<figure> / <figcaption> 图文组合",
+    "desc": "将插图、代码、图表等自包含内容与其说明文字组合在一起。",
+    "syn": "<figure>\n  <img src=\"a.png\" alt=\"示意图\">\n  <figcaption>图 1：架构示意</figcaption>\n</figure>",
+    "use": "figcaption 必须是 figure 的第一个或最后一个子元素，用于为内容添加标题说明。",
+    "parse": "figure 默认带有左右外边距，可用 CSS 重置。移除 figure 不影响文档主流程。",
+    "props": []
+  },
+  {
+    "name": "<hgroup> 标题组",
+    "desc": "将主标题与其副标题、标语组合为一个语义整体。",
+    "syn": "<hgroup>\n  <h1>HTML 标签使用大全</h1>\n  <p>网页语言速查手册</p>\n</hgroup>",
+    "use": "适合“主标题 + 副标题”的配对场景，让大纲只识别主标题，副标题不参与文档大纲。",
+    "parse": "块级元素，通常包含一个 h1~h6 与一个或多个 p。浏览器无特殊默认样式。",
+    "props": []
+  },
+  {
+    "name": "<search> 搜索区域",
+    "desc": "表示页面中与搜索相关的一组内容（表单、结果等）的语义容器。",
+    "syn": "<search>\n  <form>\n    <input type=\"search\" name=\"q\">\n  </form>\n</search>",
+    "use": "较新的语义元素，用于包裹搜索区域，为辅助技术提供更明确的地标信息。建议同时提供 role=\"search\" 兜底。",
+    "parse": "块级元素，默认无特殊样式，等同于一个 div，但语义更明确。",
+    "props": []
+  }
+]

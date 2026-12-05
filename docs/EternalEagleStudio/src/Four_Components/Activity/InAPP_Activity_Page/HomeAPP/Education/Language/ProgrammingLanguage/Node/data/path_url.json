@@ -1,0 +1,18 @@
+[
+  {
+    "name": "path.join / resolve 路径处理",
+    "desc": "用于拼接、解析和格式化文件路径。",
+    "syn": "const path = require('path');\n\npath.join(__dirname, 'public', 'app.css');\npath.resolve('./a', '../b');",
+    "use": "跨平台处理文件路径的必备方法，防止手动拼接斜杠导致的 Windows/Mac 兼容问题。",
+    "parse": "path.join() 仅拼接并规范化路径（处理了多余的 / 和 ..）；path.resolve() 会从右向左解析直到构造出绝对路径（如果没有绝对路径，就用 process.cwd()）。",
+    "props": []
+  },
+  {
+    "name": "URL 与 URLSearchParams",
+    "desc": "解析 URL 字符串与查询参数。",
+    "syn": "const { URL } = require('url');\nconst myUrl = new URL('https://a.com/path?id=1');\nconsole.log(myUrl.searchParams.get('id')); // '1'",
+    "use": "处理请求链接、解析前端传来的 Query String、动态构造 URL。",
+    "parse": "URL 是全局对象（类似于浏览器端的 URL）。searchParams 提供了 get, set, append, has 等便捷方法，优于手动用正则或 split 解析。",
+    "props": []
+  }
+]

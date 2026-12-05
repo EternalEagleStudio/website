@@ -1,0 +1,49 @@
+[
+  {
+    "name": "CSS 锚点定位 (Anchor Positioning)",
+    "desc": "让一个元素（浮层）直接相对于另一个元素（锚点）定位，无需 JavaScript 计算坐标。",
+    "syn": ".trigger {\n  anchor-name: --my-anchor;\n}\n.tooltip {\n  position: absolute;\n  position-anchor: --my-anchor;\n  top: anchor(bottom);\n  left: anchor(center);\n}",
+    "use": "Tooltip、下拉菜单、Popover 等需要“附着”在触发元素旁边的浮层场景，替代 Floating UI / Popper.js 的多数用例。",
+    "parse": "Baseline 新近可用（2026-01-13 起），浏览器版本：Chromium 125+、Safari 26+、Firefox 147+。核心属性包括 anchor-name、position-anchor、anchor() 函数和 position-area；position-anchor 的完整语法于 2026-09 跟进。需注意这是“新近可用”而非“广泛可用”，旧版本浏览器仍需要 @supports (anchor-name: --a) 特性检测 + 回退方案。",
+    "props": [
+      {
+        "key": "核心属性与函数",
+        "val": "建立锚点关联并声明偏移规则。",
+        "options": [
+          { "key": "anchor-name", "val": "在锚点元素上声明一个锚点名称，供浮层引用。", "syn": ".trigger { anchor-name: --my-anchor; }" },
+          { "key": "position-anchor", "val": "在浮层元素上指定要关联的锚点名称。", "syn": ".tooltip { position-anchor: --my-anchor; }" },
+          { "key": "anchor()", "val": "返回锚点某条边的长度值，用于 inset 属性。", "syn": "top: anchor(bottom);" },
+          { "key": "position-area", "val": "以网格区域的方式声明浮层相对于锚点的位置。", "syn": "position-area: bottom span-left;" }
+        ]
+      },
+      {
+        "key": "回退与检测",
+        "val": "锚点定位是增强能力，不应成为功能依赖。",
+        "syn": "@supports (anchor-name: --a) { ... }"
+      }
+    ]
+  },
+  {
+    "name": "子网格 (subgrid)",
+    "desc": "让子网格继承父网格的轨道尺寸，使嵌套网格中的元素能够跨父子层级对齐。",
+    "syn": ".parent {\n  display: grid;\n  grid-template-columns: 1fr 2fr;\n}\n.child {\n  display: grid;\n  grid-template-columns: subgrid;\n  grid-column: 1 / -1;\n}",
+    "use": "卡片内部内容与外部网格列对齐、表单标签与输入框跨行对齐、列表项中多个子元素需要共享父级轨道时使用。",
+    "parse": "Baseline 广泛可用（2023-09-15 起）。子网格元素本身仍然是一个独立的网格容器，但其轨道尺寸从父网格继承。grid-template-columns: subgrid 和 grid-template-rows: subgrid 可以分别或同时使用。",
+    "props": [
+      {
+        "key": "声明方式",
+        "val": "在子元素上使用 subgrid 关键字替代显式轨道定义。",
+        "options": [
+          { "key": "列继承", "val": "继承父网格的列轨道。", "syn": "grid-template-columns: subgrid;" },
+          { "key": "行继承", "val": "继承父网格的行轨道。", "syn": "grid-template-rows: subgrid;" },
+          { "key": "双向继承", "val": "同时继承行列轨道。", "syn": "grid-template: subgrid / subgrid;" }
+        ]
+      },
+      {
+        "key": "跨列要求",
+        "val": "子网格通常需要显式跨越多列，才能有意义地继承轨道。",
+        "syn": "grid-column: 1 / -1;"
+      }
+    ]
+  }
+]

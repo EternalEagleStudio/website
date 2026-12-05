@@ -1,0 +1,90 @@
+@charset "UTF-8";
+/* 注释在前 */
+
+
+
+
+/* 权重 */
+@layer ninth,eighth,seventh,sixth,fifth,fourth,third,second,first;
+
+
+
+/* 导入 */
+/* 导入声明 */
+@import url('声明.css') layer(first);
+
+
+
+
+/** 
+   定义全局样式
+   全局跟着值域
+**/
+
+
+
+
+/* 1. 重置全局为默认样式，确保不同浏览器表现一致 */
+* {
+  margin: 0;
+  padding: 0;
+  
+  box-sizing: border-box;
+}
+
+
+
+
+/* 定义键值 */
+:root{
+	--背景色 : rgb(255, 255, 255);
+	color-scheme: light dark;
+  }
+
+
+
+
+/* 设计页面的样式 */
+html,body {
+  height: 100%;   /* 视口高度的 100%，同样随窗口变化 */
+  width: 100%;
+  
+  display: var(--显示方式, flex);
+  flex-direction: var(--主轴方向, column);
+  justify-content: var(--主轴对齐, center);
+  align-items: var(--交叉轴对齐, center);
+  flex-wrap: var(--换行方式, wrap);
+  
+  background: var(--背景色, rgb(255, 255, 255));
+  
+  visibility: var(--可见性, visible);
+  
+  text-align: var(--文本对齐, center);
+}
+
+
+
+
+/** 
+ 	 2. 若系统处于深色状态下 
+ 	 或用户手动设置为深色
+**/
+@media (prefers-color-scheme: dark) {
+  :root {
+	  --背景色 : rgb(18, 18, 18);
+  }
+}
+
+
+
+/* 数据 */
+:root[data-theme="light"]{
+	--背景色 : rgb(255, 255, 255);
+	color-scheme: light;
+	transition: all 0.3s ease;
+}
+
+:root[data-theme="dark"]{
+	--背景色 : rgb(18, 18, 18);
+	color-scheme: dark;
+}

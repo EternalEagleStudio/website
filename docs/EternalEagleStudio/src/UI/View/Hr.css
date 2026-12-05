@@ -1,0 +1,16 @@
+@charset "UTF-8";
+/* 注释在前 */
+
+
+
+
+/* 声明 */
+@property --水平分隔线 {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+
+hr{
+  width: var(--水平分隔线, 100%);
+}

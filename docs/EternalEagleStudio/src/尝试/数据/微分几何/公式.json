@@ -1,0 +1,28 @@
+[
+  {
+    "id": "form-53-01",
+    "标题": "测地线方程 (Geodesic Equation)",
+    "公式": "\\frac{\\mathrm{d}^2 x^\\mu}{\\mathrm{d}t^2} + \\Gamma^\\mu_{\\alpha\\beta} \\frac{\\mathrm{d}x^\\alpha}{\\mathrm{d}t} \\frac{\\mathrm{d}x^\\beta}{\\mathrm{d}t} = 0",
+    "简要说明": "描述弯曲空间中不受外力时的自由运动轨迹（如行星绕日）。",
+    "标签": ["微分几何", "变分法"],
+    "子类": "53C",
+    "msc三级": "53C22",
+    "iso章节": "10 Operations",
+    "课程阶段": "微分几何 / 广义相对论 (大三)",
+    "先修": ["sym-53-01"],
+    "详情": "在地球表面，测地线是大圆。在广义相对论中，引力不再是一种“力”，而是时空弯曲的表现。天体在时空中沿测地线运动，这就是引力的本质。"
+  },
+  {
+    "id": "form-53-02",
+    "标题": "黎曼曲率张量 (Riemann Curvature Tensor)",
+    "公式": "R^\\rho_{\\sigma\\mu\\nu} = \\partial_\\mu \\Gamma^\\rho_{\\nu\\sigma} - \\partial_\\nu \\Gamma^\\rho_{\\mu\\sigma} + \\Gamma^\\rho_{\\mu\\lambda}\\Gamma^\\lambda_{\\nu\\sigma} - \\Gamma^\\rho_{\\nu\\lambda}\\Gamma^\\lambda_{\\mu\\sigma}",
+    "简要说明": "描述流形弯曲程度的终极张量，刻画了向不同方向移动的向量之差。",
+    "标签": ["微分几何", "广义相对论"],
+    "子类": "53C",
+    "msc三级": "53C21",
+    "iso章节": "18 Scalars, vectors and tensors",
+    "课程阶段": "微分几何 / 广义相对论 (研究生)",
+    "先修": ["form-53-01"],
+    "详情": "黎曼曲率张量是广义相对论的核心。如果你把一个向量沿着一个无穷小平行四边形平移一圈，它回来时不会再指向原来的方向，这个偏差就是由黎曼张量决定的。它是空间本身存在“引力”的根本原因。"
+  }
+]

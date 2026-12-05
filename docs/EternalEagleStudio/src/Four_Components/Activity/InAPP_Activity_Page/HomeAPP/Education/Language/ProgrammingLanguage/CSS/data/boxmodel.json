@@ -1,0 +1,71 @@
+[
+  {
+    "name": "box-sizing 盒模型",
+    "desc": "定义如何计算元素的宽度和高度。",
+    "syn": "*, *::before, *::after {\n  box-sizing: border-box;\n}",
+    "use": "现代前端开发几乎都会全局设置为 border-box，这样 padding 和 border 就不会撑大设定的 width。",
+    "parse": "默认值为 content-box（内容盒）。border-box 会让 width 包含 padding 和 border。",
+    "props": [
+      {
+        "key": "取值",
+        "val": "计算宽高的基准：",
+        "options": [
+          { "key": "content-box", "val": "默认值，width 仅包含内容区", "syn": "box-sizing: content-box;" },
+          { "key": "border-box", "val": "推荐值，width 包含 padding 和 border", "syn": "box-sizing: border-box;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "margin / padding 内外边距",
+    "desc": "控制元素边框外侧（margin）和内侧（padding）的空白区域。",
+    "syn": ".box {\n  margin: 10px auto;\n  padding: 20px;\n}",
+    "use": "margin 用于拉开兄弟元素间距或居中（auto）；padding 用于增加内容与边框的距离。",
+    "parse": "margin 会发生外边距塌陷（合并）；padding 不会。百分比数值均参照父元素的宽度计算。",
+    "props": [
+      {
+        "key": "简写语法",
+        "val": "四个方向的缩写规则，顺时针方向：上、右、下、左。",
+        "syn": "margin: 10px 20px 30px 40px;",
+        "options": [
+          { "key": "1个值", "val": "上下左右均相同", "syn": "padding: 10px;" },
+          { "key": "2个值", "val": "上下 / 左右", "syn": "padding: 10px 20px;" },
+          { "key": "3个值", "val": "上 / 左右 / 下", "syn": "padding: 10px 20px 30px;" },
+          { "key": "4个值", "val": "上 / 右 / 下 / 左", "syn": "padding: 10px 20px 30px 40px;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "width / height 尺寸限制",
+    "desc": "设置元素的宽度和高度，以及限制最大/最小值。",
+    "syn": ".box {\n  width: 100%;\n  max-width: 1200px;\n  min-height: 100vh;\n}",
+    "use": "常用于响应式容器（如最大宽度居中）、铺满屏幕（min-height: 100vh）等场景。",
+    "parse": "对于行内元素（inline），设置 width 和 height 通常无效，需改为 inline-block 或 block。",
+    "props": [
+      {
+        "key": "尺寸单位",
+        "val": "常用单位包括 px、%、vw/vh、em/rem 等。",
+        "syn": "width: 50vw;"
+      }
+    ]
+  },
+  {
+    "name": "border / border-radius 边框与圆角",
+    "desc": "设置元素的边框样式、粗细、颜色以及圆角。",
+    "syn": ".btn {\n  border: 1px solid #3b82f6;\n  border-radius: 8px;\n}",
+    "use": "实现按钮描边、卡片边框、圆形头像（border-radius: 50%）。",
+    "parse": "border 简写顺序：宽度 样式 颜色。border-radius 可以设置四个角不同的半径（斜杠分隔水平和垂直半径）。",
+    "props": [
+      {
+        "key": "常用样式",
+        "val": "边框的线型。",
+        "options": [
+          { "key": "solid", "val": "实线", "syn": "border-style: solid;" },
+          { "key": "dashed", "val": "虚线", "syn": "border-style: dashed;" },
+          { "key": "none", "val": "无边框", "syn": "border: none;" }
+        ]
+      }
+    ]
+  }
+]

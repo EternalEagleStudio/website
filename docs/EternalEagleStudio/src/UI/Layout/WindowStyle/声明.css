@@ -1,0 +1,60 @@
+@charset "UTF-8";
+/* 注释在前 */
+
+
+
+
+/* 声明 */
+@property --背景色 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(255, 255, 255);
+}
+
+
+
+
+@property --可见性{
+  syntax: "*";
+  inherits: false;
+  initial-value: visible;
+}
+
+
+
+
+@property --显示方式{
+  syntax: "*";
+  inherits: false;
+  initial-value: flex;
+}
+
+@property --主轴方向   {
+  syntax: "*";
+  inherits: false;
+  initial-value: column;
+}
+@property --主轴对齐   {
+  syntax: "*";
+  inherits: false;
+  initial-value: center;
+}
+@property --交叉轴对齐 {
+  syntax: "*";
+  inherits: false;
+  initial-value: center;
+}
+@property --换行方式   { 
+  syntax: "*";
+  inherits: false;
+  initial-value: nowrap;
+}
+
+
+
+
+@property --文本对齐{
+  syntax: "*";
+  inherits: false;
+  initial-value: center;
+}

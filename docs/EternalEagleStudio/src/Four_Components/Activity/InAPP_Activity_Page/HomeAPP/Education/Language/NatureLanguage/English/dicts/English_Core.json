@@ -1,0 +1,97 @@
+{
+  "cat": "affix",
+  "catName": "词根词缀（雅思核心）",
+  "items": [
+    {
+      "name": "高频前缀 · 否定与方向",
+      "desc": "前缀改变词义，不改变词性。掌握前缀可快速判断生词的褒贬与方向。",
+      "syn": "un- / in- / im- / dis- / non-（否定）\npre- / post-（前/后）\nre- / sub- / trans-（再/下/跨越）",
+      "use": "阅读中遇到生词，先看前缀。例如 dis- 通常表否定；pre- 表提前；re- 表重复或后退。",
+      "parse": "in- 在 m, p, b 前同化为 im-（impossible），在 l 前同化为 il-（illegal），在 r 前同化为 ir-（irregular）。",
+      "props": [
+        {
+          "key": "高频否定前缀",
+          "val": "雅思阅读中最常用来设置干扰项的前缀。",
+          "options": [
+            { "key": "un-", "val": "不，非（最通用）", "syn": "unfair, unable" },
+            { "key": "dis-", "val": "否定，相反（常接动词）", "syn": "disagree, discourage" },
+            { "key": "mis-", "val": "错误地", "syn": "misunderstand, mislead" }
+          ]
+        },
+        {
+          "key": "方向与程度前缀",
+          "val": "常与词根组合，构成学术高频词。",
+          "options": [
+            { "key": "pre-", "val": "在……之前", "syn": "predict（预言）, precaution（预防）" },
+            { "key": "re-", "val": "回，再，向后", "syn": "reject（拒绝）, reflect（反射）" },
+            { "key": "trans-", "val": "跨越，转移", "syn": "transport（运输）, transform（变形）" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "黄金词根 · 动作与行为",
+      "desc": "词根决定单词的核心含义。雅思阅读和听力的核心动词多由这些词根衍生。",
+      "syn": "-spect- 看\n-tract- 拉/拽\n-port- 携带/搬运\n-duc-/-duct- 引导",
+      "use": "遇到长难词，拆解词根。比如 inspect（向里看→检查）、respect（往回看→尊重）、prospect（向前看→前景）。",
+      "parse": "这些词根多来自拉丁语。掌握一个词根，连带记住 5-10 个派生词，是应对雅思庞大词汇量的捷径。",
+      "props": [
+        {
+          "key": "-spect- 看",
+          "val": "通过前缀方向判断词义。",
+          "options": [
+            { "key": "expect", "val": "ex(向外)+spect = 向外看 → 期待", "syn": "expectation" },
+            { "key": "suspect", "val": "su(下面)+spect = 从下往上打量 → 怀疑", "syn": "suspicious" },
+            { "key": "perspective", "val": "per(穿透)+spect = 看透 → 视角/观点", "syn": "from my perspective" }
+          ]
+        },
+        {
+          "key": "-tract- / -port- / -duc-",
+          "val": "方向 + 动作。",
+          "options": [
+            { "key": "attract", "val": "at(朝向)+tract = 拉向自己 → 吸引", "syn": "attractive" },
+            { "key": "export", "val": "ex(向外)+port = 运出去 → 出口", "syn": "import (进口)" },
+            { "key": "introduce", "val": "intro(向内)+duce = 引进来 → 介绍/引入", "syn": "introduction" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "黄金词根 · 认知与属性",
+      "desc": "描述思维、表达和事物本质的词根，高频出现在雅思大作文中。",
+      "syn": "-dict- 说\n-scrib-/-script- 写\n-cred- 相信\n-fac-/-fect- 做/制造",
+      "use": "例如 predict（提前说→预测）、describe（往下写→描述）、incredible（不可信的→难以置信的）、perfect（完全做透→完美的）。",
+      "parse": "词根变体：-scrib- 和 -script- 是同源（scribe 是动词，script 是名词/分词）。-fac- 和 -fect- 同理。",
+      "props": [
+        {
+          "key": "高频派生词",
+          "val": "学术写作中非常实用的词汇。",
+          "options": [
+            { "key": "contradict", "val": "contra(相反)+dict(说) → 反驳/矛盾", "syn": "contradictory evidence" },
+            { "key": "manuscript", "val": "manu(手)+script(写) → 手稿", "syn": "original manuscript" },
+            { "key": "credible", "val": "cred(相信)+ible(可…的) → 可信的", "syn": "credible source" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "万能后缀 · 词性转换",
+      "desc": "后缀决定词性。雅思写作评分标准中（Lexical Resource），要求考生展示词性转换能力。",
+      "syn": "名词：-tion, -ment, -ity, -ness\n形容词：-able, -ive, -ous, -al\n动词：-ize/-ise, -ify",
+      "use": "例如写作时把 important 替换为 importance（名词）；把 develop 扩展为 development（名词）或 developmental（形容词）。",
+      "parse": "注意拼写变化：以 -e 结尾去 e 加 -tion（create→creation）；辅音字母+y 变 i 加 -ness（happy→happiness）。",
+      "props": [
+        {
+          "key": "核心后缀清单",
+          "val": "",
+          "options": [
+            { "key": "-tion / -sion", "val": "名词后缀，表动作或状态", "syn": "education, decision" },
+            { "key": "-ity", "val": "名词后缀，常接 -able/-ous", "syn": "ability, diversity" },
+            { "key": "-able / -ible", "val": "形容词，表被动可能", "syn": "sustainable, visible" },
+            { "key": "-ize / -ise", "val": "动词后缀，表使……化", "syn": "modernize, globalize" }
+          ]
+        }
+      ]
+    }
+  ]
+}

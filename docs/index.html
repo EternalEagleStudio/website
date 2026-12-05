@@ -1,10 +1,28 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" dir="ltr">
  <head>
+  <!-- 编码 -->
   <meta charset="utf-8">
+  <!-- CSP安全策略 -->
+  <meta http-equiv="Content-Security-Policy" content="
+   default-src 'none';
+   img-src 'self';
+   base-uri 'self';
+   form-action 'self';
+   upgrade-insecure-requests
+  ">
+  
+  <!-- 适配环境 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 机器人策略 -->
+  <meta name="robots" content="noindex">
+  <!-- 缓存策略 -->
   <meta http-equiv="cache-control" content="no-cache">
-  <meta http-equiv="refresh" content="0, EternalEagleStudio/src/index.html">
+  <!-- 跳转 -->
+  <meta http-equiv="refresh" content="0; url=/EternalEagleStudio/src/index.html">
+  <!-- 声明其他信息 -->
+  <meta name="author" content="衡鹰工作室 (EternalEagleStudio)">
+  <meta name="description" content="仅用作自动化导航，跳转至同源的'/EternalEagleStudio/src/index.html'">
   
   <!-- GitHub 网站跳转地址 EternalEagleStudio/src/index.html -->
   
@@ -17,5 +35,6 @@
   <title>衡鹰工作室</title>
  </head>
  <body>
+  <p>正在跳转到 <a href="/EternalEagleStudio/src/index.html">衡鹰工作室主页</a>。</p>
  </body>
 </html>

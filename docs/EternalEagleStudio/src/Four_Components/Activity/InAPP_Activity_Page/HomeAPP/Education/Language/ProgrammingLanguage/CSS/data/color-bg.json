@@ -1,0 +1,88 @@
+[
+  {
+    "name": "background 背景属性族",
+    "desc": "设置元素的背景颜色、背景图片、平铺方式、定位与尺寸，支持多重背景叠加和主题化颜色切换。",
+    "syn": "/* 1. 纯色背景：多种颜色表示 */\n.a { background: #1b2040; }\n.b { background: rgb(27 32 64 / 0.8); }\n.c { background: hsl(230 40% 18%); }\n.d { background: oklch(0.28 0.06 265); }\n.e { background: transparent; }\n\n/* 2. 图片 + 定位 + 尺寸简写 */\n.banner {\n  background: #1b2040 url('bg.png') no-repeat center / cover;\n}\n\n/* 3. 渐变背景 */\n.btn { background: linear-gradient(135deg, #22d3ee, #3b82f6); }\n\n/* 4. 多重背景（前面的层在上，最后可垫底色） */\n.hero {\n  background:\n    linear-gradient(180deg, rgba(0,0,0,.6), transparent),\n    url('hero.jpg') center / cover no-repeat,\n    #0e1120;\n}\n\n/* 5. 主题化：light-dark() 随 color-scheme 自动切换 */\n:root { color-scheme: light dark; }\n.card {\n  background: light-dark(#ffffff, #161a33);\n  color: light-dark(#111111, #e8ecff);\n}\n\n/* 6. 手动主题覆盖：data-theme 优先于系统偏好 */\n:root[data-theme=\"dark\"] { color-scheme: dark; }\n:root[data-theme=\"light\"] { color-scheme: light; }",
+    "use": "卡片背景、全屏头图、渐变按钮、雪碧图定位、多重背景叠加。主题化场景推荐优先使用 light-dark() 配合 color-scheme，它比 @media (prefers-color-scheme) 更简洁，且能通过 data-theme 手动覆盖。注意：只改背景色时应使用 background-color，而非 background 简写，因为简写会把图片、定位、尺寸等子属性一并重置为初始值。",
+    "parse": "background 是简写属性，可同时设置 background-color、background-image、background-repeat、background-position、background-size、background-attachment、background-origin、background-clip、background-blend-mode。简写中 background-size 必须写在 background-position 之后，并用斜杠分隔；多组背景用逗号分隔，先声明的层在上层。light-dark() 读取的是元素 color-scheme 的计算值，而非直接读取 prefers-color-scheme 媒体查询；color-scheme: light dark 会让浏览器根据系统偏好自动选择，而 :root[data-theme=\"dark\"] 可以强制指定并覆盖系统偏好。",
+    "props": [
+      {
+        "key": "颜色取值方式",
+        "val": "background-color 及简写中的颜色部分支持多种写法，按场景选择。",
+        "options": [
+          { "key": "十六进制", "val": "最常用，支持 #rgb / #rrggbb / #rrggbbaa。", "syn": "background: #1b2040;" },
+          { "key": "rgb() / rgba()", "val": "支持空格分隔和斜杠透明度，现代写法不再用逗号。", "syn": "background: rgb(27 32 64 / 0.8);" },
+          { "key": "hsl() / hsla()", "val": "按色相、饱和度、亮度描述，便于调色。", "syn": "background: hsl(230 40% 18%);" },
+          { "key": "oklch()", "val": "感知均匀颜色空间，适合生成一致性色阶。", "syn": "background: oklch(0.28 0.06 265);" },
+          { "key": "light-dark()", "val": "根据 color-scheme 自动返回亮色或暗色值，需配合 color-scheme: light dark。", "syn": "background: light-dark(#fff, #161a33);" },
+          { "key": "关键字", "val": "transparent 透明、currentColor 继承文字颜色。", "syn": "background: currentColor;" }
+        ]
+      },
+      {
+        "key": "常用子属性",
+        "val": "分别控制背景的不同维度，简写会重置全部子属性。",
+        "options": [
+          { "key": "background-color", "val": "背景色，只改颜色时优先用它而非简写。", "syn": "background-color: #fff;" },
+          { "key": "background-image", "val": "背景图或渐变，支持多重背景逗号分隔。", "syn": "background-image: url('a.png'), linear-gradient(...);" },
+          { "key": "background-size", "val": "背景图尺寸，cover 铺满、contain 完整显示。", "syn": "background-size: cover;" },
+          { "key": "background-position", "val": "背景图定位，简写中必须在 size 之前。", "syn": "background-position: center;" },
+          { "key": "background-repeat", "val": "平铺方式，no-repeat / repeat-x / repeat-y。", "syn": "background-repeat: no-repeat;" },
+          { "key": "background-attachment", "val": "fixed 实现视差滚动，scroll 为默认。", "syn": "background-attachment: fixed;" },
+          { "key": "background-clip", "val": "裁剪背景到内容盒、边框盒，或 text 实现文字渐变。", "syn": "background-clip: text;" },
+          { "key": "background-blend-mode", "val": "多重背景之间的混合模式。", "syn": "background-blend-mode: multiply;" }
+        ]
+      },
+      {
+        "key": "简写顺序",
+        "val": "各部分顺序较灵活，但 position / size 必须成对且用斜杠分隔。",
+        "syn": "background: #1b2040 url('bg.png') no-repeat center / cover;",
+        "options": [
+          { "key": "颜色", "val": "通常放最后或最前均可。", "syn": "#1b2040" },
+          { "key": "图片", "val": "url() 或渐变函数。", "syn": "url('bg.png')" },
+          { "key": "重复", "val": "no-repeat / repeat。", "syn": "no-repeat" },
+          { "key": "定位 / 尺寸", "val": "必须用斜杠分隔，size 在 position 之后。", "syn": "center / cover" }
+        ]
+      },
+      {
+        "key": "light-dark() 与主题切换",
+        "val": "2026 年 Baseline 可用（Chrome 123+、Safari 17.5+、Firefox 120+）。",
+        "options": [
+          { "key": "启用", "val": "在根元素声明 color-scheme: light dark，浏览器随系统偏好切换。", "syn": ":root { color-scheme: light dark; }" },
+          { "key": "使用", "val": "light-dark(亮色值, 暗色值) 可用于任何颜色位置。", "syn": "background: light-dark(#fff, #161a33);" },
+          { "key": "手动覆盖", "val": "用 data-theme 强制指定 color-scheme，优先于系统偏好。", "syn": ":root[data-theme=\"dark\"] { color-scheme: dark; }" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "linear-gradient 线性渐变",
+    "desc": "创建沿着一条直线过渡的颜色背景（属于 background-image 的一种）。",
+    "syn": ".btn {\n  background: linear-gradient(135deg, #22d3ee, #3b82f6);\n}\n/* 主题化渐变 */\n.hero {\n  background: linear-gradient(\n    light-dark(180deg, 180deg),\n    light-dark(#f8fafc, #0e1120),\n    light-dark(#e2e8f0, #1b2040)\n  );\n}",
+    "use": "常用于现代 UI 的按钮、进度条、渐变遮罩层（如从黑到透明）。配合 light-dark() 可让渐变两端颜色随主题自动切换。",
+    "parse": "第一个参数是方向（角度或 to right 等），后面是色标。可添加百分比控制颜色的起止位置。渐变属于 background-image，因此不能与 background-color 在同一层混用颜色和渐变，需要分层书写。",
+    "props": [
+      {
+        "key": "方向",
+        "val": "定义渐变的角度。",
+        "syn": "linear-gradient(to right, red, blue)",
+        "options": [
+          { "key": "角度", "val": "0deg 向上，90deg 向右。", "syn": "linear-gradient(90deg, #fff, #000)" },
+          { "key": "关键字", "val": "to bottom right 等。", "syn": "linear-gradient(to bottom right, #fff, #000)" }
+        ]
+      },
+      {
+        "key": "色标位置",
+        "val": "用百分比或长度控制颜色起止点。",
+        "syn": "linear-gradient(90deg, #fff 0%, #000 50%, #3b82f6 100%)"
+      }
+    ]
+  },
+  {
+    "name": "opacity 透明度",
+    "desc": "设置元素及其所有子元素的整体不透明度。",
+    "syn": ".fade {\n  opacity: 0.5;\n}",
+    "use": "用于模态框遮罩、图片淡出效果。配合 transition 可做淡入淡出动画。",
+    "parse": "取值范围 0~1。与 rgba 不同，opacity 会创建一个新的层叠上下文（Stacking Context），且子元素无法摆脱透明度影响。",
+    "props": []
+  }
+]

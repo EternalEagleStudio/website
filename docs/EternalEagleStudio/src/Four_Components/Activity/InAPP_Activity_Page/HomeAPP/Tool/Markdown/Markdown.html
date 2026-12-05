@@ -1,10 +1,31 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
  <head>
+  <!-- 编码 -->
   <meta charset="utf-8">
+  
+  <!-- CSP安全策略 -->
+  <meta http-equiv="Content-Security-Policy" content="
+   upgrade-insecure-requests
+  ">
+  
+  <!-- 网页基准地址 -->
   <base href="/website/EternalEagleStudio/src/">
+  
+  <!-- 适配环境 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- 机器人策略 -->
+  
+  <!-- 缓存策略 -->
   <meta http-equiv="cache-control" content="no-cache">
+  
+  <!-- 跳转 -->
+  
+  <!-- 声明其他信息 -->
+  <meta name="author" content="衡鹰工作室 (EternalEagleStudio)">
+  <meta name="description" content="Markdown工具">
+  
   <title>Markdown 编辑器</title>
 
   <!-- ============================================================
@@ -12,10 +33,15 @@
 	   1. marked.js: Markdown 解析器
 	   2. highlight.js: 代码高亮渲染库
 	   ============================================================ -->
-  <script src="Tool/npm/marked@18.1.1/lib/marked.umd.js"></script>
-  <script src="Tool/npm/highlight.js@11.9.0/lib/common.min.js"></script>
-  <link rel="stylesheet" href="Tool/npm/highlight.js@11.9.0/styles/github.min.css">
-
+  <script type="text/javascript" src="Tool/npm/marked@18.1.1/lib/marked.umd.js" blocking="render" integrity="sha512-NHND1XobvjreYNtOXBjlsiwZ3oIpoxUUOYXtKH9CdP/2sAz0Sfbfj66XjXBD9XM5guX18i7Tespp5+9NVubFPw==" crossorigin="anonymous"></script>
+  <script type="text/javascript" src="Tool/npm/highlight.js@11.9.0/lib/common.min.js" blocking="render" integrity="sha512-4iyIaiZLqPtObf6EHPwu/uTwNiC7o+PUVubqpf0rxjju3JJgG0ITqRVTVD/8rWK6l/HP4FGoqsMDXHH10ISmig==" crossorigin="anonymous"></script>
+  
+  
+  
+  <link rel="stylesheet" href="Tool/npm/highlight.js@11.9.0/styles/github.min.css" blocking="render">
+  
+  
+  
   <!-- 为预览区注入一套好看的基础排版样式 -->
   <style>
 	#graphContainer {

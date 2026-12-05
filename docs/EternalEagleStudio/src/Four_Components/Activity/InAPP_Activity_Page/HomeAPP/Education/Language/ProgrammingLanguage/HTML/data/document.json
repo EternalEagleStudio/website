@@ -1,0 +1,300 @@
+[
+  {
+    "name": "<html> 文档根元素",
+    "desc": "HTML 文档的最外层根元素，包裹整份文档。",
+    "syn": "<html lang=\"zh-CN\">\n  <head></head>\n  <body></body>\n</html>",
+    "use": "每个页面有且仅有一个，位于 <!DOCTYPE html> 声明之后。lang 属性用于声明页面主语言，影响搜索引擎、屏幕阅读器和浏览器翻译。",
+    "parse": "浏览器解析到该标签后进入“根元素”阶段，其下只允许 <head> 与 <body> 两个直接子元素（注释与空白除外）。",
+    "props": [
+      {
+        "key": "lang",
+        "val": "声明文档内容的主要语言，遵循 BCP 47 语言标签格式。",
+        "syn": "lang=\"zh-CN\"",
+        "options": [
+          { "key": "zh-CN", "val": "简体中文（中国大陆）", "syn": "lang=\"zh-CN\"" },
+          { "key": "zh-TW", "val": "繁体中文（中国台湾）", "syn": "lang=\"zh-TW\"" },
+          { "key": "en", "val": "英语", "syn": "lang=\"en\"" },
+          { "key": "ja", "val": "日语", "syn": "lang=\"ja\"" }
+        ]
+      },
+      {
+        "key": "dir",
+        "val": "声明文本基础方向，用于阿拉伯语等 RTL 语言。",
+        "syn": "dir=\"rtl\"",
+        "options": [
+          { "key": "ltr", "val": "从左到右（默认）", "syn": "dir=\"ltr\"" },
+          { "key": "rtl", "val": "从右到左", "syn": "dir=\"rtl\"" },
+          { "key": "auto", "val": "由浏览器按内容判定", "syn": "dir=\"auto\"" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "<head> 文档头部",
+    "desc": "存放文档元信息的容器，其内容不会直接渲染在页面上。",
+    "syn": "<head>\n  <meta charset=\"UTF-8\">\n  <title>标题</title>\n</head>",
+    "use": "用于放置 <meta>、<title>、<link>、<style>、<script>、<base>、<noscript> 等元数据标签。",
+    "parse": "浏览器在解析 <head> 时同步处理其中的资源声明与配置，<link> 引入的 CSS 会阻塞首次渲染。",
+    "props": [
+      {
+        "key": "可包含标签",
+        "val": "仅元数据类标签可放入 head。",
+        "options": [
+          { "key": "meta", "val": "字符集、视口、描述等元信息", "syn": "<meta charset=\"UTF-8\">" },
+          { "key": "title", "val": "页面标题，必填", "syn": "<title>首页</title>" },
+          { "key": "base", "val": "全页相对 URL 的基准地址", "syn": "<base href=\"/app/\">" },
+          { "key": "link", "val": "外部资源（CSS、图标、字体）", "syn": "<link rel=\"stylesheet\" href=\"a.css\">" },
+          { "key": "style", "val": "内联样式表", "syn": "<style>.a{color:red}</style>" },
+          { "key": "script", "val": "脚本（建议加 defer）", "syn": "<script src=\"a.js\" defer></script>" },
+          { "key": "noscript", "val": "脚本被禁用时的降级内容", "syn": "<noscript><link rel=\"stylesheet\" href=\"no-js.css\"></noscript>" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "<body> 文档主体",
+    "desc": "页面所有可见内容的容器。",
+    "syn": "<body>\n  <header>页头</header>\n  <main>内容</main>\n  <footer>页脚</footer>\n</body>",
+    "use": "放置全部用户可见元素。现代实践建议样式与事件都用 CSS/JS 绑定，而非依赖 body 上的内联属性。",
+    "parse": "当解析器遇到 <body> 开始标签时进入“in body”插入模式；若标签缺失，浏览器会自动补全。",
+    "props": [
+      {
+        "key": "全局属性",
+        "val": "body 上可使用的常用全局属性。",
+        "options": [
+          { "key": "class", "val": "挂载全局样式类", "syn": "class=\"dark\"" },
+          { "key": "style", "val": "内联样式（如背景色）", "syn": "style=\"margin:0\"" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "<title> 文档标题",
+    "desc": "定义文档的标题，显示在浏览器标签页与搜索结果中。",
+    "syn": "<title>衡鹰工作室 - 首页</title>",
+    "use": "每个页面必须有且仅有一个，建议采用“页面名 - 站点名”格式，长度控制在 30 字以内。",
+    "parse": "其中的文本会被浏览器标签页、书签、历史记录和搜索引擎直接读取，不支持 HTML 标签。",
+    "props": []
+  },
+  {
+    "name": "<base> 基准 URL",
+    "desc": "为页面内所有相对 URL 指定基准地址与默认打开方式，属于空元素。",
+    "syn": "<base href=\"/app/\" target=\"_blank\">",
+    "use": "常用于部署到子路径、或 SPA 需要统一相对路径时。每个文档最多一个 <base>，且必须放在 <head> 中其他 URL 引用之前。",
+    "parse": "解析到 <base> 后，后续所有相对 URL 都基于 href 解析；锚点链接也会受影响。target 会为全页 <a> 与 <form> 提供默认目标。",
+    "props": [
+      {
+        "key": "href",
+        "val": "相对 URL 解析的基准地址（绝对或相对 URL）。",
+        "syn": "href=\"https://cdn.example.com/assets/\""
+      },
+      {
+        "key": "target",
+        "val": "为全页链接与表单提供默认 target。",
+        "syn": "target=\"_blank\""
+      }
+    ]
+  },
+  {
+    "name": "<meta> 元信息",
+    "desc": "提供关于 HTML 文档的元数据，属于空元素。",
+    "syn": "<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<meta property=\"og:title\" content=\"网页速查大全\">",
+    "use": "用于定义页面的字符编码、移动端视口、SEO 描述以及社交平台分享卡片信息。按功能可分为 charset、name+content、property+content、http-equiv 四大组合。",
+    "parse": "浏览器在解析到 meta 时立刻读取并应用。charset 必须出现在文档前 1024 字节内，否则可能乱码；其他属性对用户不可见，仅供浏览器内核或爬虫读取。",
+    "props": [
+      {
+        "key": "charset",
+        "val": "声明文档字符编码，现代页面统一使用 UTF-8。",
+        "syn": "charset=\"UTF-8\""
+      },
+      {
+        "key": "name + content",
+        "val": "以键值对形式描述页面信息，主要用于 SEO、移动端配置和浏览器行为。",
+        "syn": "name=\"description\" content=\"网页语言速查大全\"",
+        "options": [
+          { "key": "viewport", "val": "移动端视口配置，响应式必备", "syn": "name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"" },
+          { "key": "description", "val": "页面摘要，出现在搜索结果中（建议 150 字以内）", "syn": "name=\"description\" content=\"简介\"" },
+          { "key": "keywords", "val": "关键词（现代搜索引擎权重极低，可省略）", "syn": "name=\"keywords\" content=\"HTML,CSS\"" },
+          { "key": "robots", "val": "控制搜索引擎爬虫的行为", "syn": "name=\"robots\" content=\"noindex, nofollow\"" },
+          { "key": "author", "val": "页面作者", "syn": "name=\"author\" content=\"EternalEagle\"" },
+          { "key": "theme-color", "val": "移动端浏览器地址栏主题色", "syn": "name=\"theme-color\" content=\"#0e1120\"" },
+          { "key": "color-scheme", "val": "声明页面支持的颜色模式", "syn": "name=\"color-scheme\" content=\"dark light\"" },
+          { "key": "referrer", "val": "控制请求头 Referer 的发送策略", "syn": "name=\"referrer\" content=\"no-referrer\"" }
+        ]
+      },
+      {
+        "key": "property + content",
+        "val": "主要用于 Open Graph (Facebook/微信等) 和 Twitter Cards，控制社交分享卡片。",
+        "syn": "property=\"og:title\" content=\"网页速查大全\"",
+        "options": [
+          { "key": "og:title", "val": "分享卡片的标题", "syn": "property=\"og:title\" content=\"标题\"" },
+          { "key": "og:description", "val": "分享卡片的描述", "syn": "property=\"og:description\" content=\"描述\"" },
+          { "key": "og:image", "val": "分享卡片的封面图 URL", "syn": "property=\"og:image\" content=\"https://a.com/cover.jpg\"" },
+          { "key": "og:url", "val": "页面的规范链接", "syn": "property=\"og:url\" content=\"https://a.com/\"" },
+          { "key": "og:type", "val": "内容类型（website / article / video 等）", "syn": "property=\"og:type\" content=\"website\"" },
+          { "key": "twitter:card", "val": "Twitter 卡片类型", "syn": "name=\"twitter:card\" content=\"summary_large_image\"" }
+        ]
+      },
+      {
+        "key": "http-equiv",
+        "val": "模拟 HTTP 响应头，控制缓存、刷新、CSP 等浏览器行为。",
+        "syn": "http-equiv=\"refresh\" content=\"5;url=/home\"",
+        "options": [
+          { "key": "refresh", "val": "定时跳转或刷新页面", "syn": "http-equiv=\"refresh\" content=\"3;url=/login\"" },
+          { "key": "Content-Security-Policy", "val": "内容安全策略，限制资源加载来源", "syn": "http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'\"" },
+          { "key": "X-UA-Compatible", "val": "指定 IE 渲染模式（历史遗留，必须配合 content）", "syn": "http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"" },
+          { "key": "content-type", "val": "声明文档类型和字符集（HTML5 中已被 charset 取代）", "syn": "http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\"" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "<link> 引入外部资源",
+    "desc": "将外部资源链接到当前文档，属于空元素。",
+    "syn": "<link rel=\"stylesheet\" href=\"style.css\" integrity=\"sha384-xxx\" crossorigin=\"anonymous\">",
+    "use": "常用于引入 CSS、网站图标、字体，配合 CDN 时必须加上 SRI 和跨域属性保证安全。",
+    "parse": "浏览器解析到该标签会立即发起网络请求，CSS 会阻塞页面渲染，可配合 preload 提前加载。",
+    "props": [
+      {
+        "key": "rel",
+        "val": "必填。定义当前文档与被链接文档的关系。",
+        "syn": "rel=\"stylesheet\"",
+        "options": [
+          { "key": "stylesheet", "val": "引入外部 CSS 样式表", "syn": "rel=\"stylesheet\"" },
+          { "key": "icon", "val": "定义网页标签页的小图标", "syn": "rel=\"icon\"" },
+          { "key": "preload", "val": "提前预加载资源，提升性能", "syn": "rel=\"preload\" as=\"font\"" },
+          { "key": "prefetch", "val": "空闲时预取下一个页面可能用到的资源", "syn": "rel=\"prefetch\"" },
+          { "key": "preconnect", "val": "提前与目标域名建立连接（DNS/TCP/TLS）", "syn": "rel=\"preconnect\" href=\"https://cdn.a.com\"" },
+          { "key": "canonical", "val": "声明页面的规范网址，利于 SEO 去重", "syn": "rel=\"canonical\" href=\"https://a.com/\"" },
+          { "key": "manifest", "val": "关联 PWA 的 Web App Manifest", "syn": "rel=\"manifest\" href=\"/app.webmanifest\"" }
+        ]
+      },
+      {
+        "key": "href",
+        "val": "被链接资源的 URL，支持相对路径与绝对路径。",
+        "syn": "href=\"/css/app.css\""
+      },
+      {
+        "key": "as",
+        "val": "搭配 preload 使用时，声明资源类型，便于浏览器按类型优先级调度。",
+        "syn": "as=\"font\"",
+        "options": [
+          { "key": "style", "val": "样式表", "syn": "as=\"style\"" },
+          { "key": "script", "val": "脚本", "syn": "as=\"script\"" },
+          { "key": "font", "val": "字体文件", "syn": "as=\"font\"" },
+          { "key": "image", "val": "图像", "syn": "as=\"image\"" },
+          { "key": "fetch", "val": "XHR / fetch 请求", "syn": "as=\"fetch\"" }
+        ]
+      },
+      {
+        "key": "type",
+        "val": "资源的 MIME 类型，帮助浏览器提前判断是否支持。",
+        "syn": "type=\"image/avif\""
+      },
+      {
+        "key": "media",
+        "val": "媒体查询条件，满足时该样式表才生效。",
+        "syn": "media=\"(max-width: 768px)\""
+      },
+      {
+        "key": "sizes",
+        "val": "配合 rel=\"icon\" 声明图标尺寸，或配合 imagesrcset 声明候选资源。",
+        "syn": "sizes=\"32x32\""
+      },
+      {
+        "key": "crossorigin",
+        "val": "跨域设置。当引入跨域(CDN)资源且使用 SRI 校验时，必须设为 anonymous，否则浏览器会报 CORS 错误拒绝执行。",
+        "syn": "crossorigin=\"anonymous\"",
+        "options": [
+          { "key": "anonymous", "val": "发起不带凭据的跨域请求（SRI 必须）", "syn": "crossorigin=\"anonymous\"" },
+          { "key": "use-credentials", "val": "携带 Cookie 等凭据", "syn": "crossorigin=\"use-credentials\"" }
+        ]
+      },
+      {
+        "key": "disabled",
+        "val": "布尔属性，临时禁用该样式表（可被 JS 切换）。",
+        "syn": "disabled"
+      }
+    ]
+  },
+  {
+    "name": "<style> 内联样式表",
+    "desc": "在文档内部直接书写 CSS 样式规则。",
+    "syn": "<style>\n  .box { color: #e34f26; }\n</style>",
+    "use": "适合单页或首屏关键样式。大型项目推荐外部样式表，便于缓存与复用。",
+    "parse": "浏览器解析到该标签会立即解析其中的 CSS 并应用于后续元素，属于渲染阻塞资源。",
+    "props": [
+      {
+        "key": "media",
+        "val": "为整块样式设置生效的媒体条件。",
+        "syn": "media=\"screen and (min-width: 1024px)\""
+      },
+      {
+        "key": "type",
+        "val": "MIME 类型，默认 text/css，HTML5 中可省略。",
+        "syn": "type=\"text/css\""
+      }
+    ]
+  },
+  {
+    "name": "<script> 引入脚本",
+    "desc": "嵌入或引用 JavaScript 代码。",
+    "syn": "<script src=\"main.js\" defer></script>",
+    "use": "加载 JS 逻辑。需要控制加载时机时，使用 defer 或 async；内联脚本需注意 CSP 限制。",
+    "parse": "默认会阻塞 HTML 解析，直到脚本下载并执行完毕；defer 会在文档解析完成后按顺序执行。",
+    "props": [
+      {
+        "key": "src",
+        "val": "外部脚本的 URL，为空时表示内联脚本。",
+        "syn": "src=\"/js/app.js\""
+      },
+      {
+        "key": "defer / async",
+        "val": "控制脚本加载与执行时机（布尔值属性）。",
+        "options": [
+          { "key": "defer", "val": "延迟执行。文档解析完毕后按顺序执行", "syn": "defer" },
+          { "key": "async", "val": "异步执行。下载完立刻执行，不保证顺序", "syn": "async" }
+        ]
+      },
+      {
+        "key": "type",
+        "val": "声明脚本的 MIME 类型或模块类型。",
+        "syn": "type=\"module\"",
+        "options": [
+          { "key": "text/javascript", "val": "默认值，普通脚本", "syn": "type=\"text/javascript\"" },
+          { "key": "module", "val": "ES Module，支持 import/export，自动 defer", "syn": "type=\"module\"" },
+          { "key": "application/ld+json", "val": "结构化数据，供搜索引擎读取", "syn": "type=\"application/ld+json\"" },
+          { "key": "importmap", "val": "声明模块映射表（配合 type=module 使用）", "syn": "type=\"importmap\"" }
+        ]
+      },
+      {
+        "key": "integrity",
+        "val": "SRI 哈希校验值，防 CDN 篡改。只支持 SHA-256/384/512。",
+        "syn": "integrity=\"sha384-xxxx\""
+      },
+      {
+        "key": "crossorigin",
+        "val": "跨域请求凭据策略，使用 SRI 或加载 CDN 脚本时需设置为 anonymous。",
+        "syn": "crossorigin=\"anonymous\""
+      },
+      {
+        "key": "referrerpolicy",
+        "val": "控制加载脚本时发送的 Referer 策略。",
+        "syn": "referrerpolicy=\"no-referrer\""
+      },
+      {
+        "key": "nomodule",
+        "val": "布尔属性。声明该脚本只在“不支持 ES Module”的旧浏览器中执行。",
+        "syn": "nomodule"
+      }
+    ]
+  },
+  {
+    "name": "<noscript> 脚本降级",
+    "desc": "在浏览器禁用 JavaScript 或浏览器不支持脚本时展示的降级内容。",
+    "syn": "<noscript>\n  <p>您的浏览器禁用了 JavaScript，请开启后访问本站。</p>\n</noscript>",
+    "use": "常见于首屏 SEO 内容降级、加载失败提示、以及在 head 中为无脚本环境加载替代样式表。",
+    "parse": "当脚本启用时，<noscript> 内容不会被解析渲染；反之则正常显示。位置不同允许的内容不同：在 head 中只能包含 link/style/meta；在 body 中可包含流内容。",
+    "props": []
+  }
+]

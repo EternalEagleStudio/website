@@ -1,0 +1,50 @@
+[
+  {
+	"name": "测试金字塔与测试类型",
+	"desc": "单元测试、集成测试、端到端测试各有侧重，按金字塔比例分配投入。",
+	"syn": "// 单元测试（快、多）\ntest('add', () => {\n  expect(add(1, 2)).toBe(3);\n});\n\n// 集成测试（中等）\ntest('login flow', async () => {\n  render(<Login />);\n  await userEvent.type(screen.getByLabelText('账号'), 'a');\n  await userEvent.click(screen.getByText('登录'));\n  expect(await screen.findByText('欢迎')).toBeInTheDocument();\n});\n\n// E2E（慢、少）\n// playwright: await page.goto('/');",
+	"use": "单元测试覆盖核心逻辑与工具函数；集成测试覆盖组件交互与接口串联；E2E 覆盖关键用户路径（登录、下单）。",
+	"parse": "金字塔比例约为 单元 70% / 集成 20% / E2E 10%。单元测试快但容易测不到真实交互；E2E 最接近真实但慢且易碎。测试应关注「行为」而非「实现」，避免为了覆盖率写出与内部实现强耦合的脆弱测试。",
+	"props": []
+  },
+  {
+	"name": "Jest / Vitest 基础",
+	"desc": "两个主流的 JS 测试框架，API 高度相似。Vitest 基于 Vite，启动更快，配置更轻。",
+	"syn": "import { describe, it, expect, beforeEach, vi } from 'vitest';\n\ndescribe('math', () => {\n  beforeEach(() => { /* 重置状态 */ });\n\n  it('adds', () => {\n    expect(add(1, 2)).toBe(3);\n  });\n\n  it('async', async () => {\n    await expect(fetchData()).resolves.toEqual({ ok: true });\n  });\n});",
+	"use": "项目脚手架自带的测试框架；组件测试、工具函数测试、接口 mock。",
+	"parse": "describe 分组、it/test 用例、beforeEach/afterEach 钩子。Jest 用 jest.fn() / jest.mock()，Vitest 用 vi.fn() / vi.mock()。toMatchSnapshot 适合稳定的结构，但快照过多会变成维护负担。测试文件命名约定 *.test.js / *.spec.js，放在 __tests__ 目录或与被测文件同级。",
+	"props": []
+  },
+  {
+	"name": "断言与匹配器",
+	"desc": "匹配器决定「什么样的结果算通过」，选对匹配器能让失败信息更可读。",
+	"syn": "expect(x).toBe(3);           // 严格相等（Object.is）\nexpect(x).toEqual({ a: 1 });  // 深度相等\n\n// 真值\nexpect(x).toBeTruthy();\nexpect(x).toBeNull();\nexpect(x).toBeUndefined();\n\n// 数字 / 字符串\nexpect(0.1 + 0.2).toBeCloseTo(0.3);\nexpect('abc').toMatch(/b/);\n\n// 数组 / 异常\nexpect(arr).toContain(2);\nexpect(fn).toThrow('error');\n\n// 异步\nexpect(p).resolves.toBe(1);\nexpect(p).rejects.toThrow();",
+	"use": "编写可读、精确的断言；避免 toBe 用于对象（引用比较）导致误判。",
+	"parse": "toBe 用 Object.is，对象必须引用相同才通过；toEqual 递归比较内容，是对象断言的首选。toBeCloseTo 用于浮点数。expect.assertions(n) 可确保异步用例断言数量，防止漏测。自定义匹配器通过 expect.extend 注册。",
+	"props": []
+  },
+  {
+	"name": "Mock / Stub / Spy",
+	"desc": "测试中隔离外部依赖（接口、时间、随机数、第三方 SDK）的三种手段。",
+	"syn": "// spy：只监听，不改变实现\nconst spy = vi.spyOn(api, 'getUser');\nawait fetchUser(1);\nexpect(spy).toHaveBeenCalledWith(1);\n\n// stub：替换实现\nvi.spyOn(api, 'getUser').mockResolvedValue({ id: 1 });\n\n// mock 整个模块\nvi.mock('axios', () => ({\n  default: { get: vi.fn().mockResolvedValue({ data: 1 }) }\n}));\n\n// 模拟时间\nvi.useFakeTimers();\nvi.advanceTimersByTime(1000);\nvi.useRealTimers();",
+	"use": "接口未就绪时先行开发；测试错误分支；避免测试依赖真实网络与时间导致不稳定。",
+	"parse": "spy 包住原函数并记录调用；stub 替换实现返回固定值；mock 是整体替换模块。mock 后要 restore/reset，否则会影响后续用例（beforeEach 中统一清理）。假定时器要配合异步代码小心使用，某些 Promise 微任务不会被假定时器推进。",
+	"props": []
+  },
+  {
+	"name": "组件测试与用户事件",
+	"desc": "从用户视角测试组件：渲染、查询元素、模拟交互、断言结果。Testing Library 是主流方案。",
+	"syn": "import { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\n\ntest('counter', async () => {\n  render(<Counter />);\n  const btn = screen.getByRole('button', { name: /加一/ });\n  await userEvent.click(btn);\n  expect(screen.getByText('1')).toBeInTheDocument();\n});",
+	"use": "测试表单交互、条件渲染、异步加载、错误提示。",
+	"parse": "查询优先用 getByRole（可访问性角色），其次 getByLabelText、getByText，最后才用 getByTestId。getBy 找不到会抛错，queryBy 找不到返回 null（用于断言不存在），findBy 用于异步等待。userEvent 比 fireEvent 更接近真实用户行为（会触发 focus、hover 等）。",
+	"props": []
+  },
+  {
+	"name": "覆盖率与测试原则",
+	"desc": "覆盖率衡量测试触达代码的比例，但不等于质量。好的测试应稳定、快速、独立、聚焦行为。",
+	"syn": "# vitest / jest 覆盖率\nvitest run --coverage\njest --coverage\n\n# 覆盖率报告包含\n# % Stmts 语句、% Branch 分支、% Funcs 函数、% Lines 行\n\n# 配置阈值（不达标则失败）\ncoverageThreshold: {\n  global: { branches: 80, functions: 80, lines: 80, statements: 80 }\n}",
+	"use": "在 CI 中设置覆盖率门槛，防止测试被删除或跳过；识别未被覆盖的关键分支。",
+	"parse": "100% 覆盖率不代表没有 bug：断言太弱、只测正常路径、mock 过度都会让覆盖率虚高。优先覆盖核心业务逻辑与边界条件（空值、越界、异常、并发）。测试应遵循 F.I.R.S.T：Fast、Independent、Repeatable、Self-validating、Timely。不要为了覆盖率而写无断言的测试。",
+	"props": []
+  }
+]

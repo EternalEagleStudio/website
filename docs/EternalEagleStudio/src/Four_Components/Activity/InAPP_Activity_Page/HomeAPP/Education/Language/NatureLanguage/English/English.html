@@ -1,9 +1,423 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Hello World</title>
-</head>
-<body>
-  <h1>Hello World</h1>
-</body>
+<!doctype html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>英语词汇与语法速查大全</title>
+  <style>
+  :root{ --bg:#0e1120; --card1:#1b2040; --card2:#161a33; --line:#2a3159; --text:#e8ecff; --muted:#8f99c0; --c:#4f7dfb; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{ font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); padding:20px; padding-bottom:60px; line-height:1.6; }
+  header{text-align:center; margin-bottom:20px;}
+  header h1{font-size:24px; font-weight:800; color:var(--c);}
+  header p{font-size:12.5px; color:var(--muted); margin-top:6px;}
+  
+  .toggle-btn {
+	margin-top: 10px; padding: 6px 14px; font-size: 12.5px; font-family: inherit;
+	background: rgba(255,255,255,.04); color: var(--muted);
+	border: 1px solid var(--line); border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .toggle-btn:hover { border-color: var(--c); color: var(--text); }
+  .toggle-btn.offline { border-color: #ff6b6b; color: #ff6b6b; background: rgba(255,107,107,0.1); }
+
+  .search-box{max-width:600px; margin:0 auto 20px; position:relative;}
+  .search-box input{ width:100%; padding:12px 16px 12px 40px; border-radius:11px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--text); outline:none; }
+  .search-box::before{ content:"🔍"; position:absolute; left:14px; top:50%; transform:translateY(-50%); }
+  .cat-bar{ max-width:1280px; margin:0 auto 18px; display:flex; flex-wrap:wrap; gap:8px; }
+  .cat-btn{ font-family:inherit; font-size:12.5px; cursor:pointer; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--muted); transition:.15s; }
+  .cat-btn b{font-weight:700; opacity:.65; margin-left:2px;}
+  .cat-btn:hover{color:var(--text); border-color:var(--c);}
+  .cat-btn.active{ background:var(--c); border-color:var(--c); color:#04141a; font-weight:800; }
+  .cat-btn.active b{opacity:.85;}
+  
+  .cards{ max-width:1280px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:18px; }
+  
+  .card{ 
+	background:linear-gradient(180deg,var(--card1),var(--card2)); border:1px solid var(--line); 
+	border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:11px; 
+	position:relative; overflow:hidden; min-width:0; 
+	content-visibility: auto; contain-intrinsic-size: 0 200px;
+  }
+  
+  .card::before{ content:""; position:absolute; left:0;right:0;top:0; height:3px; background:var(--c); }
+  .cat-badge{ position:absolute; top:12px; right:14px; font-size:10.5px; letter-spacing:.3px; color:var(--c); background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:999px; padding:1px 8px; max-width:52%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .card h3{font-size:15.5px; color:#fff; padding-right:70px;}
+  .desc{font-size:13.5px; color:#c8cff0;}
+  .f{display:flex; gap:8px; font-size:13px; align-items:flex-start;}
+  .f .k{ font-size:11.5px; color:var(--muted); background:rgba(255,255,255,.06); border-radius:6px; padding:2px 7px; margin-top:2px; white-space:nowrap; flex:0 0 auto; }
+  .f .v{flex:1; color:#b9c2e8; min-width:0; word-break:break-word; white-space: pre-wrap;}
+  .code{ display:block; font-family:monospace; font-size:12.3px; background:#0b0e1f; border:1px solid #232a4d; border-radius:8px; padding:9px 11px; color:#9dffc8; white-space:pre-wrap; width:100%; word-break:break-all; }
+  .props-box{ background:rgba(0,0,0,0.2); border-radius:8px; padding:12px; border:1px dashed var(--line); min-width:0; }
+  .props-title{ font-size:12px; color:var(--c); margin-bottom:10px; font-weight:bold; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:5px; }
+  .prop-item{margin-bottom:14px; min-width:0;}
+  .prop-item:last-child{margin-bottom:0;}
+  .prop-head{ display:flex; flex-wrap:wrap; gap:8px; font-size:12.5px; margin-bottom:6px; line-height:1.5; min-width:0; }
+  .prop-key{ font-family:monospace; color:#9dffc8; background:rgba(255,255,255,0.1); padding:0 6px; border-radius:4px; flex:0 1 auto; max-width:100%; word-break:break-word; }
+  .prop-val{ flex:1 1 180px; color:#b9c2e8; min-width:0; word-break:break-word; }
+  .prop-code{ display:block; font-family:monospace; font-size:11.5px; background:#0b0e1f; border:1px solid #232a4d; border-radius:6px; padding:4px 8px; color:#e5c209; white-space:pre-wrap; word-break:break-all; margin-top:4px; }
+  .options-box{ margin-top:6px; padding-left:10px; border-left:2px solid var(--line); display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .option-item{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:6px; min-width:0; }
+  .opt-key{ font-family:monospace; font-size:11.5px; color:#ff9f43; font-weight:bold; flex:0 1 auto; max-width:100%; word-break:break-word; }
+  .opt-val{ font-size:12px; color:var(--muted); flex:1 1 120px; min-width:0; word-break:break-word; }
+  .opt-code{ font-family:monospace; font-size:11px; color:#9dffc8; background:rgba(255,255,255,0.03); padding:1px 4px; border-radius:3px; white-space:pre-wrap; word-break:break-all; max-width:100%; flex:0 1 auto; }
+  .empty{text-align:center; padding:40px; color:var(--muted); grid-column:1/-1;}
+  .error-box{ background: rgba(255,0,0,0.1); border: 1px solid red; color: #ff6b6b; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-family: monospace; }
+
+  .voice-btn {
+	display: inline-flex; align-items: center; justify-content: center;
+	height: 22px; padding: 0 6px; font-size: 11px; border-radius: 4px;
+	background: rgba(255,255,255,0.08); border: 1px solid var(--line);
+	color: var(--muted); cursor: pointer; margin-left: 6px; transition: 0.2s;
+	vertical-align: middle; font-family: inherit;
+  }
+  .voice-btn:hover { background: var(--c); color: #04141a; border-color: var(--c); }
+  .voice-btn:active { transform: scale(0.9); }
+  .voice-btn.playing { background: #ff9f43; color: #000; border-color: #ff9f43; }
+  .voice-btn.error { background: #ff6b6b; color: #fff; border-color: #ff6b6b; }
+</style>
+ </head>
+ <body>
+  <header>
+   <h1>英语词汇与语法速查大全</h1>
+   <p>雅思 · 四六级 · 词根词缀 · 短语 · 双语例句</p>
+   <button id="emergencyToggle" class="toggle-btn" title="断网、网络卡顿时可强制使用本地离线发音">🌐 当前状态：优先在线发音 (点击强制离线)</button>
+  </header>
+  <div class="search-box">
+   <input type="text" id="search" placeholder="搜索单词、短语、词根或例句..." autocomplete="off">
+  </div>
+  <div class="cat-bar" id="catBar"></div>
+  <main class="cards" id="grid">
+   <div class="empty">正在加载数据...</div>
+  </main>
+  <script>
+/* =========================================================
+   🚨 全局变量
+   ========================================================= */
+let 强制离线模式 = false;
+
+/* =========================================================
+   页面渲染逻辑
+   ========================================================= */
+const 卡片容器 = document.getElementById("grid");
+const 搜索框 = document.getElementById("search");
+const 分类栏 = document.getElementById("catBar");
+const 紧急开关按钮 = document.getElementById("emergencyToggle");
+
+const 转义HTML = (文本) => String(文本 == null ? "" : 文本).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+let 全部数据 = [];
+let 当前分类 = "";
+const 每批加载数量 = 50; 
+let 当前列表 = [];
+let 已渲染数量 = 0;
+let 正在加载中 = false;
+
+function 生成卡片HTML(条目) {
+  let 属性HTML = '';
+  if (条目.props && 条目.props.length > 0) {
+	属性HTML = '<div class="props-box"><div class="props-title">进阶属性 / 派生 / 辨析</div>' +
+	  条目.props.map(p => {
+		let 选项HTML = '';
+		if (p.options && p.options.length > 0) {
+		  选项HTML = '<div class="options-box">' +
+			p.options.map(opt => ('<div class="option-item"><span class="opt-key">' + 转义HTML(opt.key) + '</span><span class="opt-val">' + 转义HTML(opt.val) + '</span>' + (opt.syn ? '<code class="opt-code">' + 转义HTML(opt.syn) + '</code>' : '') + '</div>')).join('') +
+		  '</div>';
+		}
+		return '<div class="prop-item"><div class="prop-head"><span class="prop-key">' + 转义HTML(p.key) + '</span><span class="prop-val">' + 转义HTML(p.val) + '</span></div>' + (p.syn ? '<code class="prop-code">' + 转义HTML(p.syn) + '</code>' : '') + 选项HTML + '</div>';
+	  }).join('') + '</div>';
+  }
+
+  const 分类标签 = 条目.__catName ? '<span class="cat-badge">' + 转义HTML(条目.__catName) + '</span>' : '';
+  const 原标题 = 条目.name;
+  const 显示标题 = 转义HTML(原标题);
+
+  return '<article class="card">' + 分类标签 + 
+	'<h3>' + 显示标题 + 
+	  '<button class="voice-btn" data-word="' + 原标题 + '" data-type="1" title="英式发音">🔊英</button>' +
+	  '<button class="voice-btn" data-word="' + 原标题 + '" data-type="2" title="美式发音">🔊美</button>' +
+	'</h3>' +
+	'<p class="desc">' + 转义HTML(条目.desc) + '</p>' +
+	(条目.syn ? '<div class="f"><span class="k">音标</span><div class="v"><code class="code">' + 转义HTML(条目.syn) + '</code></div></div>' : '') +
+	(条目.use ? '<div class="f"><span class="k">用法/搭配</span><div class="v">' + 转义HTML(条目.use) + '</div></div>' : '') +
+	属性HTML +
+	(条目.parse ? '<div class="f"><span class="k">解析/记忆</span><div class="v">' + 转义HTML(条目.parse) + '</div></div>' : '') +
+  '</article>';
+}
+
+function 追加卡片() {
+  if (正在加载中 || 已渲染数量 >= 当前列表.length) return;
+  正在加载中 = true;
+
+  const 下一批数据 = 当前列表.slice(已渲染数量, 已渲染数量 + 每批加载数量);
+  const 拼接HTML = 下一批数据.map(生成卡片HTML).join("");
+  
+  卡片容器.insertAdjacentHTML('beforeend', 拼接HTML);
+  已渲染数量 += 下一批数据.length;
+  正在加载中 = false;
+
+  requestAnimationFrame(() => {
+	if (document.documentElement.scrollHeight <= window.innerHeight && 已渲染数量 < 当前列表.length) {
+	  追加卡片();
+	}
+  });
+}
+
+function 渲染页面(重置滚动 = false) {
+  const 关键词 = 搜索框.value.trim().toLowerCase();
+  
+  当前列表 = 全部数据.filter(条目 => {
+	if (当前分类 && 条目.__cat !== 当前分类) return false;
+	const 属性文本 = 条目.props ? 条目.props.map(p => (p.key || "") + (p.val || "") + (p.syn || "")).join(" ") : "";
+	return !关键词 || [条目.name, 条目.desc, 条目.syn, 条目.use, 条目.parse, 属性文本].join(" ").toLowerCase().includes(关键词);
+  });
+
+  卡片容器.innerHTML = "";
+  已渲染数量 = 0;
+
+  if (重置滚动) window.scrollTo(0, 0);
+
+  if (当前列表.length === 0) {
+	卡片容器.innerHTML = '<div class="empty">没有找到匹配结果</div>';
+	return;
+  }
+  追加卡片();
+}
+
+let 滚动节流锁 = false;
+window.addEventListener("scroll", () => {
+  if (!滚动节流锁) {
+	window.requestAnimationFrame(() => {
+	  if (已渲染数量 < 当前列表.length && !正在加载中) {
+		const 滚动底部距离 = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+		if (滚动底部距离 < 500) 追加卡片();
+	  }
+	  滚动节流锁 = false;
+	});
+	滚动节流锁 = true;
+  }
+});
+
+function 渲染分类栏() {
+  const 分类映射 = new Map();
+  全部数据.forEach(d => { if (d.__cat) 分类映射.set(d.__cat, d.__catName || d.__cat); });
+  
+  let 拼接HTML = '<button class="cat-btn' + (当前分类 === "" ? " active" : "") + '" data-cat="">全部 <b>' + 全部数据.length + '</b></button>';
+  分类映射.forEach((名称, id) => {
+	const 数量 = 全部数据.filter(d => d.__cat === id).length;
+	拼接HTML += '<button class="cat-btn' + (当前分类 === id ? " active" : "") + '" data-cat="' + 转义HTML(id) + '">' + 转义HTML(名称) + ' <b>' + 数量 + '</b></button>';
+  });
+  
+  分类栏.innerHTML = 拼接HTML;
+  分类栏.querySelectorAll(".cat-btn").forEach(按钮 => {
+	按钮.addEventListener("click", () => { 
+	  当前分类 = 按钮.dataset.cat; 
+	  渲染分类栏(); 
+	  渲染页面(true); 
+	});
+  });
+}
+
+let 搜索防抖定时器 = null;
+搜索框.addEventListener("input", () => { 
+  clearTimeout(搜索防抖定时器); 
+  搜索防抖定时器 = setTimeout(() => 渲染页面(true), 300); 
+});
+
+/* =========================================================
+   🎵 语音发音逻辑 (终极修复版)
+   ========================================================= */
+const 全局音频播放器 = new Audio();
+let 降级定时器 = null;
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.getVoices();
+}
+
+function 净化发音文本(原始文本) {
+  return 原始文本
+	.replace(/sth\./gi, "something")
+	.replace(/sb\./gi, "somebody")
+	.replace(/[\.,?!"]/g, "")
+	.trim();
+}
+
+function 播放本地发音(文本, 类型) {
+  if (!('speechSynthesis' in window)) return false; 
+  const 发音对象 = new SpeechSynthesisUtterance(文本);
+  const 目标lang = 类型 === 1 ? 'en-GB' : 'en-US';
+  发音对象.lang = 目标lang;
+  发音对象.rate = 0.9; 
+
+  const 语音列表 = window.speechSynthesis.getVoices();
+  // 强制严格匹配 en-GB 或 en-US
+  let 目标语音 = 语音列表.find(v => v.lang === 目标lang);
+  // 如果没有，尝试模糊匹配
+  if (!目标语音) {
+	目标语音 = 语音列表.find(v => v.lang.includes(目标lang) || v.lang.replace('_', '-').includes(目标lang));
+  }
+  
+  if (目标语音) 发音对象.voice = 目标语音;
+  
+  window.speechSynthesis.speak(发音对象);
+  return true;
+}
+
+function 播放发音(文本, 类型 = 1, 按钮元素 = null) {
+  const 清理文本 = 净化发音文本(文本);
+  if (!清理文本) return;
+
+  if (按钮元素) {
+	按钮元素.classList.remove('error');
+	按钮元素.classList.add('playing');
+	setTimeout(() => 按钮元素.classList.remove('playing'), 800);
+  }
+
+  全局音频播放器.pause();
+  全局音频播放器.src = ''; 
+  if (降级定时器) {
+	clearTimeout(降级定时器);
+	降级定时器 = null;
+  }
+  if ('speechSynthesis' in window) {
+	window.speechSynthesis.cancel(); 
+  }
+
+  let 已降级 = false; 
+
+  if (强制离线模式) {
+	播放本地发音(清理文本, 类型);
+	return;
+  }
+
+  const 编码文本 = encodeURIComponent(清理文本);
+  const 接口地址 = `https://dict.youdao.com/dictvoice?audio=${编码文本}&type=${类型}`;
+  
+  全局音频播放器.src = 接口地址;
+
+  const 触发降级 = (原因) => {
+	if (已降级) return;
+	已降级 = true;
+	if (降级定时器) clearTimeout(降级定时器);
+	console.log(`在线发音失败(${原因})，启动降级机制`);
+	播放本地发音(清理文本, 类型);
+  };
+
+  降级定时器 = setTimeout(() => 触发降级('超时'), 1500);
+
+  全局音频播放器.play().then(() => {
+	if (已降级) { 全局音频播放器.pause(); return; }
+	clearTimeout(降级定时器);
+  }).catch(e => {
+	// 这里如果是在某些限制环境的沙箱 IDE，会直接触发失败并标红
+	触发降级('浏览器拦截或网络错误');
+	if (按钮元素) 按钮元素.classList.add('error');
+  });
+}
+
+卡片容器.addEventListener('click', (e) => {
+  const 按钮 = e.target.closest('.voice-btn');
+  if (按钮) {
+	e.stopPropagation(); 
+	播放发音(按钮.dataset.word, parseInt(按钮.dataset.type, 10), 按钮);
+  }
+});
+
+紧急开关按钮.addEventListener('click', () => {
+  强制离线模式 = !强制离线模式;
+  if (强制离线模式) {
+	紧急开关按钮.textContent = '📴 当前状态：强制离线发音 (点击恢复)';
+	紧急开关按钮.classList.add('offline');
+	if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  } else {
+	紧急开关按钮.textContent = '🌐 当前状态：优先在线发音 (点击强制离线)';
+	紧急开关按钮.classList.remove('offline');
+  }
+});
+
+/* =========================================================
+   数据加载与初始化
+   ========================================================= */
+async function 获取JSON数据(url) {
+  const 响应 = await fetch(url, { cache: "no-cache" });
+  if (!响应.ok) throw new Error(`[HTTP ${响应.status}] 找不到文件: ${url}`);
+  return 响应.json();
+}
+
+async function 加载全部分片数据() {
+  try {
+	const 清单 = await 获取JSON数据('English_manifest.json');
+	const 分类数组 = Array.isArray(清单.categories) ? 清单.categories : [];
+	if(分类数组.length === 0) throw new Error("English_manifest.json 中 categories 数组为空");
+
+	const 请求结果 = await Promise.allSettled(分类数组.map(c => 获取JSON数据(c.file).then(数据 => ({ c, 数据 }))));
+
+	const 缓冲区 = [];
+	请求结果.forEach((结果, 索引) => {
+	  const c = 分类数组[索引];
+	  if (结果.status !== 'fulfilled') throw new Error(`加载分片失败: ${c.file}，请检查路径。`);
+	  
+	  const 数据源 = 结果.value.数据;
+	  let 条目数组 = [];
+
+	  if (Array.isArray(数据源)) {
+		条目数组 = 数据源;
+	  } else if (数据源 && Array.isArray(数据源.items)) {
+		条目数组 = 数据源.items;
+	  } else {
+		return; 
+	  }
+
+	  条目数组.forEach(条目 => {
+		if (!条目) return;
+		const 标题名 = 条目.name || 条目.phrase;
+		if (!标题名) return;
+
+		let 释义字符串 = '';
+		let 例句字符串 = '';
+
+		if (条目.translations && Array.isArray(条目.translations)) {
+		  释义字符串 = [...new Set(条目.translations.map(t => t.sCN))].filter(Boolean).join('；');
+		  例句字符串 = 条目.translations.map(t => {
+			 let 例句块 = "";
+			 if (t.sentence) 例句块 += `📝 ${t.sentence}`;
+			 if (t.tran) 例句块 += `\n💬 ${t.tran}`;
+			 return 例句块.trim();
+		  }).filter(Boolean).join('\n\n');
+		} else {
+		  释义字符串 = Array.isArray(条目.trans) ? 条目.trans.join('；') : (条目.desc || '');
+		}
+
+		const 音标 = 条目.usphone || 条目.ukphone || '';
+		
+		缓冲区.push({ 
+		  name: 标题名, 
+		  desc: 释义字符串, 
+		  syn: 音标 ? `/${音标}/` : (条目.syn || ''), 
+		  use: 例句字符串 || (条目.use || ''), 
+		  parse: 条目.parse || '', 
+		  props: 条目.props || null, 
+		  __cat: c.id, 
+		  __catName: c.name 
+		});
+	  });
+	});
+	return 缓冲区;
+  } catch (e) {
+	卡片容器.innerHTML = `<div class="error-box"><strong>❌ 词表加载失败</strong><br><br>错误信息：${转义HTML(e.message)}<br><br>👉 请检查 JSON 文件是否合法或路径是否正确。</div>`;
+	return [];
+  }
+}
+
+async function 初始化() {
+  渲染分类栏();
+  const 全部分片 = await 加载全部分片数据();
+  if (全部分片.length > 0) {
+	全部数据 = 全部分片;
+	渲染分类栏();
+	渲染页面();
+  }
+}
+初始化();
+  </script>
+ </body>
 </html>

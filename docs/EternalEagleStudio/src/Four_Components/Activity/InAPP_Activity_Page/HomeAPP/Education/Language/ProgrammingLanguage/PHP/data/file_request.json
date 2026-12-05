@@ -1,0 +1,18 @@
+[
+  {
+    "name": "文件读取与写入",
+    "desc": "使用原生的文件系统函数操作文件。",
+    "syn": "$content = file_get_contents('data.txt');\nfile_put_contents('data.txt', 'Hello');",
+    "use": "读取配置文件、写入日志。",
+    "parse": "如果是读取大文件，强烈建议使用 fopen 和 fgets 逐行读取，避免 file_get_contents 直接将整个文件读入内存导致 OOM。",
+    "props": []
+  },
+  {
+    "name": "文件上传处理",
+    "desc": "接收客户端上传的文件并移动到指定目录。",
+    "syn": "if ($_FILES['avatar']['error'] === UPLOAD_ERR_OK) {\n  move_uploaded_file($_FILES['avatar']['tmp_name'], 'uploads/' . $_FILES['avatar']['name']);\n}",
+    "use": "处理用户头像、附件上传。",
+    "parse": "上传的文件默认存放在临时目录。必须调用 move_uploaded_file 将其移出。务必校验文件的 MIME 类型和扩展名，防止上传 PHP 木马（WebShell）。",
+    "props": []
+  }
+]

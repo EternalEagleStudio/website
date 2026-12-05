@@ -1,0 +1,202 @@
+[
+  {
+    "name": "<iframe> 内嵌框架",
+    "desc": "在当前页面中嵌入另一个独立的 HTML 文档。",
+    "syn": "<iframe src=\"https://example.com\" title=\"外部页面\" loading=\"lazy\" sandbox=\"allow-scripts\"></iframe>",
+    "use": "用于嵌入地图、视频、第三方页面等。加载第三方内容时建议开启 sandbox 限制权限。",
+    "parse": "创建独立的浏览上下文，拥有自己的 document 与 window，跨域时无法直接访问内部 DOM。",
+    "props": [
+      {
+        "key": "src",
+        "val": "被嵌入文档的 URL。",
+        "syn": "src=\"https://a.com/\""
+      },
+      {
+        "key": "srcdoc",
+        "val": "直接以内联 HTML 字符串作为 iframe 内容（优先级高于 src）。",
+        "syn": "srcdoc=\"<p>Hello</p>\""
+      },
+      {
+        "key": "sandbox",
+        "val": "安全沙箱，默认禁用所有能力，需按需放行。",
+        "syn": "sandbox=\"allow-scripts allow-same-origin\"",
+        "options": [
+          { "key": "allow-scripts", "val": "允许执行脚本", "syn": "allow-scripts" },
+          { "key": "allow-same-origin", "val": "保留同源身份（慎与 scripts 同用）", "syn": "allow-same-origin" },
+          { "key": "allow-forms", "val": "允许提交表单", "syn": "allow-forms" },
+          { "key": "allow-popups", "val": "允许弹出新窗口", "syn": "allow-popups" },
+          { "key": "allow-top-navigation", "val": "允许操作顶层窗口", "syn": "allow-top-navigation" }
+        ]
+      },
+      {
+        "key": "loading",
+        "val": "懒加载控制，优化首屏性能。",
+        "syn": "loading=\"lazy\""
+      },
+      {
+        "key": "allow",
+        "val": "权限策略，按来源授予摄像头、麦克风等能力。",
+        "syn": "allow=\"camera; microphone\""
+      },
+      {
+        "key": "allowfullscreen",
+        "val": "布尔属性，允许 iframe 全屏。",
+        "syn": "allowfullscreen"
+      },
+      {
+        "key": "referrerpolicy",
+        "val": "加载 iframe 时的 Referer 策略。",
+        "syn": "referrerpolicy=\"no-referrer\""
+      },
+      {
+        "key": "title",
+        "val": "无障碍必填，为 iframe 提供可访问名称。",
+        "syn": "title=\"百度地图\""
+      }
+    ]
+  },
+  {
+    "name": "<embed> 嵌入外部内容",
+    "desc": "嵌入外部应用程序或交互内容，属于空元素。",
+    "syn": "<embed src=\"file.pdf\" type=\"application/pdf\" width=\"800\" height=\"600\">",
+    "use": "可嵌入 PDF、Flash（已废弃）、SVG 文件、音视频等外部资源。现代场景中若只是嵌入 HTML 页面，优先用 <iframe>；若要接入 DOM，用 <object> 或 <iframe>。",
+    "parse": "由浏览器插件机制或内部查看器处理。不同浏览器、不同资源类型的行为差异较大，兼容性不如 iframe。空元素，无内部降级内容。",
+    "props": [
+      {
+        "key": "src",
+        "val": "被嵌入资源的 URL。",
+        "syn": "src=\"file.pdf\""
+      },
+      {
+        "key": "type",
+        "val": "资源的 MIME 类型，帮助浏览器决定用哪个查看器。",
+        "syn": "type=\"application/pdf\""
+      },
+      {
+        "key": "width / height",
+        "val": "嵌入区域的像素尺寸。",
+        "syn": "width=\"800\" height=\"600\""
+      }
+    ]
+  },
+  {
+    "name": "<object> 通用嵌入",
+    "desc": "嵌入外部资源，并可包含降级内容。",
+    "syn": "<object data=\"file.pdf\" type=\"application/pdf\" width=\"800\" height=\"600\">\n  <p>您的浏览器无法显示 PDF，<a href=\"file.pdf\">点击下载</a>。</p>\n</object>",
+    "use": "与 <embed> 类似，但支持内部降级内容（子元素），当外部资源无法加载时显示。用于 PDF、图片、SVG 文件、旧的插件内容等。",
+    "parse": "浏览器先尝试加载 data，失败或不支持 type 时显示子内容。子元素可包含任意降级 HTML。",
+    "props": [
+      {
+        "key": "data",
+        "val": "资源的 URL（与 embed 的 src 语义一致）。",
+        "syn": "data=\"file.svg\""
+      },
+      {
+        "key": "type",
+        "val": "资源的 MIME 类型。",
+        "syn": "type=\"image/svg+xml\""
+      },
+      {
+        "key": "width / height",
+        "val": "嵌入区域尺寸。",
+        "syn": "width=\"400\" height=\"300\""
+      },
+      {
+        "key": "name",
+        "val": "为嵌入内容指定一个 name（可被 form/链接 target 引用）。",
+        "syn": "name=\"resultFrame\""
+      }
+    ]
+  },
+  {
+    "name": "<map> / <area> 图像热区",
+    "desc": "在图片上定义可点击的区域（热区映射）。",
+    "syn": "<img src=\"nav.png\" alt=\"导航\" usemap=\"#navmap\">\n<map name=\"navmap\">\n  <area shape=\"rect\" coords=\"0,0,100,50\" href=\"/home\" alt=\"首页\">\n  <area shape=\"circle\" coords=\"150,25,25\" href=\"/about\" alt=\"关于\">\n</map>",
+    "use": "适用于地图、信息图、带交互的图片等场景。map 的 name 与 img 的 usemap（带 # 前缀）关联。",
+    "parse": "<map> 是块级容器（渲染上没有可见样式），内部只能包含 <area>。<area> 是空元素，shape 决定坐标格式：rect（x1,y1,x2,y2）、circle（cx,cy,r）、poly（x1,y1,x2,y2,...）。",
+    "props": [
+      {
+        "key": "shape",
+        "val": "area 的形状。",
+        "syn": "shape=\"rect\"",
+        "options": [
+          { "key": "rect", "val": "矩形（x1,y1,x2,y2）", "syn": "shape=\"rect\"" },
+          { "key": "circle", "val": "圆形（cx,cy,r）", "syn": "shape=\"circle\"" },
+          { "key": "poly", "val": "多边形（多个坐标点）", "syn": "shape=\"poly\"" },
+          { "key": "default", "val": "覆盖整个图片", "syn": "shape=\"default\"" }
+        ]
+      },
+      {
+        "key": "coords",
+        "val": "坐标值，单位像素，格式由 shape 决定。",
+        "syn": "coords=\"0,0,100,50\""
+      },
+      {
+        "key": "href",
+        "val": "热区链接地址。",
+        "syn": "href=\"/home\""
+      },
+      {
+        "key": "alt",
+        "val": "热区替代文本，必填（无障碍）。",
+        "syn": "alt=\"首页\""
+      }
+    ]
+  },
+  {
+    "name": "<canvas> 画布",
+    "desc": "提供一个可通过 JavaScript 绘制图形的位图画布。",
+    "syn": "<canvas id=\"c\" width=\"300\" height=\"150\"></canvas>",
+    "use": "用于图表、游戏、图像处理等。所有绘制都依赖 JS 的 Canvas 2D 或 WebGL 上下文。",
+    "parse": "默认尺寸为 300×150，通过 CSS 放大会模糊，应直接设置 width/height 属性。标签之间的文本为降级提示。",
+    "props": [
+      {
+        "key": "width / height",
+        "val": "画布的实际像素分辨率（非 CSS 显示尺寸）。",
+        "syn": "width=\"600\" height=\"400\""
+      },
+      {
+        "key": "getContext",
+        "val": "JS API，获取绘制上下文。",
+        "syn": "const ctx = c.getContext('2d');",
+        "options": [
+          { "key": "2d", "val": "二维绘图上下文", "syn": "getContext('2d')" },
+          { "key": "webgl / webgl2", "val": "三维绘图上下文", "syn": "getContext('webgl2')" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "<svg> 矢量图形",
+    "desc": "在 HTML 中内联可缩放的矢量图形。",
+    "syn": "<svg width=\"100\" height=\"100\" viewBox=\"0 0 100 100\">\n  <circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"#22d3ee\"/>\n</svg>",
+    "use": "适合图标、图表、插画。矢量在任意缩放下都清晰，且可被 CSS 与 JS 直接控制。",
+    "parse": "SVG 元素属于独立的命名空间，内部标签（circle、path 等）与 HTML 标签规则不同，需注意区分。",
+    "props": [
+      {
+        "key": "viewBox",
+        "val": "定义坐标系与可视区域，是实现自适应的关键。",
+        "syn": "viewBox=\"0 0 24 24\""
+      },
+      {
+        "key": "fill / stroke",
+        "val": "填充色与描边色，可设为 currentColor 跟随文字颜色。",
+        "syn": "fill=\"currentColor\""
+      }
+    ]
+  },
+  {
+    "name": "<template> 模板",
+    "desc": "声明一段不会立即渲染、可被 JS 克隆复用的 HTML 片段。",
+    "syn": "<template id=\"card\">\n  <div class=\"card\">卡片</div>\n</template>",
+    "use": "配合 content 属性与 cloneNode 动态生成列表项，替代字符串拼接。",
+    "parse": "模板内容存在于独立的 DocumentFragment 中，其中的图片、脚本都不会加载或执行，直到被插入文档。",
+    "props": [
+      {
+        "key": "content",
+        "val": "JS 属性，返回模板内容的 DocumentFragment。",
+        "syn": "const n = tpl.content.cloneNode(true);"
+      }
+    ]
+  }
+]

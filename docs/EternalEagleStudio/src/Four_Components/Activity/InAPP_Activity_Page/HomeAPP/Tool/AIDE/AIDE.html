@@ -3,91 +3,136 @@
  <head>
   <meta charset="utf-8">
   <base href="/website/EternalEagleStudio/src/">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="cache-control" content="no-cache">
   <title>安卓编译器 AIDE</title>
   
-  <link rel="stylesheet" type="text/css" title="背景样式" href="Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Tool/AIDE/AIDE.css" blocking="render" crossorigin="anonymous">
-  <!-- integrity="sha512-QL9U9/LpQG3RLF+9JCY4N2d6VeCdoDHnPt8OPdapcx6aV5wKvYtb1KHNYqxQwRsCsa5UicbNhcUGoQ5YDST2Lw==" -->
+  <link rel="stylesheet" type="text/css" href="UI/Layout/Centre_Style.css" blocking="render">
+  <link rel="stylesheet" type="text/css" href="Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Tool/AIDE/AIDE.css" data-group="背景样式" blocking="render">
   
-  <!-- 浏览器不支持或关闭 JavaScript -->
-  <noscript>
-   您的浏览器不能执行 JavaScript 语言，页面无法正常显示。
-  </noscript>
+  <!-- CodeMirror -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/monokai.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/clike/clike.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/groovy/groovy.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/xml/xml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js"></script>
+  
+  <noscript>您的浏览器不能执行 JavaScript 语言。</noscript>
  </head>
  
- 
- 
- <body style="text-align: center;">
-  
-  
-  
-  <script type="text/javascript">
-	 if (!('blocking' in document.createElement('link'))) {
-	 // 轻提示：建议升级浏览器以获得最佳体验
-	 const banner = document.createElement('div');
-	 banner.textContent = '检测到您的浏览器版本较旧，部分功能可能受限。建议使用 谷歌Chrome ， 微软Edge ， 百度Baidu ， QQ浏览器 ， 360浏览器 等浏览器 或更新系统。';
-	 banner.style.cssText = 'background:#ffc107;color:#333;text-align:center;padding:8px;';
-	 document.body.prepend(banner);
-	}
-  </script>
-  
-  
-  
-  <header>安卓编译器 AIDE</header>
-  <div>
-   时间：<span id="时间"></span>
-   <script charset="utf-8" type="application/javascript">
-	 'use strict';
-	 
-	 setInterval(() => {
-		 document.getElementById('时间').innerHTML = new Date().toLocaleString();
-	 }, 1000);
-   </script>
-  </div>
-  
-  
-  
+ <body>
+  <header>
+	<button type="button" id="btn-back" class="icon-btn" style="visibility: hidden;">&lt;</button>
+	<span id="header-title">AIDE 编译器</span>
+	<span style="width: 40px;"></span>
+  </header>
   <hr>
   
-  
-  
   <main>
-   <div>
-	<button type="button">新建工程</button>
-	<br>
-	<button type="button">导入工程</button>
-	<br>
-	<button type="button">图片转换</button>
-	<br>
-	<button type="button">更多教程</button>
-   </div>
+   <!-- 视图 1：主页 -->
+   <section id="view-home" class="view active">
+	<ul class="menu-list">
+	  <li data-action="new-project">新建工程 <span>&gt;</span></li>
+	  <li data-action="import-project">导入工程 <span>&gt;</span></li>
+	  <li data-action="image-convert">图片工具 <span>&gt;</span></li>
+	</ul>
+   </section>
    
-   <div>
-	<p>模板</p>
-	<button type="button">AndroidX工程</button>
-	<br>
-	<button type="button">传统工程</button>
-	<br>
-	<button type="button">Jetpacj Compose</button>
-   </div>
+   <!-- 视图 2：模板选择 -->
+   <section id="view-templates" class="view">
+	<div class="template-grid">
+	  <div class="template-card" data-template="androidx">
+		<div class="preview-box"><div class="mock-header"></div></div>
+		<p>AndroidX 工程</p>
+	  </div>
+	  <div class="template-card" data-template="legacy">
+		<div class="preview-box"><div class="mock-header"></div></div>
+		<p>传统工程</p>
+	  </div>
+	  <div class="template-card" data-template="compose">
+		<div class="preview-box compose"></div>
+		<p>Jetpack Compose</p>
+	  </div>
+	</div>
+   </section>
    
-   <div>
-	<form action="#" method="post">
-	 <input type="text" name="name" placeholder="应用名称">
-	 <br>
-	 <input type="text" name="name" placeholder="包名">
-	 <br>
-	 <p>保存的位置</p>
-	 <input type="file" name="name" placeholder="保存的位置">
-	 <br>
-	 <p>语言</p>
-	 <button type="button">Java</button>
-	 <button type="button">Kotiln</button>
-	 <br>
-	 <input type="text" name="name" placeholder="支持设备的最低版本">
+   <!-- 视图 3：新建工程表单 -->
+   <section id="view-project-form" class="view">
+	<form id="new-project-form" novalidate>
+	  <input type="hidden" name="template" id="selected-template" value="androidx">
+	  <div class="form-group">
+		<label>应用名称</label>
+		<input type="text" name="appName" required placeholder="My Application">
+	  </div>
+	  <div class="form-group">
+		<label>包名</label>
+		<input type="text" name="packageName" required placeholder="com.example.app">
+	  </div>
+	  <div class="form-group">
+		<label>保存的位置</label>
+		<div id="save-location-display" class="fake-input">点击选择本地目录...</div>
+	  </div>
+	  <div class="form-group">
+		<label>语言</label>
+		<div class="segment-control">
+		  <button type="button" class="segment active" data-lang="java">Java</button>
+		  <button type="button" class="segment" data-lang="kotlin">Kotlin</button>
+		  <input type="hidden" name="language" value="java">
+		</div>
+	  </div>
+	  <div class="form-group">
+		<label>支持设备的最低版本</label>
+		<div id="sdk-display" class="fake-input">API 21 <span>&gt;</span></div>
+		<input type="hidden" name="minSdk" value="21">
+	  </div>
+	  <button type="submit" class="btn-primary" style="margin-top: 20px;">创建工程</button>
 	</form>
-   </div>
+   </section>
+
+   <!-- 视图 4：全屏编辑器界面 -->
+   <section id="view-editor" class="view">
+	<!-- 代码编辑区 (绝对铺满) -->
+	<div class="editor-container">
+	  <div id="code-editor"></div>
+	</div>
+
+	<!-- 左侧文件抽屉 -->
+	<div id="drawer-overlay" class="drawer-overlay"></div>
+	<aside id="file-drawer" class="side-drawer">
+	  <div class="drawer-header">工程目录</div>
+	  <div id="file-tree" class="file-tree"></div>
+	</aside>
+
+	<!-- 底部大纲抽屉 -->
+	<aside id="outline-drawer" class="bottom-drawer">
+	  <div class="drawer-header">
+		<span>代码大纲 (正则降级版)</span>
+		<button type="button" id="btn-close-outline" class="close-btn">×</button>
+	  </div>
+	  <ul id="outline-list" class="outline-list"></ul>
+	</aside>
+
+	<!-- 底部固定工具栏 -->
+	<div class="ide-toolbar">
+	  <button type="button" id="btn-toggle-drawer" class="tool-btn">📁<br>文件</button>
+	  <button type="button" id="btn-toggle-outline" class="tool-btn">📊<br>大纲</button>
+	  <button type="button" id="btn-undo" class="tool-btn">↩<br>撤销</button>
+	  <button type="button" id="btn-redo" class="tool-btn">↪<br>重做</button>
+	  <button type="button" id="btn-save" class="tool-btn primary">💾<br>保存</button>
+	</div>
+   </section>
   </main>
+
+  <!-- SDK 选择弹窗 -->
+  <div id="sdk-modal" class="modal-overlay">
+	<div class="modal-content">
+	  <div class="modal-header">请选择 SDK 版本</div>
+	  <ul class="sdk-list" id="sdk-list"></ul>
+	</div>
+  </div>
+
+  <script type="module" src="Four_Components/Activity/InAPP_Activity_Page/HomeAPP/Tool/AIDE/AIDE.js"></script>
  </body>
 </html>

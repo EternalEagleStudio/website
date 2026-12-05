@@ -1,0 +1,18 @@
+[
+  {
+    "name": "CommonJS (CJS)",
+    "desc": "Node.js 传统的模块规范。通过 require 引入，module.exports 导出。",
+    "syn": "// 导出\nmodule.exports = { name: 'A' };\n// 引入\nconst obj = require('./a.js');",
+    "use": "老项目或需要大量使用 Node 原生模块时的标准写法。",
+    "parse": "模块在第一次 require 时会被执行并缓存。后续再次 require 将直接从缓存读取，不会重复执行代码。",
+    "props": []
+  },
+  {
+    "name": "ES Modules (ESM)",
+    "desc": "现代 JavaScript 模块规范。通过 import 引入，export 导出。",
+    "syn": "// 导出\nexport const name = 'A';\nexport default function() {}\n// 引入\nimport { name } from './a.mjs';",
+    "use": "现代 Node.js 项目推荐使用。需在 package.json 中设置 \"type\": \"module\" 或将后缀改为 .mjs。",
+    "parse": "ESM 是静态解析的，在代码执行前就会确定依赖关系，且导入的变量是只读引用（实时绑定），不同于 CJS 的值拷贝。",
+    "props": []
+  }
+]

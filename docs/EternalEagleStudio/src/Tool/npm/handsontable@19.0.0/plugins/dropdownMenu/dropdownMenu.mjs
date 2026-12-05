@@ -1,0 +1,789 @@
+function _check_private_redeclaration(obj, privateCollection) {
+    if (privateCollection.has(obj)) {
+        throw new TypeError("Cannot initialize the same private elements twice on an object");
+    }
+}
+function _class_apply_descriptor_get(receiver, descriptor) {
+    if (descriptor.get) {
+        return descriptor.get.call(receiver);
+    }
+    return descriptor.value;
+}
+function _class_apply_descriptor_set(receiver, descriptor, value) {
+    if (descriptor.set) {
+        descriptor.set.call(receiver, value);
+    } else {
+        if (!descriptor.writable) {
+            throw new TypeError("attempted to set read only private field");
+        }
+        descriptor.value = value;
+    }
+}
+function _class_extract_field_descriptor(receiver, privateMap, action) {
+    if (!privateMap.has(receiver)) {
+        throw new TypeError("attempted to " + action + " private field on non-instance");
+    }
+    return privateMap.get(receiver);
+}
+function _class_private_field_get(receiver, privateMap) {
+    var descriptor = _class_extract_field_descriptor(receiver, privateMap, "get");
+    return _class_apply_descriptor_get(receiver, descriptor);
+}
+function _class_private_field_init(obj, privateMap, value) {
+    _check_private_redeclaration(obj, privateMap);
+    privateMap.set(obj, value);
+}
+function _class_private_field_set(receiver, privateMap, value) {
+    var descriptor = _class_extract_field_descriptor(receiver, privateMap, "set");
+    _class_apply_descriptor_set(receiver, descriptor, value);
+    return value;
+}
+function _class_private_method_get(receiver, privateSet, fn) {
+    if (!privateSet.has(receiver)) {
+        throw new TypeError("attempted to get private field on non-instance");
+    }
+    return fn;
+}
+function _class_private_method_init(obj, privateSet) {
+    _check_private_redeclaration(obj, privateSet);
+    privateSet.add(obj);
+}
+import { BasePlugin } from '../base/index.mjs';
+import { arrayEach } from '../../helpers/array.mjs';
+import { objectEach } from '../../helpers/object.mjs';
+import { CommandExecutor } from '../../utils/menu/commandExecutor.mjs';
+import { getDocumentOffsetByElement } from '../../utils/menu/utils.mjs';
+import { addClass, eventTargetEl, hasClass, isBottomMostColumnHeader, isHTMLElement, removeClass, setAttribute } from '../../helpers/dom/element.mjs';
+import { ItemsFactory } from '../../utils/menu/itemsFactory.mjs';
+import { Menu } from '../../utils/menu/menu/index.mjs';
+import { Hooks } from '../../core/hooks/index.mjs';
+import { COLUMN_LEFT, COLUMN_RIGHT, REMOVE_COLUMN, CLEAR_COLUMN, READ_ONLY, ALIGNMENT, SEPARATOR } from '../../utils/menu/predefinedItems/index.mjs';
+import { A11Y_HASPOPUP, A11Y_HIDDEN, A11Y_LABEL } from '../../helpers/a11y.mjs';
+import { syncIcon } from '../../themes/engine/icons.mjs';
+import { LICENSE, PLUGIN_DEPS } from './feature.generated.mjs';
+Hooks.getSingleton().register('afterDropdownMenuDefaultOptions');
+Hooks.getSingleton().register('beforeDropdownMenuShow');
+Hooks.getSingleton().register('afterDropdownMenuShow');
+Hooks.getSingleton().register('afterDropdownMenuHide');
+Hooks.getSingleton().register('afterDropdownMenuExecute');
+export const PLUGIN_KEY = 'dropdownMenu';
+export const PLUGIN_PRIORITY = 230;
+const BUTTON_CLASS_NAME = 'changeType';
+const BUTTON_ICON_CLASS_NAME = 'ht-dropdown-menu-button-icon';
+/**
+ * Marks a header that carries a trailing icon button, so styles that position something against
+ * the header's trailing edge - the ColumnSorting indicator - can keep clear of it. A class rather
+ * than a `:has()` selector: `:has()` on a header re-runs style invalidation on every grid DOM
+ * mutation, which is why it is banned in this package.
+ */ const HEADER_WITH_BUTTON_CLASS_NAME = 'has-header-button';
+const SHORTCUTS_GROUP = PLUGIN_KEY;
+var /**
+   * Flag which determines if the button that opens the menu was clicked.
+   *
+   * @type {boolean}
+   */ _isButtonClicked = /*#__PURE__*/ new WeakMap(), /**
+   * Add custom shortcuts to the provided menu instance.
+   *
+   * @param {Menu} menuInstance The menu instance.
+   */ _addCustomShortcuts = /*#__PURE__*/ new WeakSet(), /**
+   * Table click listener.
+   *
+   * @private
+   * @param {Event} event The mouse event object.
+   */ _onTableClick = /*#__PURE__*/ new WeakSet(), /**
+   * Returns the bounding rect of the button's ignoring the hit area box.
+   *
+   * @param {HTMLElement} button The change-type button element.
+   * @returns {{ top: number, left: number, right: number, bottom: number, width: number, height: number }}
+   */ _getButtonRect = /*#__PURE__*/ new WeakSet(), /**
+   * On after get column header listener.
+   *
+   * The header cell is reused between renders and core strips every `aria-*` attribute off it each
+   * time, while the button survives. So `aria-haspopup="menu"` is set again on every call while the
+   * plugin is on, not only when the button is created.
+   *
+   * @private
+   * @param {number} col Visual column index.
+   * @param {HTMLTableCellElement} TH Header's TH element.
+   */ _onAfterGetColHeader = /*#__PURE__*/ new WeakMap(), /**
+   * On menu after open listener.
+   *
+   * @private
+   * @fires Hooks#afterDropdownMenuShow
+   */ _onMenuAfterOpen = /*#__PURE__*/ new WeakSet(), /**
+   * Listener for the `afterSubmenuOpen` hook.
+   *
+   * @private
+   * @param {Menu} subMenuInstance The opened sub menu instance.
+   */ _onSubMenuAfterOpen = /*#__PURE__*/ new WeakSet(), /**
+   * On menu after close listener.
+   *
+   * @private
+   * @fires Hooks#afterDropdownMenuHide
+   */ _onMenuAfterClose = /*#__PURE__*/ new WeakSet(), /**
+   * Hook allows blocking horizontal scroll when the menu is opened by clicking on
+   * the column header button. This prevents from scrolling the viewport (jump effect) when
+   * the button is clicked.
+   *
+   * @param {number} visualColumn Visual column index.
+   * @returns {number | null}
+   */ _onBeforeViewportScrollHorizontally = /*#__PURE__*/ new WeakMap(), /**
+   * Hook sets the internal flag to `true` when the button is clicked.
+   *
+   * @param {MouseEvent} event The mouse event object.
+   */ _onBeforeOnCellMouseDown = /*#__PURE__*/ new WeakMap();
+/**
+ * @plugin DropdownMenu
+ * @class DropdownMenu
+ *
+ * @description
+ * This plugin creates the Handsontable Dropdown Menu. It allows to create a new column at any place in the grid
+ * among [other features](@/guides/accessories-and-menus/context-menu/context-menu.md#context-menu-with-specific-options).
+ * Possible values:
+ * * `true` (to enable default options),
+ * * `false` (to disable completely).
+ *
+ * or array of any available strings:
+ * * `["col_left", "col_right", "remove_col", "---------", "undo", "redo"]`.
+ *
+ * @example
+ * ::: only-for javascript
+ * ```js
+ * const container = document.getElementById('example');
+ * const hot = new Handsontable(container, {
+ *   data: data,
+ *   colHeaders: true,
+ *   // enable dropdown menu
+ *   dropdownMenu: true
+ * });
+ *
+ * // or
+ * const hot = new Handsontable(container, {
+ *   data: data,
+ *   colHeaders: true,
+ *   // enable and configure dropdown menu
+ *   dropdownMenu: ['remove_col', '---------', 'make_read_only', 'alignment']
+ * });
+ * ```
+ * :::
+ *
+ * ::: only-for react
+ * ```jsx
+ * <HotTable
+ *   data={data}
+ *   comments={true}
+ *   // enable and configure dropdown menu
+ *   dropdownMenu={['remove_col', '---------', 'make_read_only', 'alignment']}
+ * />
+ * ```
+ * :::
+ *
+ * ::: only-for angular
+ * ```ts
+ * settings = {
+ *   data: data,
+ *   comments: true,
+ *   // enable and configure dropdown menu
+ *   dropdownMenu: ["remove_col", "---------", "make_read_only", "alignment"],
+ * };
+ * ```
+ *
+ * ```html
+ * <hot-table [settings]="settings"></hot-table>
+ * ```
+ * :::
+ */ export class DropdownMenu extends BasePlugin {
+    /**
+   * Returns the plugin key used to identify this plugin in Handsontable settings.
+   */ static get PLUGIN_KEY() {
+        return PLUGIN_KEY;
+    }
+    /**
+   * Returns the priority order used to determine the order in which plugins are initialized.
+   */ static get PLUGIN_PRIORITY() {
+        return PLUGIN_PRIORITY;
+    }
+    /**
+   * Returns the list of plugin dependencies required before this plugin can be initialized.
+   */ static get PLUGIN_DEPS() {
+        return [
+            ...PLUGIN_DEPS
+        ];
+    }
+    /**
+   * Returns the license token of the plugin, its display name, where it is checked, and the tokens it
+   * requires.
+   */ static get LICENSE() {
+        return LICENSE;
+    }
+    /**
+   * Default menu items order when `dropdownMenu` is enabled by setting the config item to `true`:
+   * `'col_left'`, `'col_right'`, `'---------'`, `'remove_col'`, `'---------'`, `'clear_column'`,
+   * `'---------'`, `'make_read_only'`, `'---------'`, `'alignment'`.
+   *
+   * @returns {string[]}
+   */ static get DEFAULT_ITEMS() {
+        return [
+            COLUMN_LEFT,
+            COLUMN_RIGHT,
+            SEPARATOR,
+            REMOVE_COLUMN,
+            SEPARATOR,
+            CLEAR_COLUMN,
+            SEPARATOR,
+            READ_ONLY,
+            SEPARATOR,
+            ALIGNMENT
+        ];
+    }
+    /**
+   * Checks if the plugin is enabled in the handsontable settings. This method is executed in {@link Hooks#beforeInit}
+   * hook and if it returns `true` then the {@link DropdownMenu#enablePlugin} method is called.
+   *
+   * @returns {boolean}
+   */ isEnabled() {
+        return !!this.hot.getSettings()[PLUGIN_KEY];
+    }
+    /**
+   * Enables the plugin functionality for this Handsontable instance.
+   *
+   * @fires Hooks#afterDropdownMenuDefaultOptions
+   * @fires Hooks#beforeDropdownMenuSetItems
+   */ enablePlugin() {
+        if (this.enabled) {
+            return;
+        }
+        this.addHook('beforeOnCellMouseDown', _class_private_field_get(this, _onBeforeOnCellMouseDown));
+        this.addHook('beforeViewportScrollHorizontally', _class_private_field_get(this, _onBeforeViewportScrollHorizontally));
+        this.addHook('beforeDialogShow', ()=>this.close());
+        const settings = this.hot.getSettings()[PLUGIN_KEY];
+        const settingsObj = settings;
+        this.registerEvents();
+        if (typeof settingsObj.callback === 'function') {
+            this.commandExecutor.setCommonCallback(settingsObj.callback);
+        }
+        this.registerShortcuts();
+        super.enablePlugin();
+        this.callOnPluginsReady(()=>{
+            if (this.menu) {
+                this.menu.destroy();
+            }
+            this.menu = new Menu(this.hot, {
+                className: 'htDropdownMenu',
+                keepInViewport: true,
+                container: (typeof settings === 'object' ? settingsObj.uiContainer : null) || this.hot.rootPortalElement
+            });
+            this.menu.addLocalHook('afterOpen', ()=>_class_private_method_get(this, _onMenuAfterOpen, onMenuAfterOpen).call(this));
+            this.menu.addLocalHook('afterSubmenuOpen', (subMenuInstance)=>_class_private_method_get(this, _onSubMenuAfterOpen, onSubMenuAfterOpen).call(this, subMenuInstance));
+            this.menu.addLocalHook('afterClose', ()=>_class_private_method_get(this, _onMenuAfterClose, onMenuAfterClose).call(this));
+            this.menu.addLocalHook('executeCommand', (commandName, ...params)=>this.executeCommand(commandName, ...params));
+            // A plugin that enables after this one (Filters, priority 250 against 230) has not registered
+            // its items yet, so a key naming one of them cannot resolve here. The build still runs, so the
+            // commands exist for `executeCommand()` before the first open, but an unresolved key is
+            // skipped without a report: the build made by `open()` or `executeCommand()` reports it.
+            this.prepareMenuItems(false);
+        });
+    }
+    /**
+   * Prepares available dropdown menu's items list and registers them in commandExecutor.
+   *
+   * Rebuilt on every open, matching {@link ContextMenu#prepareMenuItems}. Building it once, when
+   * the plugin is enabled, left the list frozen at that moment: a plugin enabled later through
+   * `updateSettings` never reached the menu, and one disabled later kept entries that still ran.
+   *
+   * @private
+   * @param {boolean} [reportUnresolvedKeys=true] Whether a key that names no available item is reported.
+   * @fires Hooks#afterDropdownMenuDefaultOptions
+   * @fires Hooks#beforeDropdownMenuSetItems
+   */ prepareMenuItems(reportUnresolvedKeys = true) {
+        // The menu is built once every plugin is ready, so an `open()` before that has nothing to
+        // fill in yet.
+        if (!this.menu) {
+            return;
+        }
+        this.itemsFactory = new ItemsFactory(this.hot, DropdownMenu.DEFAULT_ITEMS, PLUGIN_KEY);
+        const settings = this.hot.getSettings()[PLUGIN_KEY];
+        const predefinedItems = {
+            items: this.itemsFactory.getItems(settings)
+        };
+        this.hot.runHooks('afterDropdownMenuDefaultOptions', predefinedItems);
+        this.itemsFactory.setPredefinedItems(predefinedItems.items);
+        const menuItems = this.itemsFactory.getItems(settings, reportUnresolvedKeys);
+        this.hot.runHooks('beforeDropdownMenuSetItems', menuItems);
+        this.menu.setMenuItems(menuItems);
+        // Register all commands. Predefined and added by user or by plugins
+        arrayEach(menuItems, (command)=>{
+            const cmd = command;
+            this.commandExecutor.registerCommand(cmd.key, command);
+        });
+    }
+    /**
+   * Updates the plugin's state.
+   *
+   * This method is executed when [`updateSettings()`](@/api/core.md#updatesettings) is invoked with any of the following configuration options:
+   *  - [`dropdownMenu`](@/api/options.md#dropdownmenu)
+   */ updatePlugin() {
+        this.disablePlugin();
+        this.enablePlugin();
+        super.updatePlugin();
+    }
+    /**
+   * Disables the plugin functionality for this Handsontable instance.
+   */ disablePlugin() {
+        this.close();
+        if (this.menu) {
+            this.menu.destroy();
+            // Cleared, as ContextMenu does. A destroyed menu left in the field still passes the guard in
+            // `prepareMenuItems()`, so a later `open()` or `executeCommand()` would rebuild items against
+            // a detached container on a plugin that is off.
+            this.menu = null;
+        }
+        this.unregisterShortcuts();
+        super.disablePlugin();
+    }
+    /**
+   * Register shortcuts responsible for toggling dropdown menu.
+   *
+   * @private
+   */ registerShortcuts() {
+        const gridContext = this.hot.getShortcutManager().getContext('grid');
+        const callback = ()=>{
+            const activeRange = this.hot.getSelectedRangeActive();
+            if (!activeRange) {
+                return;
+            }
+            const { highlight } = activeRange;
+            const highlightedHeaderElement = highlight.isHeader() ? this.hot.getCell(highlight.row ?? 0, highlight.col ?? 0, true) : null;
+            const isBottomMostHeaderSelected = highlight.isHeader() && (highlight.col ?? -1) >= 0 && !!highlightedHeaderElement && isBottomMostColumnHeader(highlightedHeaderElement);
+            const isHiddenNestedPlaceholderSelected = highlight.isHeader() && (highlight.col ?? -1) >= 0 && highlightedHeaderElement && hasClass(highlightedHeaderElement, 'hiddenHeader');
+            const isValidSelection = isBottomMostHeaderSelected || isHiddenNestedPlaceholderSelected || highlight.isCell();
+            if (isValidSelection && (highlight.col ?? -1) >= 0) {
+                let headerRow = isBottomMostHeaderSelected || isHiddenNestedPlaceholderSelected ? highlight.row ?? -1 : -1;
+                this.hot.selectColumns(highlight.col ?? 0, highlight.col ?? 0, headerRow);
+                const refreshedRange = this.hot.getSelectedRangeActive();
+                if (!refreshedRange) {
+                    return;
+                }
+                const { from } = refreshedRange;
+                const offset = getDocumentOffsetByElement(this.menu?.container ?? this.hot.rootElement, this.hot.rootDocument);
+                let target = this.hot.getCell(headerRow, from.col ?? 0, true)?.querySelector(`.${BUTTON_CLASS_NAME}`);
+                if (!target) {
+                    for(let row = -this.hot.view.getColumnHeadersCount(); row <= -1; row++){
+                        const candidate = this.hot.getCell(row, from.col ?? 0, true)?.querySelector(`.${BUTTON_CLASS_NAME}`);
+                        if (candidate) {
+                            target = candidate;
+                            headerRow = row;
+                            this.hot.selectColumns(highlight.col ?? 0, highlight.col ?? 0, headerRow);
+                            break;
+                        }
+                    }
+                }
+                if (!target && isHiddenNestedPlaceholderSelected) {
+                    for(let column = (from.col ?? 0) - 1; column >= 0; column--){
+                        const candidateHeader = this.hot.getCell(headerRow, column, true);
+                        if (!candidateHeader || hasClass(candidateHeader, 'hiddenHeader')) {
+                            continue; // eslint-disable-line no-continue
+                        }
+                        const candidateButton = candidateHeader?.querySelector(`.${BUTTON_CLASS_NAME}`);
+                        if (candidateButton) {
+                            target = candidateButton;
+                            this.hot.selectColumns(column, column, headerRow);
+                        }
+                        break;
+                    }
+                }
+                if (!target) {
+                    return;
+                }
+                if (!isHTMLElement(target)) {
+                    return;
+                }
+                const buttonRect = _class_private_method_get(this, _getButtonRect, getButtonRect).call(this, target);
+                const th = target.closest('th');
+                // For rowspanned headers the button may be mispositioned when the htRowspanHeader
+                // CSS class is not yet applied. Anchor to the TH's inner bottom (clientHeight, no
+                // borders) and use below:-1 so the positioner's +1 cancels out, placing the menu
+                // flush with the TH content bottom.
+                const isRowspanned = th && Number.parseInt(th.getAttribute('rowspan') ?? '1', 10) > 1;
+                const menuTop = isRowspanned ? th.getBoundingClientRect().top + th.clientHeight : buttonRect.bottom;
+                // Anchor to `target`'s own resolved coordinates, not `(headerRow, from.col)`: the
+                // hidden-nested-placeholder fallback above can point `target` at a DIFFERENT
+                // column's button (a preceding, non-hidden header cell) while leaving `from.col`
+                // referencing the originally-selected placeholder column, which has no button —
+                // that mismatch made the provider always return `null` and close the menu on the
+                // first outside scroll instead of following it (#12719).
+                const anchorCoords = th ? this.hot.getCoords(th) : null;
+                const anchorRow = anchorCoords?.row ?? headerRow;
+                const anchorColumn = anchorCoords?.col ?? null;
+                this.open({
+                    left: buttonRect.left + offset.left,
+                    top: menuTop + offset.top
+                }, {
+                    left: buttonRect.width,
+                    right: 0,
+                    above: 0,
+                    below: isRowspanned ? -1 : 3
+                }, anchorColumn === null ? undefined : ()=>{
+                    const headerCell = this.hot.getCell(anchorRow, anchorColumn, true);
+                    const button = headerCell?.querySelector(`.${BUTTON_CLASS_NAME}`);
+                    return button ? button.getBoundingClientRect() : null;
+                });
+                // Make sure the first item is selected (role=menuitem). Otherwise, screen readers
+                // will block the Esc key for the whole menu.
+                this.menu?.getNavigator()?.toFirstItem();
+            }
+        };
+        gridContext?.addShortcuts([
+            {
+                keys: [
+                    [
+                        'Shift',
+                        'Alt',
+                        'ArrowDown'
+                    ],
+                    [
+                        'Control/Meta',
+                        'Enter'
+                    ]
+                ],
+                callback,
+                runOnlyIf: ()=>{
+                    const highlight = this.hot.getSelectedRangeActive()?.highlight;
+                    const highlightedHeaderElement = highlight?.isHeader() ? this.hot.getCell(highlight.row ?? 0, highlight.col ?? 0, true) : null;
+                    const isHiddenNestedPlaceholderSelected = highlight?.isHeader() && (highlight.col ?? -1) >= 0 && highlightedHeaderElement && hasClass(highlightedHeaderElement, 'hiddenHeader');
+                    return !!(highlight && !this.menu?.isOpened() && highlight.isHeader() && (this.hot.selection.isCellVisible(highlight) || isHiddenNestedPlaceholderSelected));
+                },
+                captureCtrl: true,
+                group: SHORTCUTS_GROUP
+            },
+            {
+                keys: [
+                    [
+                        'Shift',
+                        'Alt',
+                        'ArrowDown'
+                    ]
+                ],
+                callback,
+                runOnlyIf: ()=>{
+                    const highlight = this.hot.getSelectedRangeActive()?.highlight;
+                    return !!(highlight && this.hot.selection.isCellVisible(highlight) && highlight.isCell() && !this.menu?.isOpened());
+                },
+                group: SHORTCUTS_GROUP
+            }
+        ]);
+    }
+    /**
+   * Unregister shortcuts responsible for toggling dropdown menu.
+   *
+   * @private
+   */ unregisterShortcuts() {
+        this.hot.getShortcutManager().getContext('grid')?.removeShortcutsByGroup(SHORTCUTS_GROUP);
+    }
+    /**
+   * Registers the DOM listeners.
+   *
+   * @private
+   */ registerEvents() {
+        this.eventManager.addEventListener(this.hot.rootElement, 'click', (event)=>_class_private_method_get(this, _onTableClick, onTableClick).call(this, event));
+    }
+    /**
+   * Opens the menu and positions it based on the passed coordinates.
+   *
+   * @param {{ top: number, left: number }|Event} position An object with `top` and `left` properties
+   * (coordinates relative to the browser viewport, without scroll offsets), or a native browser
+   * `Event` instance (e.g., a `MouseEvent`).
+   * @param {{ above: number, below: number, left: number, right: number }} offset An object that applies
+   * an offset to the menu position.
+   * @param {Function} [anchorRectProvider] Returns the current anchor rectangle for
+   * scroll-follow repositioning, or `null` when the anchor is no longer rendered.
+   * @fires Hooks#beforeDropdownMenuShow
+   * @fires Hooks#afterDropdownMenuShow
+   * @fires Hooks#afterDropdownMenuDefaultOptions
+   * @fires Hooks#beforeDropdownMenuSetItems
+   * @example
+   * ```js
+   * const menu = hot.getPlugin('dropdownMenu');
+   *
+   * hot.selectCell(0, 0);
+   * menu.open({ top: 50, left: 50 });
+   * ```
+   */ open(position, offset = {
+        above: 0,
+        below: 0,
+        left: 0,
+        right: 0
+    }, anchorRectProvider) {
+        // `isClosed()`, not `isOpened()`: a menu still being built is not open yet, and a nested `open()`
+        // from one of its item callbacks must not announce and position a second one (DEV-41).
+        if (this.menu && !this.menu.isClosed()) {
+            return;
+        }
+        // Fire the user-facing hook before any menu state is committed. If a listener calls
+        // `updateSettings({ dropdownMenu })`, the plugin reinitializes synchronously, and the
+        // open flow below proceeds on the fresh `this.menu` instance with the new items.
+        this.hot.runHooks('beforeDropdownMenuShow', this);
+        this.prepareMenuItems();
+        this.menu?.open();
+        objectEach(offset, (value, key)=>{
+            this.menu?.setOffset(key, value);
+        });
+        this.menu?.setPosition(position, anchorRectProvider);
+    }
+    /**
+   * Closes dropdown menu.
+   */ close() {
+        this.menu?.close();
+    }
+    /**
+   * Executes context menu command.
+   *
+   * The `executeCommand()` method works only for selected cells.
+   *
+   * When no cells are selected, `executeCommand()` doesn't do anything.
+   *
+   * You can execute the predefined commands that the default `dropdownMenu` items register:
+   *  * `'col_left'` - Insert column left
+   *  * `'col_right'` - Insert column right
+   *  * `'clear_column'` - Clear selected column (works only for selected columns, for example after `selectColumns()`)
+   *  * `'remove_col'` - Remove column
+   *  * `'make_read_only'` - Make cell read only
+   *  * `'alignment:left'` - Alignment to the left
+   *  * `'alignment:top'` - Alignment to the top
+   *  * `'alignment:right'` - Alignment to the right
+   *  * `'alignment:bottom'` - Alignment to the bottom
+   *  * `'alignment:middle'` - Alignment to the middle
+   *  * `'alignment:center'` - Alignment to the center (justify).
+   *
+   * Any other predefined command, such as `'undo'` or `'redo'`, works only when you list it in
+   * the [`dropdownMenu`](@/api/options.md#dropdownmenu) option. Running a command that the menu doesn't register
+   * throws an error.
+   *
+   * Or you can execute command registered in settings where `key` is your command name.
+   *
+   * @param {string} commandName Command name to execute.
+   * @param {*} params Additional parameters passed to the command executor.
+   * @fires Hooks#afterDropdownMenuDefaultOptions
+   * @fires Hooks#beforeDropdownMenuSetItems
+   */ executeCommand(commandName, ...params) {
+        // Commands are registered when the item list is built, which happens on open. A command
+        // contributed by a plugin that was enabled since the last build is not registered yet, so an
+        // unknown name earns a rebuild.
+        //
+        // Only an unknown one: rebuilding on every call would fire both item hooks per command, which
+        // a listener would see as noise. And never while the menu is open — it was just built, and a
+        // rebuild would swap the items out from under the click that is running this command.
+        // A command can also be registered under a key that itself contains a colon, so both names
+        // count as known here. `hasCommand()` is the boolean form of the resolution rule `execute()`
+        // applies, and asking it keeps the two from drifting apart. Testing only the primary name
+        // would rebuild the list on every colon-keyed command, which is exactly the per-call hook
+        // noise this check exists to avoid.
+        if (!this.commandExecutor.hasCommand(commandName) && (!this.menu || this.menu.isClosed())) {
+            this.prepareMenuItems();
+        }
+        this.commandExecutor.execute(commandName, ...params);
+    }
+    /**
+   * Turns on / off listening on dropdown menu.
+   *
+   * @private
+   * @param {boolean} listen Turn on listening when value is set to true, otherwise turn it off.
+   */ setListening(listen = true) {
+        if (this.menu?.isOpened()) {
+            const hotMenu = this.menu.hotMenu;
+            if (listen) {
+                hotMenu.listen();
+            } else {
+                hotMenu.unlisten();
+            }
+        }
+    }
+    /**
+   * Destroys the plugin instance.
+   */ destroy() {
+        this.close();
+        if (this.menu) {
+            this.menu.destroy();
+        }
+        super.destroy();
+    }
+    /**
+   * Initializes the plugin and registers the column header hook needed to inject the dropdown button.
+   */ constructor(hotInstance){
+        super(hotInstance), _class_private_method_init(this, _addCustomShortcuts), _class_private_method_init(this, _onTableClick), _class_private_method_init(this, _getButtonRect), _class_private_method_init(this, _onMenuAfterOpen), _class_private_method_init(this, _onSubMenuAfterOpen), _class_private_method_init(this, _onMenuAfterClose), _class_private_field_init(this, _isButtonClicked, {
+            writable: true,
+            value: void 0
+        }), _class_private_field_init(this, _onAfterGetColHeader, {
+            writable: true,
+            value: void 0
+        }), _class_private_field_init(this, _onBeforeViewportScrollHorizontally, {
+            writable: true,
+            value: void 0
+        }), _class_private_field_init(this, _onBeforeOnCellMouseDown, {
+            writable: true,
+            value: void 0
+        }), /**
+   * Instance of {@link CommandExecutor}.
+   *
+   * @private
+   * @type {CommandExecutor}
+   */ this.commandExecutor = new CommandExecutor(this.hot), /**
+   * Instance of {@link ItemsFactory}.
+   *
+   * @private
+   * @type {ItemsFactory}
+   */ this.itemsFactory = null, /**
+   * Instance of {@link Menu}.
+   *
+   * @private
+   * @type {Menu}
+   */ this.menu = null, _class_private_field_set(this, _isButtonClicked, false), _class_private_field_set(this, _onAfterGetColHeader, (col, TH)=>{
+            const existingButton = TH.querySelector(`.${BUTTON_CLASS_NAME}`);
+            // A header is reused between renders, and a `nestedHeaders` change moves the previous bottom
+            // level up, so a button is removed from every level it no longer belongs to.
+            if (!this.enabled || col < 0 || this.hot.view.isColumnHeaderCorner(TH) || !isBottomMostColumnHeader(TH)) {
+                if (existingButton) {
+                    const container = existingButton.parentNode;
+                    container?.removeChild(existingButton);
+                    if (isHTMLElement(container)) {
+                        removeClass(container, HEADER_WITH_BUTTON_CLASS_NAME);
+                    }
+                }
+                return;
+            }
+            // Plugin enabled and buttons already exists, return.
+            if (existingButton) {
+                // The container's class list is rebuilt on every header render (see `TableView`), while the
+                // button element itself survives - so the marker has to be re-applied here, not only where
+                // the button is created.
+                if (isHTMLElement(existingButton.parentNode)) {
+                    addClass(existingButton.parentNode, HEADER_WITH_BUTTON_CLASS_NAME);
+                }
+                // The button survives too, so its icon must follow a runtime `icons` remap or theme switch
+                // here as well - `syncIcon()` re-applies the mapping only when the theme's icons revision
+                // moved, so on an ordinary redraw this is one class check per header.
+                syncIcon(this.hot, existingButton, BUTTON_ICON_CLASS_NAME, 'menu');
+                if (this.hot.getSettings().ariaTags) {
+                    setAttribute(TH, [
+                        A11Y_HASPOPUP('menu')
+                    ]);
+                }
+                return;
+            }
+            const button = this.hot.rootDocument.createElement('button');
+            button.className = BUTTON_CLASS_NAME;
+            button.type = 'button';
+            button.tabIndex = -1;
+            syncIcon(this.hot, button, BUTTON_ICON_CLASS_NAME, 'menu');
+            if (this.hot.getSettings().ariaTags) {
+                setAttribute(button, [
+                    A11Y_HIDDEN(),
+                    A11Y_LABEL(' ')
+                ]);
+                setAttribute(TH, [
+                    A11Y_HASPOPUP('menu')
+                ]);
+            }
+            // prevent page reload on button click
+            button.onclick = function() {
+                return false;
+            };
+            const relativeContainer = TH.firstChild;
+            if (!relativeContainer) {
+                return;
+            }
+            const colHeaderSpan = relativeContainer.querySelector('.colHeader');
+            if (colHeaderSpan) {
+                relativeContainer.insertBefore(button, colHeaderSpan.nextSibling);
+            } else {
+                relativeContainer.appendChild(button);
+            }
+            if (isHTMLElement(relativeContainer)) {
+                addClass(relativeContainer, HEADER_WITH_BUTTON_CLASS_NAME);
+            }
+        }), _class_private_field_set(this, _onBeforeViewportScrollHorizontally, (visualColumn)=>{
+            return _class_private_field_get(this, _isButtonClicked) ? null : visualColumn;
+        }), _class_private_field_set(this, _onBeforeOnCellMouseDown, (event)=>{
+            // By ancestor, not by the target's own class: the button hosts a real icon element whose
+            // markup a theme `icons` renderer may extend, and the press may then target that markup.
+            if (eventTargetEl(event).closest(`.${BUTTON_CLASS_NAME}`) !== null) {
+                _class_private_field_set(this, _isButtonClicked, true);
+            }
+        });
+        // One listener for enable/disable functionality
+        this.hot.addHook('afterGetColHeader', _class_private_field_get(this, _onAfterGetColHeader));
+    }
+}
+function addCustomShortcuts(menuInstance) {
+    menuInstance.getKeyboardShortcutsCtrl()?.addCustomShortcuts([
+        {
+            keys: [
+                [
+                    'Control/Meta',
+                    'A'
+                ]
+            ],
+            callback: ()=>false
+        }
+    ]);
+}
+function onTableClick(event) {
+    // By ancestor, not by the target's own class, and the BUTTON is what is measured and walked
+    // up from: a theme `icons` renderer may put markup with its own pointer events inside the
+    // button's icon, and the press then targets that markup (`#onBeforeOnCellMouseDown` matches
+    // the same way).
+    const button = eventTargetEl(event).closest(`.${BUTTON_CLASS_NAME}`);
+    if (button) {
+        const offset = getDocumentOffsetByElement(this.menu?.container ?? this.hot.rootElement, this.hot.rootDocument);
+        const buttonRect = _class_private_method_get(this, _getButtonRect, getButtonRect).call(this, button);
+        const th = button.closest('th');
+        const cellCoords = th ? this.hot.getCoords(th) : null;
+        const visualColumn = cellCoords?.col ?? null;
+        const headerRowIndex = cellCoords?.row ?? -1;
+        event.stopPropagation();
+        _class_private_field_set(this, _isButtonClicked, false);
+        this.open({
+            left: buttonRect.left + offset.left,
+            top: buttonRect.bottom + offset.top
+        }, {
+            left: buttonRect.width,
+            right: 0,
+            above: 0,
+            below: 3
+        }, visualColumn === null ? undefined : ()=>{
+            const headerCell = this.hot.getCell(headerRowIndex, visualColumn, true);
+            const button = headerCell?.querySelector(`.${BUTTON_CLASS_NAME}`);
+            return button ? button.getBoundingClientRect() : null;
+        });
+    }
+}
+function getButtonRect(button) {
+    // The glyph is a real `<i class="ht-icon ht-icon-menu">` child of the button
+    // (`syncIcon(this.hot, button, BUTTON_ICON_CLASS_NAME, 'menu')` above), not a `::before` pseudo-element -
+    // measure its own box directly. Falls back to the button's own rect when the icon is missing
+    // (a theme config that maps the `menu` slot to nothing renders no `<i>` at all).
+    const icon = button.querySelector('.ht-icon');
+    const rect = (icon ?? button).getBoundingClientRect();
+    return {
+        top: rect.top,
+        left: rect.left,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height
+    };
+}
+function onMenuAfterOpen() {
+    this.hot.runHooks('afterDropdownMenuShow', this);
+    _class_private_method_get(this, _addCustomShortcuts, addCustomShortcuts).call(this, this.menu);
+}
+function onSubMenuAfterOpen(subMenuInstance) {
+    _class_private_method_get(this, _addCustomShortcuts, addCustomShortcuts).call(this, subMenuInstance);
+}
+function onMenuAfterClose() {
+    this.hot.listen();
+    this.hot.runHooks('afterDropdownMenuHide', this);
+}
+DropdownMenu.SEPARATOR = {
+    name: SEPARATOR
+};

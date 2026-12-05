@@ -1,23 +1,158 @@
-main{
-  height: 100%;
-  
+@charset "UTF-8";
+:root {
+  --primary: #009688;
+  --bg: #ffffff;
+  --text-main: #333333;
+  --text-sub: #888888;
+  --border: #e0e0e0;
+  --blue: #4285f4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+	--bg: #121212;
+	--text-main: #e0e0e0;
+	--text-sub: #9e9e9e;
+	--border: #333333;
+  }
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text-main);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  height: 100vh;
+  height: 100dvh; /* 兼容移动端 */
+  overflow: hidden;
+}
+
+header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-size: 1.2rem; font-weight: bold; }
+.icon-btn { background: none; border: none; font-size: 1.5rem; color: inherit; }
+hr { border: none; border-top: 1px solid var(--border); }
+
+main { flex: 1; position: relative; overflow: hidden; }
+.view { display: none; height: 100%; padding: 16px; }
+.view.active { display: flex; flex-direction: column; }
+
+/* ================= 视图 4：编辑器布局 ================= */
+/* 强制重置编辑器的 padding 和 flex */
+#view-editor.active { 
+  padding: 0; 
+  position: absolute; 
+  inset: 0; 
+  display: flex;
+  flex-direction: column;
+}
+
+/* 中间编辑器容器：占满剩余空间 */
+.editor-container {
+  flex: 1;
+  position: relative;
+  background: #272822; /* monokai 背景色，防止闪白 */
+  overflow: hidden;
+}
+
+/* CodeMirror 绝对定位铺满容器 */
+#code-editor {
+  position: absolute;
+  inset: 0;
+}
+.CodeMirror {
+  height: 100% !important;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 底部固定工具栏：不参与 flex 伸展 */
+.ide-toolbar {
+  height: 60px;
+  flex-shrink: 0; /* 防止被挤压 */
+  display: flex;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
   align-items: center;
-  
-  visibility: visible;
+  justify-content: space-around;
+  z-index: 5;
 }
-
-
-
-
-/** 默认激活 **/
-main div button{
-  
-  
-  border-radius: 360px;
-  
-  // padding: 20px;
-  
+.tool-btn {
+  background: transparent; border: none; font-size: 0.8rem; color: var(--text-main);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+  line-height: 1.2;
 }
+.tool-btn.primary { color: var(--blue); font-weight: bold; }
+
+/* --- 抽屉通用样式 --- */
+.drawer-overlay {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 8; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.drawer-overlay.open { opacity: 1; pointer-events: auto; }
+.drawer-header { 
+  padding: 12px 16px; font-weight: bold; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--bg);
+}
+.close-btn { background: none; border: none; font-size: 1.5rem; color: var(--text-main); }
+
+/* 左侧抽屉 (文件) */
+.side-drawer {
+  position: absolute;
+  top: 0; left: -260px; 
+  width: 260px; height: 100%;
+  background: var(--bg);
+  z-index: 9;
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+}
+.side-drawer.open { transform: translateX(260px); }
+.file-tree { flex: 1; overflow-y: auto; }
+.file-tree div { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 0.9rem; cursor: pointer; word-break: break-all; }
+.file-tree div.active { background: rgba(0, 150, 136, 0.1); color: var(--primary); border-left: 3px solid var(--primary); }
+
+/* 底部抽屉 (大纲) */
+.bottom-drawer {
+  position: absolute;
+  bottom: -50vh; left: 0; right: 0;
+  height: 50vh;
+  background: var(--bg);
+  z-index: 9;
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+}
+.bottom-drawer.open { transform: translateY(-50vh); }
+.outline-list { list-style: none; overflow-y: auto; padding: 10px 0; }
+.outline-list li { padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 0.9rem; display: flex; gap: 10px; cursor: pointer;}
+.outline-list li:active { background: rgba(0,0,0,0.05); }
+.outline-list li span { color: var(--primary); font-family: monospace; }
+
+/* 主页和表单样式 */
+.menu-list { list-style: none; width: 100%; }
+.menu-list li { padding: 16px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; }
+.template-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%; }
+.template-card { cursor: pointer; text-align: center; }
+.preview-box { width: 100%; aspect-ratio: 3/4; border: 1px solid var(--border); border-radius: 8px; background: #f9f9f9; margin-bottom: 8px; }
+.preview-box .mock-header { height: 20%; background: var(--primary); }
+.form-group { margin-bottom: 20px; width: 100%; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+.form-group input[type="text"] { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 4px; font-size: 1rem; background: transparent; color: inherit; }
+.fake-input { padding: 12px; border: 1px solid var(--border); border-radius: 4px; color: var(--text-sub); display: flex; justify-content: space-between; cursor: pointer; }
+.segment-control { display: flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.segment { flex: 1; padding: 10px; background: transparent; border: none; cursor: pointer; color: inherit; }
+.segment.active { background: var(--primary); color: white; }
+.btn-primary { width: 100%; padding: 14px; background: var(--blue); color: white; border: none; border-radius: 4px; font-size: 1.05rem; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; z-index: 100; align-items: flex-end; }
+.modal-overlay.active { display: flex; }
+.modal-content { width: 100%; max-height: 80vh; background: var(--bg); border-radius: 16px 16px 0 0; display: flex; flex-direction: column; }
+.modal-header { padding: 16px; border-bottom: 1px solid var(--border); font-weight: bold; }
+.sdk-list { list-style: none; overflow-y: auto; flex: 1; }
+.sdk-list li { padding: 16px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; }

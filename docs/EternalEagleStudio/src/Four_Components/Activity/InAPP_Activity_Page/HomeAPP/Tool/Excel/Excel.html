@@ -1,23 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
+ <head>
   <meta charset="utf-8">
   <base href="/website/EternalEagleStudio/src/">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <title>Handsontable 全功能版（类 Excel）</title>
-  
   <!-- 【修复】Handsontable 18 新版样式表 -->
   <link rel="stylesheet" href="Tool/npm/handsontable@18.1.2/styles/handsontable.min.css">
   <link rel="stylesheet" href="Tool/npm/handsontable@18.1.2/styles/ht-theme-main.min.css">
-  
   <script src="Tool/npm/handsontable@18.1.2/dist/handsontable.full.min.js"></script>
-  
   <!-- 中文语言包 -->
   <script src="Tool/npm/handsontable@18.1.2/languages/zh-CN.js"></script>
-  
   <!-- 升级公式计算引擎至 HyperFormula 3.5.0 -->
   <script src="Tool/npm/hyperformula@3.5.0/dist/hyperformula.full.min.js"></script>
-
   <style>
 	body { font-family: system-ui, -apple-system, sans-serif; margin: 10px; text-align: center; }
 	#hot { margin-bottom: 20px; touch-action: manipulation; }
@@ -27,21 +22,18 @@
 	button:active { opacity: 0.8; }
 	p.hint { font-size: 12px; color: #666; margin-bottom: 15px; }
   </style>
-</head>
-<body>
-
-  <header><h3>数学知识库（类 Excel 全功能版）</h3></header>
-
+ </head>
+ <body>
+  <header>
+   <h3>数学知识库（类 Excel 全功能版）</h3>
+  </header>
   <div class="toolbar">
-	<button id="addRowBtn">＋ 插入行</button>
-	<button id="addColBtn">＋ 插入列</button>
-	<button id="exportBtn" class="primary">导出干净 HTML</button>
+   <button id="addRowBtn">＋ 插入行</button>
+   <button id="addColBtn">＋ 插入列</button>
+   <button id="exportBtn" class="primary">导出干净 HTML</button>
   </div>
-  
   <p class="hint">手机端轻点直接输入；长按可唤出右键菜单（插入/删除/合并）；点击列头可排序、筛选。</p>
-
   <div id="hot"></div>
-
   <script>
 	const container = document.getElementById('hot');
 
@@ -181,6 +173,5 @@
 	  URL.revokeObjectURL(url);
 	});
   </script>
-
-</body>
+ </body>
 </html>

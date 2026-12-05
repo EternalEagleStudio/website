@@ -1,0 +1,18 @@
+[
+  {
+    "name": "匿名函数与闭包 (Closure)",
+    "desc": "没有指定名称的函数，常被用作回调或赋值给变量。",
+    "syn": "$greet = function($name) {\n  return \"Hello $name\";\n};\necho $greet('World');",
+    "use": "作为回调函数传递给 array_map、array_filter，或者用于延迟执行。",
+    "parse": "在闭包内部要使用外层的变量，必须用 use 关键字引入（如 use ($var)）。如果要修改外层变量，需用引用 use (&$var)。",
+    "props": []
+  },
+  {
+    "name": "箭头函数 (Arrow Functions)",
+    "desc": "PHP 7.4 引入的简短闭包语法。",
+    "syn": "$multiplier = 2;\n$fn = fn($n) => $n * $multiplier;\n// 无需 use ($multiplier)，自动按值捕获",
+    "use": "适合编写单行且不需要复杂逻辑的回调函数，大大简化代码。",
+    "parse": "箭头函数会自动从父作用域按值继承变量（外部变量），不能使用 use 关键字，且只能包含单个表达式。",
+    "props": []
+  }
+]

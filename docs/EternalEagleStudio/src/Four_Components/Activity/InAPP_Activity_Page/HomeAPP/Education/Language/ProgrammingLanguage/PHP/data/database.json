@@ -1,0 +1,27 @@
+[
+  {
+    "name": "PDO 预处理查询",
+    "desc": "安全执行 SQL 语句的方法，防止 SQL 注入。",
+    "syn": "$stmt = $pdo->prepare(\"SELECT * FROM users WHERE id = ?\");\n$stmt->execute([$id]);\n$data = $stmt->fetch(PDO::FETCH_ASSOC);",
+    "use": "凡是有用户输入的 SQL，必须使用预处理（Prepare）绑定参数。",
+    "parse": "先将 SQL 模板发送给数据库编译，再传输参数，使得参数永远不会被当作 SQL 指令执行。",
+    "props": [
+      {
+        "key": "fetch 模式",
+        "val": "获取结果集时的数据格式。",
+        "options": [
+          { "key": "PDO::FETCH_ASSOC", "val": "返回关联数组（键名为列名）", "syn": "fetch(PDO::FETCH_ASSOC)" },
+          { "key": "PDO::FETCH_OBJ", "val": "返回匿名对象", "syn": "fetch(PDO::FETCH_OBJ)" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "PDO 事务处理 (Transaction)",
+    "desc": "确保多条相关的 SQL 语句要么全部成功，要么全部回滚。",
+    "syn": "try {\n  $pdo->beginTransaction();\n  $pdo->exec(\"UPDATE account SET balance = balance - 100 WHERE id = 1\");\n  $pdo->exec(\"UPDATE account SET balance = balance + 100 WHERE id = 2\");\n  $pdo->commit();\n} catch (Exception $e) {\n  $pdo->rollBack();\n}",
+    "use": "银行转账、批量插入等需要保证数据一致性的场景。",
+    "parse": "开启事务后，在执行 commit() 之前的操作不会真正写入数据库。如果中途报错，catch 块中调用 rollBack() 撤销所有未提交的操作。",
+    "props": []
+  }
+]

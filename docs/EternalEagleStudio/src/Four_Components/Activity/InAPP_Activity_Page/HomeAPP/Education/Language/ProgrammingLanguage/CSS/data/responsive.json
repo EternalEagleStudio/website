@@ -1,0 +1,82 @@
+[
+  {
+    "name": "@media 媒体查询",
+    "desc": "根据设备的特性（如视口尺寸、屏幕方向、用户偏好、显示质量等）有条件地应用 CSS 样式，是响应式设计的核心机制。",
+    "syn": "/* 移动优先：默认写小屏样式 */\n.container { width: 100%; }\n\n/* 用 min-width 逐步增强 */\n@media (min-width: 768px) {\n  .container { width: 750px; margin: 0 auto; }\n}\n\n/* 范围语法（Media Queries Level 4+） */\n@media (400px <= width <= 900px) {\n  .card { flex-direction: row; }\n}\n\n/* 用户偏好：暗色模式 */\n@media (prefers-color-scheme: dark) {\n  :root { --bg: #111; --text: #eee; }\n}",
+    "use": "页面布局响应式适配、主题切换（暗色模式/高对比度）、可访问性适配（减弱动画/强制颜色）、打印样式控制。现代实践推荐移动优先（Mobile First）：默认样式面向小屏幕编写，再用 min-width 媒体查询逐级覆盖大屏布局，避免混用 max-width 和 min-width 导致样式覆盖顺序混乱[reference:1][reference:2]。断点不应追逐固定设备尺寸，而应以“内容开始撑不住或太空旷”的临界宽度为准，通常 640px、768px、1024px 三个断点即可覆盖多数场景。",
+    "parse": "媒体查询是一个逻辑表达式，结果为 true 或 false，为 true 时应用块内样式。它由可选的媒体类型、媒体特性表达式和逻辑运算符组成，媒体特性表达式必须用括号包裹。媒体查询不增加选择器优先级；条件之间用 and 连接表示“与”，用逗号分隔表示“或”[reference:6]。自 Media Queries Level 4 起，范围特性可用 min-/max- 前缀，也可用更简洁的 <= / >= / < / > 运算符表达[reference:7][reference:8]。W3C Media Queries Level 5 进一步扩展了用户偏好媒体特性（prefers-reduced-motion、prefers-contrast、forced-colors 等）[reference:9]。注意：媒体查询依赖 viewport meta 标签正确配置，否则移动端媒体查询可能失效[reference:10]。",
+    "props": [
+      {
+        "key": "媒体类型 (media type)",
+        "val": "声明查询所适用的设备大类。现代实践中主要使用 all 和 screen，print 用于打印样式；tv、speech 等已极少使用或废弃。媒体类型可省略，省略时默认为 all[reference:11]。",
+        "syn": "@media screen and (min-width: 768px) { ... }",
+        "options": [
+          { "key": "all", "val": "所有设备，默认值，可省略不写。", "syn": "@media all { ... }" },
+          { "key": "screen", "val": "屏幕设备（桌面、手机、平板）。", "syn": "@media screen { ... }" },
+          { "key": "print", "val": "打印预览或打印输出。", "syn": "@media print { .no-print { display: none; } }" }
+        ]
+      },
+      {
+        "key": "逻辑运算符",
+        "val": "组合多个媒体条件，构建复杂查询。not 对整条查询取反，and 表示“与”，逗号表示“或”；only 主要用于旧浏览器兼容，现代可忽略[reference:13][reference:14]。",
+        "syn": "@media not print and (min-width: 600px) { ... }",
+        "options": [
+          { "key": "and", "val": "所有条件都为真时才匹配。", "syn": "@media (min-width: 600px) and (orientation: landscape) { ... }" },
+          { "key": "逗号 (or)", "val": "任一条件为真即匹配。", "syn": "@media (max-width: 600px), (orientation: portrait) { ... }" },
+          { "key": "not", "val": "对整条查询取反，不能仅否定单个特性。", "syn": "@media not all and (monochrome) { ... }" },
+          { "key": "only", "val": "旧浏览器兼容，阻止旧 UA 解析后续特性。", "syn": "@media only screen and (min-width: 600px) { ... }" }
+        ]
+      },
+      {
+        "key": "范围语法 (Range Syntax)",
+        "val": "Media Queries Level 4 引入的数学比较写法，比 min-/max- 更直观，尤其适合表达“区间”条件[reference:15][reference:16]。",
+        "syn": "@media (400px <= width <= 900px) { ... }",
+        "options": [
+          { "key": "<= / >=", "val": "包含边界。width <= 900px 等价于 max-width: 900px。", "syn": "@media (width <= 900px) { ... }" },
+          { "key": "< / >", "val": "不包含边界。width < 900px 等价于 width <= 899.98px。", "syn": "@media (width < 900px) { ... }" },
+          { "key": "区间写法", "val": "一个表达式同时限定上下限，可读性优于 and 连接。", "syn": "@media (400px <= width <= 900px) { ... }" }
+        ]
+      },
+      {
+        "key": "视口尺寸特性",
+        "val": "最常用的媒体特性，基于视口或屏幕的宽度、高度进行查询。移动优先推荐只用 min-width 逐级增强[reference:17]。",
+        "syn": "@media (min-width: 1024px) { ... }",
+        "options": [
+          { "key": "width / min-width / max-width", "val": "视口宽度；min-width 用于移动优先，max-width 用于桌面优先回退。", "syn": "@media (min-width: 768px) { ... }" },
+          { "key": "height / min-height / max-height", "val": "视口高度，常用于全屏布局或横屏适配。", "syn": "@media (max-height: 500px) { ... }" },
+          { "key": "aspect-ratio / orientation", "val": "视口宽高比或方向（portrait / landscape）。", "syn": "@media (orientation: landscape) { ... }" },
+          { "key": "resolution / min-resolution", "val": "设备像素密度，用于高清屏图片或边框适配。", "syn": "@media (min-resolution: 2dppx) { ... }" }
+        ]
+      },
+      {
+        "key": "用户偏好特性 (User Preference)",
+        "val": "Media Queries Level 5 引入的可访问性与用户体验特性，尊重操作系统或浏览器级别的用户设置[reference:18][reference:19]。",
+        "syn": "@media (prefers-reduced-motion: reduce) { ... }",
+        "options": [
+          { "key": "prefers-color-scheme", "val": "用户偏好浅色/深色模式（light / dark），常配合自定义属性做主题切换。", "syn": "@media (prefers-color-scheme: dark) { :root { --bg: #111; } }" },
+          { "key": "prefers-reduced-motion", "val": "用户要求减少或关闭动画。应在基础样式中定义 transition/animation，再在此查询中覆盖为 none，否则覆盖可能不生效[reference:21]。", "syn": "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none; transition: none; } }" },
+          { "key": "prefers-contrast", "val": "用户偏好更高或更低对比度（more / less / custom）。", "syn": "@media (prefers-contrast: more) { .btn { border-width: 2px; } }" },
+          { "key": "forced-colors", "val": "系统强制颜色模式（如 Windows 高对比度），应避免硬编码颜色并尊重系统颜色。", "syn": "@media (forced-colors: active) { .btn { border: 1px solid ButtonText; } }" }
+        ]
+      },
+      {
+        "key": "输入与交互能力",
+        "val": "检测设备的主要输入方式，用于为触摸屏或鼠标设备分别优化交互体验。",
+        "syn": "@media (hover: hover) { .btn:hover { ... } }",
+        "options": [
+          { "key": "hover", "val": "主输入设备是否支持悬停（hover / none），触摸屏通常为 none。", "syn": "@media (hover: hover) { .card:hover { transform: translateY(-4px); } }" },
+          { "key": "pointer", "val": "主输入设备的精度（fine / coarse / none），鼠标为 fine，手指为 coarse。", "syn": "@media (pointer: coarse) { .btn { padding: 14px 20px; } }" }
+        ]
+      },
+      {
+        "key": "显示质量与环境",
+        "val": "用于渐进增强，根据设备的颜色能力或光线环境提供增强体验。",
+        "syn": "@media (dynamic-range: high) { ... }",
+        "options": [
+          { "key": "color-gamut", "val": "设备支持的色彩范围（srgb / p3 / rec2020），可用于广色域颜色。", "syn": "@media (color-gamut: p3) { .accent { color: oklch(0.7 0.2 30); } }" },
+          { "key": "dynamic-range", "val": "是否支持 HDR 高动态范围（standard / high）。", "syn": "@media (dynamic-range: high) { video { filter: brightness(1.1); } }" }
+        ]
+      }
+    ]
+  }
+]

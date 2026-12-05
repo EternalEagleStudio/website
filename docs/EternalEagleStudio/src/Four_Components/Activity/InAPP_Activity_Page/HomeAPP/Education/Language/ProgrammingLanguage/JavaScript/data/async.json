@@ -1,0 +1,87 @@
+[
+  {
+    "name": "Promise 承诺对象",
+    "desc": "用于表示一个异步操作的最终完成（或失败）及其结果值。",
+    "syn": "new Promise((resolve, reject) => {\n  setTimeout(() => resolve('成功'), 1000);\n})\n  .then(res => console.log(res))\n  .catch(err => console.error(err))\n  .finally(() => console.log('done'));",
+    "use": "解决了传统回调地狱的问题，支持链式调用与统一的错误处理。",
+    "parse": "有三种状态：Pending（进行中）、Fulfilled（已成功）、Rejected（已失败）。状态一旦改变就不可再变。then 返回一个新 Promise，因此可以链式调用；回调中抛出的错误会被自动转为 rejected。没有 catch 的 rejection 会触发 unhandledrejection。",
+    "props": [
+      {
+        "key": "常用静态方法",
+        "val": "处理多个并发请求：",
+        "options": [
+          { "key": "Promise.all", "val": "全部成功才成功，一个失败即失败（快速失败）", "syn": "Promise.all([p1, p2])" },
+          { "key": "Promise.allSettled", "val": "等待所有 Promise 结束，返回每项的状态与结果", "syn": "Promise.allSettled([p1, p2])" },
+          { "key": "Promise.race", "val": "哪个先改变状态，就采用哪个结果（含失败）", "syn": "Promise.race([p1, p2])" },
+          { "key": "Promise.any", "val": "首个成功的结果；全部失败才失败（AggregateError）", "syn": "Promise.any([p1, p2])" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "async / await 异步语法糖",
+    "desc": "基于 Promise 的异步编程终极方案，让异步代码写起来像同步代码。",
+    "syn": "async function getData() {\n  try {\n    const res = await fetch('/api');\n    if (!res.ok) throw new Error(res.status);\n    return await res.json();\n  } catch (err) {\n    console.error(err);\n  } finally {\n    console.log('done');\n  }\n}",
+    "use": "处理复杂的异步依赖逻辑，代码可读性极高；async 函数总是返回 Promise。",
+    "parse": "await 只能在 async 函数或模块顶层使用，它会暂停当前函数的执行，等待 Promise 决议，但不阻塞主线程。需要用 try/catch 捕获错误。串行的多个 await 会累加耗时，无依赖时应改用 Promise.all 并行。",
+    "props": []
+  },
+  {
+    "name": "Event Loop 事件循环",
+    "desc": "JavaScript 单线程异步执行的核心机制。",
+    "syn": "console.log(1);\nsetTimeout(() => console.log(2), 0);\nPromise.resolve().then(() => console.log(3));\nconsole.log(4);\n// 输出顺序：1, 4, 3, 2",
+    "use": "理解代码的执行顺序，排查「为什么先输出的是微任务」类问题。",
+    "parse": "同步代码直接在主线程执行。异步任务分为宏任务（Macrotask：setTimeout、setInterval、I/O、MessageChannel）和微任务（Microtask：Promise.then、queueMicrotask、MutationObserver）。每执行完一个宏任务，会清空所有微任务队列，然后可能进行渲染，再取下一个宏任务。",
+    "props": [
+      {
+        "key": "任务队列归属",
+        "val": "常见 API 的分类：",
+        "options": [
+          { "key": "微任务", "val": "Promise.then/catch/finally、queueMicrotask、MutationObserver", "syn": "queueMicrotask(fn)" },
+          { "key": "宏任务", "val": "setTimeout、setInterval、I/O、UI 事件回调", "syn": "setTimeout(fn, 0)" },
+          { "key": "渲染前", "val": "requestAnimationFrame 在渲染前执行，优先级介于微任务与渲染之间", "syn": "requestAnimationFrame(fn)" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "定时器与 rAF",
+    "desc": "setTimeout / setInterval / requestAnimationFrame 的使用与差异。",
+    "syn": "const id = setTimeout(() => {}, 1000);\nclearTimeout(id);\n\nconst tid = setInterval(() => {}, 1000);\nclearInterval(tid);\n\nfunction loop(t) {\n  requestAnimationFrame(loop);\n}\nrequestAnimationFrame(loop);",
+    "use": "延时任务用 setTimeout；轮询用 setInterval（注意清理）；动画和滚动相关的逐帧更新用 requestAnimationFrame。",
+    "parse": "setTimeout 的最小延迟在嵌套调用 5 层后会被限制为 4ms，且后台标签页会被节流。setInterval 不保证间隔精确，回调耗时过长会导致任务堆积。requestAnimationFrame 与屏幕刷新率同步（通常 60Hz），页面隐藏时自动暂停，更适合动画。",
+    "props": []
+  },
+  {
+    "name": "AbortController 取消异步任务",
+    "desc": "标准的中止信号机制，可用于取消 fetch、事件监听以及自定义异步流程。",
+    "syn": "const ctrl = new AbortController();\n\nfetch('/api', { signal: ctrl.signal })\n  .catch(e => {\n    if (e.name === 'AbortError') console.log('已取消');\n  });\n\nctrl.abort();\n\n// 超时控制\nconst t = setTimeout(() => ctrl.abort(), 5000);",
+    "use": "搜索框输入时取消上一次请求、组件卸载时中止请求、为 fetch 添加超时、清理长轮询。",
+    "parse": "abort() 后 signal.aborted 变为 true，并触发 abort 事件。fetch 被中止会以 AbortError 拒绝。同一个 controller 一旦 abort 就不能复用，需要重新创建。也可以用 AbortSignal.timeout(ms) 直接创建超时信号。",
+    "props": []
+  },
+  {
+    "name": "并发控制与重试",
+    "desc": "批量异步任务时限制并发数，避免压垮浏览器或后端；失败任务自动重试。",
+    "syn": "async function pool(tasks, limit = 5) {\n  const ret = [];\n  let i = 0;\n  const workers = Array(Math.min(limit, tasks.length))\n    .fill(0)\n    .map(async () => {\n      while (i < tasks.length) {\n        const idx = i++;\n        ret[idx] = await tasks[idx]();\n      }\n    });\n  await Promise.all(workers);\n  return ret;\n}\n\nasync function retry(fn, times = 3, delay = 500) {\n  for (let i = 0; i < times; i++) {\n    try { return await fn(); }\n    catch (e) { if (i === times - 1) throw e; await new Promise(r => setTimeout(r, delay * (i + 1))); }\n  }\n}",
+    "use": "批量上传文件、批量拉取分页数据、爬取限流；重试用于网络抖动的幂等请求。",
+    "parse": "Promise.all 会一次性发起所有请求，没有并发限制。并发池通过固定数量的 worker 共享任务索引实现。重试应采用指数退避（exponential backoff）并设置上限，非幂等请求（POST）重试需谨慎，避免重复提交。",
+    "props": []
+  },
+  {
+    "name": "手写 Promise 核心（面试向）",
+    "desc": "理解 Promise/A+ 规范的三个关键：状态机、then 链式返回新 Promise、回调异步执行。",
+    "syn": "class MyPromise {\n  #state = 'pending';\n  #value;\n  #handlers = [];\n  constructor(executor) {\n    const settle = (state, value) => {\n      if (this.#state !== 'pending') return;\n      this.#state = state;\n      this.#value = value;\n      this.#handlers.forEach(h => h());\n    };\n    try {\n      executor(v => settle('fulfilled', v), e => settle('rejected', e));\n    } catch (e) { settle('rejected', e); }\n  }\n  then(onFulfilled, onRejected) {\n    return new MyPromise((resolve, reject) => {\n      const run = () => queueMicrotask(() => {\n        const cb = this.#state === 'fulfilled' ? onFulfilled : onRejected;\n        if (typeof cb !== 'function') {\n          return this.#state === 'fulfilled' ? resolve(this.#value) : reject(this.#value);\n        }\n        try { resolve(cb(this.#value)); }\n        catch (e) { reject(e); }\n      });\n      this.#state === 'pending' ? this.#handlers.push(run) : run();\n    });\n  }\n}",
+    "use": "面试高频题，也是理解 async/await 底层的基础。真正上线请用原生 Promise。",
+    "parse": "规范要点：状态只能从 pending 转到 fulfilled/rejected 且不可逆；then 必须返回新 Promise 以支持链式；回调必须异步执行（微任务）；resolve 一个 Promise 会「解包」它；onFulfilled/onRejected 不是函数时要透传。手写实现通常省略 all/race 等静态方法。",
+    "props": []
+  },
+  {
+    "name": "Promise 常见陷阱与错误处理",
+    "desc": "Promise 的错误处理有几处反直觉的设计，生产代码中需要特别注意。",
+    "syn": "// 陷阱 1：忘记 return，链断了\nfetch('/a').then(r => { r.json(); }).then(d => d.x); // d 是 undefined\n\n// 正确：每个 then 都要 return\nfetch('/a').then(r => r.json()).then(d => d.x);\n\n// 陷阱 2：forEach 中发异步，无法等待\n[1,2].forEach(async id => { await save(id); }); // 不等\nawait Promise.all([1,2].map(id => save(id)));   // 正确\n\n// 陷阱 3：只有 catch，没有 return，吞掉了后续\np.then(step).catch(e => { log(e); }); // 不 throw 则后续继续\n\n// 陷阱 4：promise 内部的同步 throw 也会变成 reject\nnew Promise(() => { throw new Error('x'); }); // 不会崩，而是 reject",
+    "use": "链式调用、批量异步、错误透传、中间件式处理。",
+    "parse": "then 回调不 return 会让下游拿到 undefined；在 then 中 throw 等价于返回 rejected；catch 中不重新 throw 会吞掉错误，后续 then 仍会执行。async 函数中 await 一个 rejected 的 Promise 会抛出异常，必须 try/catch 或让调用方 catch。unhandledrejection 只对完全没有处理链的 rejection 触发，哪怕只是晚了几个微任务加 catch 也不触发。",
+    "props": []
+  }
+]

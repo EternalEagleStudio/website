@@ -1,0 +1,26 @@
+[
+  {
+    "name": "类与对象 (Class & Object)",
+    "desc": "面向对象编程的基础，用于封装数据和行为。",
+    "syn": "class User {\n  public function __construct(private string $name) {}\n  public function getName(): string { return $this->name; }\n}\n\n$u = new User('Tom');",
+    "use": "构建可复用的代码模块。现代 PHP（PHP 8.0+）推荐在构造函数中直接使用属性提升（Promoted Properties）。",
+    "parse": "可见性修饰符：public（内外均可访问）、protected（仅自身及子类）、private（仅自身）。",
+    "props": []
+  },
+  {
+    "name": "命名空间 (namespace / use)",
+    "desc": "解决类名冲突，组织代码目录结构。",
+    "syn": "namespace App\\Controllers;\nuse App\\Models\\User;\n\nclass HomeController { ... }",
+    "use": "现代 PHP（如 Composer 包管理）完全依赖命名空间实现自动加载（PSR-4 规范）。",
+    "parse": "一个文件通常只有一个命名空间。use 关键字用于导入其他命名空间的类，避免每次写冗长的完全限定名。",
+    "props": []
+  },
+  {
+    "name": "接口 (Interface) 与 Trait",
+    "desc": "接口定义规范，Trait 用于横向复用代码。",
+    "syn": "interface Logger {\n  public function log(string $msg);\n}\ntrait Loggable {\n  public function log(string $msg) { echo $msg; }\n}",
+    "use": "接口实现多态；Trait 解决 PHP 单继承的限制，将公共方法组合到类中。",
+    "parse": "类用 implements 实现接口，用 use 引入 Trait。",
+    "props": []
+  }
+]

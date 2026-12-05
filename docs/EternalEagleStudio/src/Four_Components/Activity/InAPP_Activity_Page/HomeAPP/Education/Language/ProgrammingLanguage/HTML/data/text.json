@@ -1,0 +1,439 @@
+[
+  {
+    "name": "<span> 行内容器",
+    "desc": "通用的行内元素，用于对文本片段单独设置样式。",
+    "syn": "<p>这是一段<span class=\"hl\">高亮</span>文字。</p>",
+    "use": "不能用来布局块级结构。适合包裹局部文字做变色、加粗、埋点标记等。",
+    "parse": "行内元素，宽高由其内容决定，设置 width/height 无效（除非改为 inline-block）。",
+    "props": [
+      {
+        "key": "class / id / style",
+        "val": "与 div 相同，用于挂载样式与标识。",
+        "syn": "class=\"hl\""
+      }
+    ]
+  },
+  {
+    "name": "<p> 段落",
+    "desc": "表示一段文本段落。",
+    "syn": "<p>这是一个段落，用于承载连续的说明文字。</p>",
+    "use": "正文内容的标准载体。段落之间浏览器会自动留出间距，无需额外写 <br>。",
+    "parse": "块级元素，默认上下外边距为 1em。内部不能再嵌套块级元素（如 div、p）。",
+    "props": []
+  },
+  {
+    "name": "<h1> ~ <h6> 标题",
+    "desc": "定义六级标题，数字越小层级越高。",
+    "syn": "<h1>一级标题</h1>\n<h2>二级标题</h2>\n<h3>三级标题</h3>",
+    "use": "构建页面的语义大纲。<h1> 建议每页仅一个（便于 SEO 与可访问性），标题层级应连续，不要跳级。HTML5.2 起标准上允许多个 h1，但实践上仍推荐单一主标题。",
+    "parse": "块级元素，浏览器自带递减的字号与加粗样式，可通过 CSS 完全覆盖。",
+    "props": [
+      {
+        "key": "层级对比",
+        "val": "不同层级对应不同的语义重要性与默认字号。",
+        "options": [
+          { "key": "h1", "val": "页面主标题，默认 2em", "syn": "<h1>标题</h1>" },
+          { "key": "h2", "val": "章节标题，默认 1.5em", "syn": "<h2>章节</h2>" },
+          { "key": "h3", "val": "小节标题，默认 1.17em", "syn": "<h3>小节</h3>" },
+          { "key": "h4~h6", "val": "更细层级，默认字号依次减小", "syn": "<h4>小标题</h4>" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "<a> 超链接",
+    "desc": "创建指向其他页面、文件或页面内位置的超链接。",
+    "syn": "<a href=\"https://example.com\" target=\"_blank\" rel=\"noopener noreferrer\">访问</a>",
+    "use": "最核心的导航元素。使用 target=\"_blank\" 打开新窗口时建议加 rel=\"noopener\"（现代浏览器已默认隐含，加它是兼容保险）；noreferrer 则会丢失 Referer。",
+    "parse": "行内元素。<a> 内部可以包裹块级元素（HTML5 允许），但不能再嵌套另一个 <a>。",
+    "props": [
+      {
+        "key": "href",
+        "val": "目标地址。可写网址、相对路径、锚点或协议链接。",
+        "syn": "href=\"#section1\"",
+        "options": [
+          { "key": "绝对地址", "val": "指向完整 URL", "syn": "href=\"https://a.com/\"" },
+          { "key": "相对地址", "val": "相对于当前页面的路径", "syn": "href=\"../css/a.css\"" },
+          { "key": "锚点", "val": "跳转到本页指定 id 的元素", "syn": "href=\"#top\"" },
+          { "key": "mailto / tel", "val": "唤起邮箱或拨号", "syn": "href=\"mailto:a@b.com\"" }
+        ]
+      },
+      {
+        "key": "target",
+        "val": "指定链接在何处打开。",
+        "syn": "target=\"_blank\"",
+        "options": [
+          { "key": "_self", "val": "当前窗口打开（默认）", "syn": "target=\"_self\"" },
+          { "key": "_blank", "val": "新标签页打开", "syn": "target=\"_blank\"" },
+          { "key": "_parent", "val": "在父框架中打开", "syn": "target=\"_parent\"" },
+          { "key": "name", "val": "在指定的具名窗口/iframe 打开", "syn": "target=\"resultFrame\"" }
+        ]
+      },
+      {
+        "key": "rel",
+        "val": "定义与目标文档的关系，影响安全与 SEO。",
+        "syn": "rel=\"noopener noreferrer\"",
+        "options": [
+          { "key": "noopener", "val": "阻止新页面通过 window.opener 操控原页面", "syn": "rel=\"noopener\"" },
+          { "key": "noreferrer", "val": "不发送 Referer 请求头", "syn": "rel=\"noreferrer\"" },
+          { "key": "nofollow", "val": "告知搜索引擎不传递权重", "syn": "rel=\"nofollow\"" },
+          { "key": "external", "val": "标记为外部链接", "syn": "rel=\"external\"" }
+        ]
+      },
+      {
+        "key": "download",
+        "val": "提示浏览器下载而非打开，值可作为默认文件名。",
+        "syn": "download=\"report.pdf\""
+      },
+      {
+        "key": "hreflang",
+        "val": "声明目标文档的语言，多语言 SEO 场景使用。",
+        "syn": "hreflang=\"en\""
+      }
+    ]
+  },
+  {
+    "name": "<br> 换行",
+    "desc": "在文本中强制插入一个换行，属于空元素。",
+    "syn": "第一行<br>第二行",
+    "use": "只用于诗句、地址等确实需要换行的文本场景，切勿用来做段落间距或布局。",
+    "parse": "行内元素，产生一个软换行，不会新增段落间距。",
+    "props": []
+  },
+  {
+    "name": "<hr> 分隔线",
+    "desc": "表示段落级别的主题分隔，渲染为一条横线，属于空元素。",
+    "syn": "<hr>",
+    "use": "用于内容章节之间的语义分隔。样式可通过 CSS 完全重写（border、height、background）。",
+    "parse": "块级元素，默认带有上下外边距与 1px 内嵌边框。",
+    "props": []
+  },
+  {
+    "name": "<ul> 无序列表",
+    "desc": "创建无顺序的列表，每项前默认显示圆点。",
+    "syn": "<ul>\n  <li>项目一</li>\n  <li>项目二</li>\n</ul>",
+    "use": "用于导航菜单、特性列表等无先后顺序的集合。常配合 CSS 重置 list-style 后做菜单。",
+    "parse": "块级元素，其直接子元素应为 <li>。默认有左内边距与圆点标记。",
+    "props": [
+      {
+        "key": "list-style",
+        "val": "CSS 属性，控制标记样式，重置为 none 常用于菜单。",
+        "syn": "list-style: none;"
+      }
+    ]
+  },
+  {
+    "name": "<ol> 有序列表",
+    "desc": "创建有顺序的列表，每项前默认显示数字。",
+    "syn": "<ol start=\"3\">\n  <li>第三步</li>\n  <li>第四步</li>\n</ol>",
+    "use": "用于操作步骤、排行榜等有明确顺序的场景。",
+    "parse": "块级元素，其直接子元素应为 <li>。序号由浏览器自动生成，可通过 CSS counter 自定义。",
+    "props": [
+      {
+        "key": "start",
+        "val": "指定列表起始序号。",
+        "syn": "start=\"5\""
+      },
+      {
+        "key": "reversed",
+        "val": "布尔属性，让序号倒序排列。",
+        "syn": "reversed"
+      },
+      {
+        "key": "type",
+        "val": "指定编号类型。",
+        "syn": "type=\"A\"",
+        "options": [
+          { "key": "1", "val": "阿拉伯数字（默认）", "syn": "type=\"1\"" },
+          { "key": "A / a", "val": "大写 / 小写英文字母", "syn": "type=\"A\"" },
+          { "key": "I / i", "val": "大写 / 小写罗马数字", "syn": "type=\"i\"" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "<li> 列表项",
+    "desc": "定义列表中的一个条目，只能作为 ul / ol / menu 的子元素。",
+    "syn": "<li>列表内容</li>",
+    "use": "承载列表的每一项，内部可以嵌套新的 ul/ol 形成多级列表。",
+    "parse": "块级元素，浏览器会自动为其生成 ::marker 标记。",
+    "props": [
+      {
+        "key": "value",
+        "val": "仅用于 <ol> 中，临时改变该项的序号。",
+        "syn": "value=\"10\""
+      }
+    ]
+  },
+  {
+    "name": "<dl> / <dt> / <dd> 描述列表",
+    "desc": "创建由术语（dt）与描述（dd）组成的键值对列表。",
+    "syn": "<dl>\n  <dt>HTML</dt>\n  <dd>超文本标记语言</dd>\n</dl>",
+    "use": "适合展示术语表、参数说明、FAQ 等成对数据。",
+    "parse": "块级元素，其直接子元素应为 <dt> 与 <dd>，一组 dt 可对应多个 dd。也允许 <div> 包裹分组，便于样式控制。",
+    "props": []
+  },
+  {
+    "name": "<pre> 预格式化文本",
+    "desc": "保留文本中的空格与换行，以等宽字体显示。",
+    "syn": "<pre>\n  第一行\n    第二行（缩进保留）\n</pre>",
+    "use": "展示代码、ASCII 艺术、日志等需要保留原始排版的文本。常与 <code> 组合使用。",
+    "parse": "块级元素，会原样保留源码中的空白与换行，因此标签后的第一个换行会被忽略，其余照旧。",
+    "props": []
+  },
+  {
+    "name": "<code> 代码片段",
+    "desc": "表示一段计算机代码文本。",
+    "syn": "<p>使用 <code>console.log()</code> 输出日志。</p>",
+    "use": "行内标记代码。多行代码块应与 <pre> 嵌套使用，并配合 CSS 高亮。",
+    "parse": "行内元素，浏览器默认使用等宽字体，不做任何语法解析。",
+    "props": [
+      {
+        "key": "与 pre 组合",
+        "val": "多行代码的标准写法。",
+        "syn": "<pre><code>const a = 1;</code></pre>"
+      }
+    ]
+  },
+  {
+    "name": "<kbd> 键盘输入",
+    "desc": "表示用户从键盘输入的文本。",
+    "syn": "按 <kbd>Ctrl</kbd> + <kbd>S</kbd> 保存",
+    "use": "用于文档中的快捷键说明，常与 <code>、<samp> 组合表达输入输出。",
+    "parse": "行内元素，浏览器默认使用等宽字体显示。",
+    "props": []
+  },
+  {
+    "name": "<samp> 程序输出",
+    "desc": "表示计算机程序或系统的示例输出。",
+    "syn": "<p>运行结果：<samp>Hello, World!</samp></p>",
+    "use": "用于展示控制台输出、错误信息、日志片段等，与 <kbd>（输入）、<code>（代码）配成一组。",
+    "parse": "行内元素，浏览器默认使用等宽字体，无其他特殊样式。",
+    "props": []
+  },
+  {
+    "name": "<var> 变量",
+    "desc": "表示数学表达式、编程或逻辑中的变量符号。",
+    "syn": "<p>方程 <var>x</var> + <var>y</var> = <var>z</var></p>",
+    "use": "用于数学/技术写作中强调变量名，浏览器默认渲染为斜体。",
+    "parse": "行内元素，默认斜体，无更多语义。注意：这与代码中的变量无关，代码请用 <code>。",
+    "props": []
+  },
+  {
+    "name": "<strong> 强调（重要）",
+    "desc": "表示内容具有强烈的重要性、严肃性或紧急性。",
+    "syn": "<strong>警告：</strong>此操作不可撤销。",
+    "use": "用于提示关键信息。语义上比 <b> 更明确，屏幕阅读器可能会加重语气朗读。",
+    "parse": "行内元素，浏览器默认渲染为加粗，但语义不等于加粗。可嵌套多层用于递进强调。",
+    "props": []
+  },
+  {
+    "name": "<em> 强调（语气）",
+    "desc": "表示内容需要语气上的强调，改变句子的含义重心。",
+    "syn": "我<em>真的</em>不知道。",
+    "use": "用于改变语句语义重心的词。默认斜体，但语义不同于 <i>。",
+    "parse": "行内元素，屏幕阅读器可能会以重音方式朗读。可嵌套形成递进强调。",
+    "props": []
+  },
+  {
+    "name": "<b> / <i> / <u> / <s> 文本样式",
+    "desc": "一组不带有强语义的文本呈现标签。",
+    "syn": "<b>加粗</b> <i>斜体</i> <u>下划线</u> <s>删除线</s>",
+    "use": "仅表示视觉样式，不传达语义。表达“重要”用 strong、“强调”用 em、“删除”用 del、“插入”用 ins。",
+    "parse": "均为行内元素，浏览器分别渲染为加粗、斜体、下划线、删除线。",
+    "props": [
+      {
+        "key": "语义对照",
+        "val": "推荐用语义标签替代纯样式标签。",
+        "options": [
+          { "key": "b → strong", "val": "需要表达重要性时", "syn": "<strong>重要</strong>" },
+          { "key": "i → em", "val": "需要表达语气强调时", "syn": "<em>强调</em>" },
+          { "key": "s → del", "val": "表示已删除的旧价格等", "syn": "<del>￥99</del>" },
+          { "key": "u → ins", "val": "表示新插入的内容", "syn": "<ins>新增</ins>" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "<del> / <ins> 删除与插入",
+    "desc": "表示文档中已删除（del）或新插入（ins）的内容，常用于版本修订展示。",
+    "syn": "<p>原价 <del datetime=\"2024-05-20\">￥99</del>，现价 <ins datetime=\"2024-05-24\">￥59</ins></p>",
+    "use": "价格调整、条款修订、协作编辑等场景。视觉上 del 通常为删除线、ins 通常为下划线，但语义明确。",
+    "parse": "行内元素（也可作为块级使用）。datetime 属性记录变更时间，cite 属性记录变更依据 URL，两者仅机器可读。",
+    "props": [
+      {
+        "key": "datetime",
+        "val": "变更发生的时间（ISO 8601）。",
+        "syn": "datetime=\"2024-05-24T10:00:00+08:00\""
+      },
+      {
+        "key": "cite",
+        "val": "变更依据或说明的 URL，仅供机器读取。",
+        "syn": "cite=\"https://a.com/changelog\""
+      }
+    ]
+  },
+  {
+    "name": "<mark> 高亮",
+    "desc": "标记文本中因相关性而被高亮的片段。",
+    "syn": "<p>搜索关键词：<mark>HTML</mark></p>",
+    "use": "常用于搜索结果中高亮匹配词。默认黄底黑字，可用 CSS 自定义。",
+    "parse": "行内元素，浏览器默认套用 background-color: yellow 与 color: black。",
+    "props": []
+  },
+  {
+    "name": "<small> 小号文本",
+    "desc": "表示附注、免责声明等小字号文本（如版权信息）。",
+    "syn": "<small>© 2024 衡鹰工作室 版权所有</small>",
+    "use": "适用于法律声明、版权、旁注等次要信息。",
+    "parse": "行内元素，默认字号为父元素的 80% 左右。",
+    "props": []
+  },
+  {
+    "name": "<sub> / <sup> 上下标",
+    "desc": "定义下标与上标文本。",
+    "syn": "H<sub>2</sub>O 与 E = mc<sup>2</sup>",
+    "use": "用于化学式、数学幂次、脚注编号等。",
+    "parse": "行内元素，sub 会降低基线并缩小字号，sup 则升高基线，均不影响行高（可用 CSS 调整）。",
+    "props": []
+  },
+  {
+    "name": "<cite> 作品名称",
+    "desc": "表示所引用作品的标题（书籍、电影、歌曲、论文等）。",
+    "syn": "<p>推荐阅读：<cite>《HTML 权威指南》</cite></p>",
+    "use": "用于作品名而非作者名。<blockquote> 的 cite 属性用于注明来源 URL，与 <cite> 标签是两回事。",
+    "parse": "行内元素，浏览器默认渲染为斜体。",
+    "props": []
+  },
+  {
+    "name": "<dfn> 术语定义",
+    "desc": "表示术语在其首次出现的位置，用于术语定义场景。",
+    "syn": "<p><dfn>HTML</dfn> 是超文本标记语言。</p>",
+    "use": "常与 <dt> 或含有术语定义的段落搭配。可通过 title 属性提供更完整的定义。",
+    "parse": "行内元素，浏览器默认斜体。",
+    "props": [
+      {
+        "key": "title",
+        "val": "为术语提供简短定义。",
+        "syn": "title=\"HyperText Markup Language\""
+      }
+    ]
+  },
+  {
+    "name": "<blockquote> 块引用",
+    "desc": "表示从其他来源引用的整段内容。",
+    "syn": "<blockquote cite=\"https://source.com\">\n  <p>被引用的段落。</p>\n</blockquote>",
+    "use": "用于较长的引用。建议用 cite 属性标明来源 URL（该属性不渲染）。",
+    "parse": "块级元素，默认带有左右各 40px 的内外边距。",
+    "props": [
+      {
+        "key": "cite",
+        "val": "引用来源的 URL，仅供机器读取，不会显示。",
+        "syn": "cite=\"https://a.com/article\""
+      }
+    ]
+  },
+  {
+    "name": "<q> 行内引用",
+    "desc": "表示行内的短引用。",
+    "syn": "<p>他说：<q>明天见</q></p>",
+    "use": "用于句中引用。浏览器会自动添加中文引号或英文引号。",
+    "parse": "行内元素，默认通过 ::before/::after 自动插入引号，可用 CSS quotes 自定义。",
+    "props": [
+      {
+        "key": "cite",
+        "val": "引用来源的 URL，仅供机器读取。",
+        "syn": "cite=\"https://a.com\""
+      }
+    ]
+  },
+  {
+    "name": "<ruby> / <rt> / <rp> 注音",
+    "desc": "为东亚文字提供注音或音标（如汉字拼音、日语假名）。",
+    "syn": "<ruby>漢<rp>(</rp><rt>hàn</rt><rp>)</rp>字<rp>(</rp><rt>zì</rt><rp>)</rp></ruby>",
+    "use": "用于中文注音、日语振假名等。rt 是实际的注音文本，rp 是供不支持 ruby 的旧浏览器显示的降级括号。",
+    "parse": "ruby 会为每个基础字符组配一个 rt 注解，垂直堆叠显示。现代浏览器默认支持 ruby。",
+    "props": [
+      {
+        "key": "rp",
+        "val": "供不支持 ruby 的浏览器显示的括号字符。",
+        "syn": "<rp>(</rp>...<rp>)</rp>"
+      },
+      {
+        "key": "rtc",
+        "val": "注音文字容器（可容纳多组 rt），较新标准，支持度参差。",
+        "syn": "<rtc><rt>hàn</rt></rtc>"
+      }
+    ]
+  },
+  {
+    "name": "<bdi> / <bdo> 双向文本",
+    "desc": "bdi 用于隔离可能影响外层文本方向的嵌入内容；bdo 用于强制覆盖文本方向。",
+    "syn": "<p><bdi>مرحبا</bdi> 和 <bdi>Hello</bdi></p>\n<p><bdo dir=\"rtl\">Hello</bdo></p>",
+    "use": "bdi 用于“不知道内容方向”的场景（如用户昵称列表）；bdo 用于强制翻转方向（如阿拉伯语混排）。",
+    "parse": "bdi 会自动隔离（相当于 unicode-bidi: isolate）；bdo 必须配合 dir，会强制整个元素按指定方向渲染。",
+    "props": [
+      {
+        "key": "dir（仅 bdo 使用）",
+        "val": "强制方向。",
+        "syn": "dir=\"rtl\"",
+        "options": [
+          { "key": "ltr", "val": "从左到右", "syn": "dir=\"ltr\"" },
+          { "key": "rtl", "val": "从右到左", "syn": "dir=\"rtl\"" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "<time> 时间",
+    "desc": "以机器可读的格式标记日期或时间。",
+    "syn": "<time datetime=\"2024-05-24\">2024 年 5 月 24 日</time>",
+    "use": "利于搜索引擎与浏览器识别时间，可用于日历提醒、文章发布时间标注。",
+    "parse": "datetime 属性提供标准格式，元素内的文本可以是任意人类可读写法。",
+    "props": [
+      {
+        "key": "datetime",
+        "val": "机器可读的时间格式（ISO 8601）。",
+        "syn": "datetime=\"2024-05-24T10:00:00+08:00\""
+      }
+    ]
+  },
+  {
+    "name": "<address> 联系信息",
+    "desc": "表示某个人或组织的联系信息。",
+    "syn": "<address>\n  联系邮箱：<a href=\"mailto:a@b.com\">a@b.com</a>\n</address>",
+    "use": "用于作者联系方式、公司地址等，常位于 article 或 footer 内。不应用于“非联系方式”的地址。",
+    "parse": "块级元素，浏览器默认渲染为斜体，可用 CSS 覆盖。",
+    "props": []
+  },
+  {
+    "name": "<abbr> 缩写",
+    "desc": "标记缩写或首字母缩略词。",
+    "syn": "<abbr title=\"HyperText Markup Language\">HTML</abbr>",
+    "use": "title 属性提供全称，鼠标悬停时以提示气泡显示，提升可读性。",
+    "parse": "行内元素，浏览器对 title 的提示样式不可定制。",
+    "props": [
+      {
+        "key": "title",
+        "val": "缩写的完整拼写。",
+        "syn": "title=\"Cascading Style Sheets\""
+      }
+    ]
+  },
+  {
+    "name": "<hgroup> 标题组",
+    "desc": "将主标题与其副标题、标语组合为一个语义整体。",
+    "syn": "<hgroup>\n  <h1>HTML 标签使用大全</h1>\n  <p>网页语言速查手册</p>\n</hgroup>",
+    "use": "适合“主标题 + 副标题”的配对场景，让大纲只识别主标题，副标题不参与文档大纲。",
+    "parse": "块级元素，通常包含一个 h1~h6 与一个或多个 p。浏览器无特殊默认样式。",
+    "props": []
+  },
+  {
+    "name": "<search> 搜索区域",
+    "desc": "表示页面中与搜索相关的一组内容（表单、结果等）的语义容器。",
+    "syn": "<search>\n  <form>\n    <input type=\"search\" name=\"q\">\n  </form>\n</search>",
+    "use": "较新的语义元素，用于包裹搜索区域，为辅助技术提供更明确的地标信息。支持度逐年提升，建议同时提供 role=\"search\" 兜底。",
+    "parse": "块级元素，默认无特殊样式，等同于一个 div，但语义更明确。",
+    "props": []
+  }
+]

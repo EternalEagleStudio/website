@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>环境探测 IDE</title>
+  <link rel="stylesheet" href="style.css">
+ </head>
+ <body>
+  <div class="toolbar">
+   <button id="runBtn">▶ 运行并探测</button>
+   <button id="clearBtn">清空报告</button>
+   <select id="sandboxMode"> <option value="allow-scripts allow-same-origin allow-forms allow-popups allow-modals">宽松（可测 localStorage 等）</option> <option value="allow-scripts">严格沙箱（测受限能力）</option> </select> <label> <input type="checkbox" id="vconsoleToggle" checked> 注入 vConsole </label>
+  </div>
+  <div class="ide">
+   <div class="editor-pane">
+    <textarea id="editor" spellcheck="false"></textarea>
+   </div>
+   <div class="output-pane">
+    <div class="preview-wrap">
+     <iframe id="preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
+    </div>
+    <div class="report">
+     <div class="tabs">
+      <button data-tab="env" class="active">环境能力</button>
+      <button data-tab="console">Console</button>
+      <button data-tab="resources">资源 Content-Type</button>
+      <button data-tab="mermaid">Mermaid</button>
+      <button data-tab="errors">错误</button>
+     </div>
+     <div class="tab-content active" id="tab-env"></div>
+     <div class="tab-content" id="tab-console"></div>
+     <div class="tab-content" id="tab-resources">
+      <div class="url-probe">
+       <input id="urlInput" placeholder="探测 URL 的 Content-Type (如 https://...)">
+       <button id="urlProbeBtn">探测</button>
+      </div>
+      <div id="urlProbeResult" style="margin-bottom:6px;"></div>
+      <div id="resourceList"></div>
+     </div>
+     <div class="tab-content" id="tab-mermaid"></div>
+     <div class="tab-content" id="tab-errors"></div>
+    </div>
+   </div>
+  </div>
+  <script src="script.js"></script>
+ </body>
+</html>

@@ -1,0 +1,75 @@
+[
+  {
+    "name": "视图过渡 (View Transitions，同文档)",
+    "desc": "在同一文档内对 DOM 状态切换自动生成平滑的过渡动画，无需手动编写 @keyframes。",
+    "syn": "document.startViewTransition(() => {\n  // 更新 DOM 的同步操作\n  updateDOM();\n});",
+    "use": "单页应用中的页面/视图切换、列表项增删、模态框开合等状态变化，用原生 API 替代手动动画编排。",
+    "parse": "同文档视图过渡于 2025-10-14 成为 Baseline 新近可用（Firefox 144 完成支持）。浏览器版本：Chrome/Edge 111+、Firefox 133+（实际稳定支持更晚，以 144 为 Baseline 节点）、Safari 18+。跨文档视图过渡（@view-transition { navigation: auto }）在 Firefox 中尚未实现，仍为 Limited。视图过渡适合作为增强层，不应作为功能依赖。",
+    "props": [
+      {
+        "key": "同文档过渡",
+        "val": "通过 JS API 触发，在快照之间自动插值。",
+        "syn": "document.startViewTransition(() => domUpdate());"
+      },
+      {
+        "key": "跨文档过渡",
+        "val": "在样式表中声明，用于 MPA 导航，但 Firefox 尚未支持。",
+        "syn": "@view-transition { navigation: auto; }"
+      },
+      {
+        "key": "命名与定位",
+        "val": "通过 view-transition-name 指定参与过渡的独立元素。",
+        "syn": ".card { view-transition-name: card-detail; }"
+      }
+    ]
+  },
+  {
+    "name": "滚动驱动动画 (animation-timeline)",
+    "desc": "将动画进度绑定到滚动容器的滚动位置，而不是时间轴。",
+    "syn": ".reveal {\n  animation: fade linear both;\n  animation-timeline: view();\n  animation-range: entry 0% cover 30%;\n}",
+    "use": "滚动进入视口时揭示内容、视差效果、滚动进度条等，无需 scroll 事件监听。",
+    "parse": "Baseline 状态为 **Limited**，不是全浏览器可用。Chromium 115+ 和 Safari 26+ 已支持；Firefox 的发布版本截至 2026 年仍未启用（仅 Nightly 后台开启）。必须使用 @supports (animation-timeline: scroll()) 进行特性检测，并确保滚动动画不是内容可见性的唯一手段。animation-range-start / animation-range-end 和 timeline-scope 在 Firefox 中仍未实现。",
+    "props": [
+      {
+        "key": "时间线函数",
+        "val": "scroll() 绑定到滚动容器，view() 绑定到元素在视口中的可见进度。",
+        "options": [
+          { "key": "scroll()", "val": "以滚动容器的滚动偏移为进度。", "syn": "animation-timeline: scroll(root);" },
+          { "key": "view()", "val": "以元素进入/离开视口的进度为进度。", "syn": "animation-timeline: view();" }
+        ]
+      },
+      {
+        "key": "范围控制",
+        "val": "使用 animation-range 精确控制动画生效的滚动区间。",
+        "syn": "animation-range: entry 0% cover 30%;"
+      },
+      {
+        "key": "强制回退",
+        "val": "必须提供特性检测和基础可见性保障。",
+        "syn": "@supports (animation-timeline: scroll()) { ... }"
+      }
+    ]
+  },
+  {
+    "name": "@starting-style 入场过渡",
+    "desc": "为元素首次渲染（或从 display: none 变为可见）时定义起始样式，使入场过渡成为可能。",
+    "syn": "@starting-style {\n  .dialog {\n    opacity: 0;\n    transform: translateY(-10px);\n  }\n}\n.dialog {\n  transition: opacity 0.3s, transform 0.3s;\n}",
+    "use": "模态框、Popover、Toast 等首次出现时的淡入/滑入效果；此前这类入场动画通常需要 JavaScript 或额外的类名切换。",
+    "parse": "Baseline 新近可用（2024-08-06 起）。浏览器版本：Chrome/Edge 117+、Firefox 129+、Safari 17.5+，全局覆盖率约 90%。@starting-style 本身是稳定的，但与之配合的 transition-behavior: allow-discrete 在 Firefox 中对 display / content-visibility 的过渡支持不完整，退场动画在 Firefox 中可能被跳过。",
+    "props": [
+      {
+        "key": "声明位置",
+        "val": "既可以作为独立 at-rule，也可以嵌套在选择器内。",
+        "options": [
+          { "key": "独立声明", "val": "在样式表顶层声明。", "syn": "@starting-style { .el { opacity: 0; } }" },
+          { "key": "嵌套声明", "val": "写在元素自身规则内。", "syn": ".el { @starting-style { opacity: 0; } }" }
+        ]
+      },
+      {
+        "key": "与 discrete 过渡配合",
+        "val": "需要 transition-behavior: allow-discrete 才能对 display 等离散属性做过渡。",
+        "syn": "transition: opacity 0.3s, display 0.3s allow-discrete;"
+      }
+    ]
+  }
+]

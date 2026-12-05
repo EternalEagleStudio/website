@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tool 注册表管理器</title>
+  <style>
+		* { box-sizing: border-box; }
+		body {
+			font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
+			margin: 0;
+			background: #f6f8fa;
+			color: #1f2328;
+		}
+		.主容器 { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
+		h1 { font-size: 20px; margin: 0 0 6px; }
+		h2 {
+			font-size: 15px;
+			margin: 0 0 12px;
+			color: #0969da;
+			border-left: 4px solid #0969da;
+			padding-left: 8px;
+		}
+		.面板 {
+			background: #fff;
+			border: 1px solid #d0d7de;
+			border-radius: 10px;
+			padding: 16px;
+			margin-bottom: 16px;
+		}
+		.行 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+		.行:last-child { margin-bottom: 0; }
+		button {
+			padding: 7px 14px;
+			border: 1px solid transparent;
+			border-radius: 6px;
+			background: #0969da;
+			color: #fff;
+			cursor: pointer;
+			font-size: 14px;
+			transition: .2s;
+		}
+		button:hover { filter: brightness(1.06); }
+		button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+		button.次要按钮 { background: #fff; color: #1f2328; border-color: #d0d7de; }
+		button.成功按钮 { background: #1f883d; }
+		button.危险按钮 { background: #cf222e; }
+		table { width: 100%; border-collapse: collapse; font-size: 13px; }
+		th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #d0d7de; vertical-align: top; }
+		th { background: #f6f8fa; font-size: 12px; letter-spacing: .03em; color: #57606a; font-weight: 600; }
+		tr:last-child td { border-bottom: none; }
+		.等宽 { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+		.辅助说明 { color: #57606a; font-size: 13px; line-height: 1.6; }
+		.版本行 { display: flex; gap: 6px; align-items: center; margin: 3px 0; }
+		.版本行 input {
+			flex: 1;
+			padding: 4px 6px;
+			border: 1px solid #d0d7de;
+			border-radius: 4px;
+			font-family: ui-monospace, monospace;
+			font-size: 12px;
+		}
+		.版本行 .版本号 {
+			min-width: 80px;
+			font-weight: 600;
+			font-size: 12px;
+			font-family: ui-monospace, monospace;
+		}
+		.小按钮 { padding: 3px 7px; font-size: 12px; border-radius: 4px; }
+		.空提示 { color: #8c959f; font-size: 14px; padding: 20px; text-align: center; }
+		#日志 {
+			font-family: ui-monospace, monospace;
+			font-size: 12px;
+			background: #f6f8fa;
+			border: 1px solid #d0d7de;
+			border-radius: 6px;
+			padding: 10px;
+			max-height: 160px;
+			overflow: auto;
+			white-space: pre-wrap;
+			display: none;
+		}
+		.包名 { font-weight: 600; font-family: ui-monospace, monospace; }
+		.迷你 { font-size: 11px; color: #57606a; }
+	</style>
+ </head>
+ <body>
+  <div class="主容器">
+   <h1>📦 Tool 注册表管理器</h1>
+   <p class="辅助说明" style="margin-top:0">先选择与 <code>Tool.js</code> 同级的目录（例如 <code>/Tool/</code>），读取 <code>软件包.js</code>， 编辑后保存回同一目录；也可导出 <code>软件包.json</code> 用于备份或部署。
+    <br>
+    <span style="color:#1a7f37;">💡 现已支持 <b>作用域包（@scope/name）</b> 的智能提取！</span></p>
+   <div class="面板">
+    <h2>1. 目录授权与扫描</h2>
+    <div class="行">
+     <button id="选择目录按钮" type="button">📁 选择 Tool 目录（读写）</button>
+     <button id="重新加载按钮" class="次要按钮" type="button" disabled>🔄 重新加载</button>
+     <button id="扫描npm按钮" class="成功按钮" type="button" disabled>🔍 扫描 npm 目录并提取</button>
+     <button id="自检按钮" class="次要按钮" type="button">🧪 Tool 自检</button>
+    </div>
+    <p id="目录状态" class="辅助说明">尚未选择目录</p>
+    <div id="日志"></div>
+   </div>
+   <div class="面板">
+    <h2>2. 包注册表</h2>
+    <div class="行">
+     <button id="添加包按钮" class="次要按钮" type="button" disabled>➕ 添加包</button>
+     <button id="保存JS按钮" class="成功按钮" type="button" disabled>💾 保存为 软件包.js</button>
+     <button id="导出JSON按钮" class="次要按钮" type="button">⬇ 导出 软件包.json</button>
+    </div>
+    <div id="表格区">
+     <div class="空提示">加载中…</div>
+    </div>
+   </div>
+  </div>
+  <script type="module" src="./Tool管理器.js"></script>
+ </body>
+</html>

@@ -1,0 +1,66 @@
+[
+  {
+	"name": "手写 call / apply / bind",
+	"desc": "三者都是显式绑定 this 的方法，手写可以彻底理解它们的差异。",
+	"syn": "Function.prototype.myCall = function(ctx, ...args) {\n  ctx = ctx ?? globalThis;\n  const key = Symbol('fn');\n  ctx[key] = this;\n  const ret = ctx[key](...args);\n  delete ctx[key];\n  return ret;\n};\n\nFunction.prototype.myApply = function(ctx, args = []) {\n  return this.myCall(ctx, ...args);\n};\n\nFunction.prototype.myBind = function(ctx, ...preset) {\n  const fn = this;\n  return function bound(...args) {\n    // new 调用时 this 指向实例，而非绑定的 ctx\n    return new.target ? new fn(...preset, ...args) : fn.myCall(ctx, ...preset, ...args);\n  };\n}",
+	"use": "面试高频；理解 apply 传数组、bind 返回新函数且可预设参数、new 优先级高于 bind。",
+	"parse": "用 Symbol 作为临时键避免覆盖 ctx 上的同名属性。call/apply 立即执行，bind 返回新函数；bind 预设的参数会排在新传入参数之前。bind 返回的函数作为构造函数 new 时，绑定的 this 会被忽略，且实例应继承原函数的 prototype（完整实现需 Object.setPrototypeOf(bound.prototype, fn.prototype)）。",
+	"props": []
+  },
+  {
+	"name": "手写 instanceof",
+	"desc": "instanceof 检查构造函数的 prototype 是否出现在对象的原型链上。",
+	"syn": "function myInstanceof(obj, Ctor) {\n  if (obj === null || (typeof obj !== 'object' && typeof obj !== 'function')) return false;\n  const proto = Ctor.prototype;\n  let cur = Object.getPrototypeOf(obj);\n  while (cur) {\n    if (cur === proto) return true;\n    cur = Object.getPrototypeOf(cur);\n  }\n  return false;\n}",
+	"use": "理解原型链查找；判断引用类型。业务中判断数组优先用 Array.isArray，判断内置类型用 Object.prototype.toString。",
+	"parse": "原始值直接返回 false（instanceof 对原始值也返回 false）。Ctor 必须是函数且带 prototype，否则应抛 TypeError。跨 iframe / Realm 时构造函数不同，instanceof 会失效，这是它最大的局限。Symbol.hasInstance 可以自定义 instanceof 行为。",
+	"props": []
+  },
+  {
+	"name": "手写 new",
+	"desc": "new 做了四件事：创建新对象、挂原型、执行构造函数、根据返回值决定结果。",
+	"syn": "function myNew(Ctor, ...args) {\n  if (typeof Ctor !== 'function') throw new TypeError('not a constructor');\n  const obj = Object.create(Ctor.prototype);\n  const ret = Ctor.apply(obj, args);\n  return (ret !== null && (typeof ret === 'object' || typeof ret === 'function')) ? ret : obj;\n}",
+	"use": "理解构造函数的执行过程；class 不能被 myNew 直接调用（会抛错），需用 Reflect.construct。",
+	"parse": "构造函数若返回对象/函数，new 表达式的结果就是该返回对象；若返回原始值或 undefined，则返回新建的实例。class 必须用 new 调用，用 apply 会报 Class constructor cannot be invoked without 'new'，此时应改用 Reflect.construct(Ctor, args)。",
+	"props": []
+  },
+  {
+	"name": "手写深拷贝",
+	"desc": "递归复制对象所有层级，处理循环引用、Date、RegExp、Map、Set 等特殊类型。",
+	"syn": "function deepClone(obj, seen = new WeakMap()) {\n  if (obj === null || typeof obj !== 'object') return obj;\n  if (seen.has(obj)) return seen.get(obj);\n\n  let clone;\n  const tag = Object.prototype.toString.call(obj);\n  if (tag === '[object Date]') clone = new Date(obj);\n  else if (tag === '[object RegExp]') clone = new RegExp(obj.source, obj.flags);\n  else if (tag === '[object Map]') {\n    clone = new Map();\n    seen.set(obj, clone);\n    obj.forEach((v, k) => clone.set(deepClone(k, seen), deepClone(v, seen)));\n    return clone;\n  } else if (tag === '[object Set]') {\n    clone = new Set();\n    seen.set(obj, clone);\n    obj.forEach(v => clone.add(deepClone(v, seen)));\n    return clone;\n  } else if (Array.isArray(obj)) clone = [];\n  else clone = Object.create(Object.getPrototypeOf(obj));\n\n  seen.set(obj, clone);\n  for (const k of Reflect.ownKeys(obj)) {\n    clone[k] = deepClone(obj[k], seen);\n  }\n  return clone;\n}",
+	"use": "状态快照、撤销重做、配置合并、避免引用共享。原生 structuredClone 已能覆盖大部分场景，手写主要用于面试与特殊类型定制。",
+	"parse": "WeakMap 记录已克隆对象，解决循环引用。Reflect.ownKeys 同时覆盖字符串键与 Symbol 键。要保留原型需 Object.create(Object.getPrototypeOf(obj))，否则用 {} 会丢失方法。函数、DOM 节点、Error 等通常不深拷贝（直接返回原引用或按需处理）。",
+	"props": []
+  },
+  {
+	"name": "手写 EventEmitter（发布订阅）",
+	"desc": "事件中心的核心：on 订阅、emit 触发、off 取消、once 只触发一次。",
+	"syn": "class EventEmitter {\n  #events = new Map();\n  on(name, fn) {\n    if (!this.#events.has(name)) this.#events.set(name, new Set());\n    this.#events.get(name).add(fn);\n    return () => this.off(name, fn);\n  }\n  once(name, fn) {\n    const wrap = (...args) => { this.off(name, wrap); fn(...args); };\n    return this.on(name, wrap);\n  }\n  off(name, fn) {\n    this.#events.get(name)?.delete(fn);\n  }\n  emit(name, ...args) {\n    const set = this.#events.get(name);\n    if (!set) return false;\n    [...set].forEach(fn => fn(...args));\n    return true;\n  }\n  removeAll(name) {\n    name ? this.#events.delete(name) : this.#events.clear();\n  }\n}",
+	"use": "组件通信、状态管理、Node.js 事件模型、自定义 hook 的事件机制。",
+	"parse": "用 Set 存储监听器避免重复注册；emit 时用 [...set] 复制一份再遍历，防止回调中 off 导致遍历异常。on 返回取消订阅函数是现代 API 的常见设计（如 useEffect 的清理函数）。注意 emit 中某个回调抛错会中断后续回调，需要 try/catch 隔离。",
+	"props": []
+  },
+  {
+	"name": "手写数组扁平化",
+	"desc": "把多维数组压平为一维，理解递归与迭代两种写法。",
+	"syn": "// 递归\nfunction flatten(arr, depth = Infinity) {\n  return depth > 0\n    ? arr.reduce((acc, cur) =>\n        acc.concat(Array.isArray(cur) ? flatten(cur, depth - 1) : cur), [])\n    : arr.slice();\n}\n\n// 迭代 + 栈，避免深递归栈溢出\nfunction flattenStack(arr) {\n  const stack = [...arr];\n  const out = [];\n  while (stack.length) {\n    const cur = stack.pop();\n    Array.isArray(cur) ? stack.push(...cur) : out.push(cur);\n  }\n  return out.reverse();\n}",
+	"use": "处理嵌套列表、树形结构展开、表单数据整理。原生 Array.prototype.flat 已覆盖大部分场景。",
+	"parse": "reduce + concat 的递归写法简洁但会创建大量中间数组，性能一般；栈写法用 pop + push 展开，顺序需最后 reverse。深度很深时递归会栈溢出，迭代更稳。Symbol.isConcatSpreadable 会影响 concat 是否展开，手写时若不处理可能与原生行为不一致。",
+	"props": []
+  },
+  {
+	"name": "手写 Object.create",
+	"desc": "以指定对象为原型创建新对象，是原型继承的基础。",
+	"syn": "function myCreate(proto) {\n  if (proto === null) return Object.create(null);\n  if (typeof proto !== 'object' && typeof proto !== 'function') {\n    throw new TypeError('proto must be object or null');\n  }\n  function F() {}\n  F.prototype = proto;\n  return new F();\n}",
+	"use": "实现原型继承、创建无原型字典对象、理解 Object.create 与 new 的区别。",
+	"parse": "Object.create 的第二个参数可定义属性描述符，手写时通常省略。new F() 创建的实例的 __proto__ 指向 F.prototype，即传入的 proto。Object.create(null) 创建的对象没有原型，不能调用 hasOwnProperty 等方法，适合做纯净哈希表。",
+	"props": []
+  },
+  {
+	"name": "手写 JSON.stringify",
+	"desc": "按 JSON 规范序列化值，处理特殊类型、循环引用、缩进与 replacer。",
+	"syn": "function myStringify(value, replacer, space) {\n  const seen = new WeakSet();\n  const indent = typeof space === 'number' ? ' '.repeat(space) : (space || '');\n\n  function ser(val, key, depth) {\n    val = typeof replacer === 'function' ? replacer(key, val) : val;\n    if (val && typeof val.toJSON === 'function') val = val.toJSON();\n    if (val === null) return 'null';\n    const t = typeof val;\n    if (t === 'number') return isFinite(val) ? String(val) : 'null';\n    if (t === 'boolean') return String(val);\n    if (t === 'string') return JSON.stringify(val);\n    if (t === 'undefined' || t === 'function' || t === 'symbol') return undefined;\n    if (t === 'bigint') throw new TypeError('Do not know how to serialize a BigInt');\n    if (seen.has(val)) throw new TypeError('Converting circular structure to JSON');\n    seen.add(val);\n\n    const nl = indent ? '\\n' + indent.repeat(depth + 1) : '';\n    const sep = indent ? ': ' : ':';\n    const close = indent ? '\\n' + indent.repeat(depth) : '';\n    let out;\n    if (Array.isArray(val)) {\n      const items = val.map(v => ser(v, '', depth + 1) ?? 'null');\n      out = '[' + nl + items.join(',' + nl) + close + ']';\n    } else {\n      const parts = [];\n      for (const k of Object.keys(val)) {\n        const v = ser(val[k], k, depth + 1);\n        if (v !== undefined) parts.push(JSON.stringify(k) + sep + v);\n      }\n      out = '{' + nl + parts.join(',' + nl) + close + '}';\n    }\n    seen.delete(val);\n    return out;\n  }\n  const r = ser(value, '', 0);\n  return r === undefined ? undefined : r;\n}",
+	"use": "理解 JSON 序列化的边界：哪些类型会丢、循环引用怎么报错、replacer 与 toJSON 的执行顺序。",
+	"parse": "undefined/函数/Symbol 在对象中会被忽略，在数组中会变成 null。NaN/Infinity 变为 null。BigInt 直接抛错。循环引用抛 TypeError。Date 会调用 toJSON 转为 ISO 字符串。replacer 函数先执行，再调用 toJSON。space 为数字时最多 10 个空格。",
+	"props": []
+  }
+]

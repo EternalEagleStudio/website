@@ -1,0 +1,2536 @@
+{
+  "schemaVersion": 2,
+  "product": "handsontable",
+  "version": "19.0.0",
+  "tokenRule": "^[a-z][a-z0-9_]*(?::[a-z0-9_]+(?:\\.[a-z0-9_]+)*)?$",
+  "tiers": [
+    "professional"
+  ],
+  "capabilities": [
+    {
+      "id": "grid",
+      "kind": "core_area",
+      "module": null,
+      "plugins": [],
+      "name": "Data grid",
+      "description": "The data grid itself: rendering, data binding, selection, keyboard navigation, editing, validation, frozen rows and columns, themes, translations, and the text cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:async_values",
+      "kind": "plugin",
+      "module": "AsyncValues",
+      "plugins": [],
+      "name": "Async values",
+      "description": "Fills cells from promises, one source per cell or a batch source for many cells.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:auto_column_size",
+      "kind": "plugin",
+      "module": "AutoColumnSize",
+      "plugins": [],
+      "name": "Auto column size",
+      "description": "Sets column widths from the widest content in each column.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:auto_link",
+      "kind": "plugin",
+      "module": "AutoLink",
+      "plugins": [],
+      "name": "Auto link",
+      "description": "Turns URLs in the rendered cell text into links.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:auto_row_header_size",
+      "kind": "plugin",
+      "module": "AutoRowHeaderSize",
+      "plugins": [],
+      "name": "Auto row header size",
+      "description": "Widens the row header to fit its labels.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:auto_row_size",
+      "kind": "plugin",
+      "module": "AutoRowSize",
+      "plugins": [],
+      "name": "Auto row size",
+      "description": "Sets row heights from the content of each row.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:autofill",
+      "kind": "plugin",
+      "module": "Autofill",
+      "plugins": [],
+      "name": "Autofill",
+      "description": "Fills cells by dragging the fill handle at the corner of the selection.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:bind_rows_with_headers",
+      "kind": "plugin",
+      "module": "BindRowsWithHeaders",
+      "plugins": [],
+      "name": "Bind rows with headers",
+      "description": "Keeps each row header label with its row when rows are moved or hidden.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:checkbox_header",
+      "kind": "plugin",
+      "module": "CheckboxHeader",
+      "plugins": [],
+      "name": "Checkbox header",
+      "description": "Adds a \"check all\" checkbox to the header of a checkbox column.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "call",
+      "requires": {
+        "allOf": [
+          "cell:checkbox"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": true,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:collapsible_columns",
+      "kind": "plugin",
+      "module": "CollapsibleColumns",
+      "plugins": [],
+      "name": "Collapsible columns",
+      "description": "Collapses and expands groups of nested column headers.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [
+          "feat:nested_headers"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": true,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:column_sorting",
+      "kind": "plugin",
+      "module": "ColumnSorting",
+      "plugins": [],
+      "name": "Column sorting",
+      "description": "Sorts rows by the values of one column.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:column_summary",
+      "kind": "plugin",
+      "module": "ColumnSummary",
+      "plugins": [],
+      "name": "Column summary",
+      "description": "Calculates a sum, minimum, maximum, count, or average over a column range and shows it in a cell.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:comments",
+      "kind": "plugin",
+      "module": "Comments",
+      "plugins": [],
+      "name": "Comments",
+      "description": "Adds notes to cells and shows them in a floating editor.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:context_menu",
+      "kind": "plugin",
+      "module": "ContextMenu",
+      "plugins": [],
+      "name": "Context menu",
+      "description": "Opens a menu of cell and header actions on right-click.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [
+          "feat:auto_column_size"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": true,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:copy_paste",
+      "kind": "plugin",
+      "module": "CopyPaste",
+      "plugins": [],
+      "name": "Copy and paste",
+      "description": "Copies, cuts, and pastes cells through the clipboard.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:custom_borders",
+      "kind": "plugin",
+      "module": "CustomBorders",
+      "plugins": [],
+      "name": "Custom borders",
+      "description": "Draws borders around individual cells and ranges.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:data_provider",
+      "kind": "plugin",
+      "module": "DataProvider",
+      "plugins": [],
+      "name": "Data provider",
+      "description": "Loads rows page by page from a server and sends changes back through callbacks.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:dialog",
+      "kind": "plugin",
+      "module": "Dialog",
+      "plugins": [],
+      "name": "Dialog",
+      "description": "Shows a modal dialog over the grid.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:drag_to_scroll",
+      "kind": "plugin",
+      "module": "DragToScroll",
+      "plugins": [],
+      "name": "Drag to scroll",
+      "description": "Scrolls the grid when a drag reaches its edge.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:dropdown_menu",
+      "kind": "plugin",
+      "module": "DropdownMenu",
+      "plugins": [],
+      "name": "Column menu",
+      "description": "Opens a menu of column actions from a button in the column header.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [
+          "feat:auto_column_size"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": true,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:empty_data_state",
+      "kind": "plugin",
+      "module": "EmptyDataState",
+      "plugins": [],
+      "name": "Empty data state",
+      "description": "Shows a message in place of the grid body when there is no data to display.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:export_file",
+      "kind": "plugin",
+      "module": "ExportFile",
+      "plugins": [],
+      "name": "Export to file",
+      "description": "Exports the grid to a CSV file. Exporting to an .xlsx file also needs xlsx:export.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "call",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:filters",
+      "kind": "plugin",
+      "module": "Filters",
+      "plugins": [],
+      "name": "Filters",
+      "description": "Filters rows by condition or by value from the column menu.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [
+          "feat:dropdown_menu",
+          "feat:hidden_rows",
+          "cell:checkbox"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": true,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:formula_builder",
+      "kind": "plugin",
+      "module": "FormulaBuilder",
+      "plugins": [],
+      "name": "Formula builder",
+      "description": "Adds a formula bar, a formula editor, and reference picking with the mouse.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [
+          "feat:formulas"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": true,
+      "packages": [
+        "hyperformula-ui"
+      ],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:formulas",
+      "kind": "plugin",
+      "module": "Formulas",
+      "plugins": [],
+      "name": "Formulas",
+      "description": "Calculates formulas in cells with the HyperFormula engine.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [
+        "hyperformula"
+      ],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:freeze_bar",
+      "kind": "plugin",
+      "module": "FreezeBar",
+      "plugins": [],
+      "name": "Freeze bar",
+      "description": "Adds bars the user drags to set how many rows and columns are frozen.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:hidden_columns",
+      "kind": "plugin",
+      "module": "HiddenColumns",
+      "plugins": [],
+      "name": "Hidden columns",
+      "description": "Hides columns while keeping their data.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:hidden_rows",
+      "kind": "plugin",
+      "module": "HiddenRows",
+      "plugins": [],
+      "name": "Hidden rows",
+      "description": "Hides rows while keeping their data.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:import_file",
+      "kind": "plugin",
+      "module": "ImportFile",
+      "plugins": [],
+      "name": "Import from file",
+      "description": "Imports a file into the grid. Importing an .xlsx file also needs xlsx:import.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "call",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:loading",
+      "kind": "plugin",
+      "module": "Loading",
+      "plugins": [],
+      "name": "Loading",
+      "description": "Shows a loading indicator over the grid.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [
+          "feat:dialog"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": true,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:manual_column_freeze",
+      "kind": "plugin",
+      "module": "ManualColumnFreeze",
+      "plugins": [],
+      "name": "Column freezing",
+      "description": "Freezes a column at the start of the grid from a menu.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:manual_column_move",
+      "kind": "plugin",
+      "module": "ManualColumnMove",
+      "plugins": [],
+      "name": "Column moving",
+      "description": "Reorders columns by dragging their headers.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:manual_column_resize",
+      "kind": "plugin",
+      "module": "ManualColumnResize",
+      "plugins": [],
+      "name": "Column resizing",
+      "description": "Resizes columns by dragging the edge of their header.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:manual_row_move",
+      "kind": "plugin",
+      "module": "ManualRowMove",
+      "plugins": [],
+      "name": "Row moving",
+      "description": "Reorders rows by dragging their headers.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:manual_row_resize",
+      "kind": "plugin",
+      "module": "ManualRowResize",
+      "plugins": [],
+      "name": "Row resizing",
+      "description": "Resizes rows by dragging the edge of their header.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:merge_cells",
+      "kind": "plugin",
+      "module": "MergeCells",
+      "plugins": [],
+      "name": "Merge cells",
+      "description": "Merges a range of cells into one cell.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:move_cells",
+      "kind": "plugin",
+      "module": "MoveCells",
+      "plugins": [],
+      "name": "Move cells",
+      "description": "Moves a block of cells by dragging the border of the selection.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:multi_column_sorting",
+      "kind": "plugin",
+      "module": "MultiColumnSorting",
+      "plugins": [],
+      "name": "Multi-column sorting",
+      "description": "Sorts rows by the values of several columns.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:multiple_selection_handles",
+      "kind": "plugin",
+      "module": "MultipleSelectionHandles",
+      "plugins": [],
+      "name": "Touch selection handles",
+      "description": "Draws handles on the corners of the selection on touch devices.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "feat:nested_headers",
+      "kind": "plugin",
+      "module": "NestedHeaders",
+      "plugins": [],
+      "name": "Nested headers",
+      "description": "Groups column headers on several levels.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:nested_rows",
+      "kind": "plugin",
+      "module": "NestedRows",
+      "plugins": [],
+      "name": "Nested rows",
+      "description": "Shows rows as a tree whose branches collapse and expand.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:notification",
+      "kind": "plugin",
+      "module": "Notification",
+      "plugins": [],
+      "name": "Notifications",
+      "description": "Shows toast messages over the grid.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:pagination",
+      "kind": "plugin",
+      "module": "Pagination",
+      "plugins": [],
+      "name": "Pagination",
+      "description": "Splits rows into pages and shows a pager below the grid.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:row_selection",
+      "kind": "plugin",
+      "module": "RowSelection",
+      "plugins": [],
+      "name": "Row selection",
+      "description": "Selects rows with checkboxes in a column of their own.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:search",
+      "kind": "plugin",
+      "module": "Search",
+      "plugins": [],
+      "name": "Search",
+      "description": "Finds the cells that match a query and highlights them.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:selection_handles",
+      "kind": "plugin",
+      "module": "SelectionHandles",
+      "plugins": [],
+      "name": "Selection handles",
+      "description": "Draws handles on the edges of the selection that resize it when dragged.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:sheets_bar",
+      "kind": "plugin",
+      "module": "SheetsBar",
+      "plugins": [],
+      "name": "Sheets bar",
+      "description": "Adds tabs that switch between several sheets in one grid.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:stretch_columns",
+      "kind": "plugin",
+      "module": "StretchColumns",
+      "plugins": [],
+      "name": "Column stretching",
+      "description": "Stretches columns to fill the width of the grid.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:touch_scroll",
+      "kind": "plugin",
+      "module": "TouchScroll",
+      "plugins": [],
+      "name": "Touch scrolling",
+      "description": "Fades the frozen panes out while the grid scrolls on a touch device.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "feat:trim_rows",
+      "kind": "plugin",
+      "module": "TrimRows",
+      "plugins": [],
+      "name": "Trim rows",
+      "description": "Removes rows from the grid without changing the data.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:undo_redo",
+      "kind": "plugin",
+      "module": "UndoRedo",
+      "plugins": [],
+      "name": "Undo and redo",
+      "description": "Undoes and redoes changes.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "enable",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "feat:view_state",
+      "kind": "plugin",
+      "module": "ViewState",
+      "plugins": [],
+      "name": "View state",
+      "description": "Saves and restores the state of the view, such as sorting, filters, and sizes.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "call",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:autocomplete",
+      "kind": "cell_type",
+      "module": "autocomplete",
+      "plugins": [],
+      "name": "Autocomplete",
+      "description": "Values typed with suggestions from a list.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:autocomplete",
+          "renderer:autocomplete",
+          "validator:autocomplete"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:checkbox",
+      "kind": "cell_type",
+      "module": "checkbox",
+      "plugins": [],
+      "name": "Checkbox",
+      "description": "Values shown and changed as checkboxes.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:checkbox",
+          "renderer:checkbox"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:date",
+      "kind": "cell_type",
+      "module": "date",
+      "plugins": [],
+      "name": "Date",
+      "description": "Dates picked from a calendar.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:date",
+          "renderer:date",
+          "validator:date"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:dropdown",
+      "kind": "cell_type",
+      "module": "dropdown",
+      "plugins": [],
+      "name": "Dropdown",
+      "description": "Values picked from a list.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:dropdown",
+          "renderer:dropdown",
+          "validator:dropdown"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:handsontable",
+      "kind": "cell_type",
+      "module": "handsontable",
+      "plugins": [],
+      "name": "Handsontable",
+      "description": "Values picked from a grid that opens below the cell.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:handsontable",
+          "renderer:handsontable"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:intl_date",
+      "kind": "cell_type",
+      "module": "intl-date",
+      "plugins": [],
+      "name": "Date (Intl)",
+      "description": "Dates formatted with Intl.DateTimeFormat.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:intl_date",
+          "renderer:intl_date",
+          "validator:intl_date"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:intl_datetime",
+      "kind": "cell_type",
+      "module": "intl-datetime",
+      "plugins": [],
+      "name": "Date and time (Intl)",
+      "description": "Dates with times, formatted with Intl.DateTimeFormat.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:intl_datetime",
+          "renderer:intl_datetime",
+          "validator:intl_datetime"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:intl_time",
+      "kind": "cell_type",
+      "module": "intl-time",
+      "plugins": [],
+      "name": "Time (Intl)",
+      "description": "Times of day formatted with Intl.DateTimeFormat.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:intl_time",
+          "renderer:intl_time",
+          "validator:intl_time"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:multiselect",
+      "kind": "cell_type",
+      "module": "multiselect",
+      "plugins": [],
+      "name": "Multiselect",
+      "description": "Several values picked from a list.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:multiselect",
+          "renderer:multiselect",
+          "validator:multiselect"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:numeric",
+      "kind": "cell_type",
+      "module": "numeric",
+      "plugins": [],
+      "name": "Numeric",
+      "description": "Numbers, formatted with Intl.NumberFormat.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:numeric",
+          "renderer:numeric",
+          "validator:numeric"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:password",
+      "kind": "cell_type",
+      "module": "password",
+      "plugins": [],
+      "name": "Password",
+      "description": "Values shown masked.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:password",
+          "renderer:password"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:select",
+      "kind": "cell_type",
+      "module": "select",
+      "plugins": [],
+      "name": "Select",
+      "description": "Values picked from a native select list.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:select",
+          "renderer:select"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:text",
+      "kind": "cell_type",
+      "module": "text",
+      "plugins": [],
+      "name": "Text",
+      "description": "Plain text. The default cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:text",
+          "renderer:text"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "cell:time",
+      "kind": "cell_type",
+      "module": "time",
+      "plugins": [],
+      "name": "Time",
+      "description": "Times of day.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [
+          "editor:time",
+          "renderer:time",
+          "validator:time"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "xlsx:comments",
+      "kind": "sub_feature",
+      "module": null,
+      "plugins": [
+        "ImportFile",
+        "ExportFile"
+      ],
+      "name": "Comments",
+      "description": "Cell comments, imported into the Comments plugin and exported with VML so they display in Excel.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "degrade",
+      "requires": {
+        "allOf": [
+          "feat:comments"
+        ],
+        "anyOf": [
+          "xlsx:import",
+          "xlsx:export"
+        ]
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "xlsx:conditional_formatting",
+      "kind": "sub_feature",
+      "module": null,
+      "plugins": [
+        "ImportFile",
+        "ExportFile"
+      ],
+      "name": "Conditional formatting",
+      "description": "Conditional formatting rules: cellIs, expression, containsText family, top10, aboveAverage, and timePeriod.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "degrade",
+      "requires": {
+        "allOf": [],
+        "anyOf": [
+          "xlsx:import",
+          "xlsx:export"
+        ]
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "xlsx:data_validation",
+      "kind": "sub_feature",
+      "module": null,
+      "plugins": [
+        "ImportFile",
+        "ExportFile"
+      ],
+      "name": "Data validation",
+      "description": "Dropdown lists from data validation rules, imported as dropdown cells and exported with a helper sheet for the list values.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "degrade",
+      "requires": {
+        "allOf": [
+          "cell:dropdown"
+        ],
+        "anyOf": [
+          "xlsx:import",
+          "xlsx:export"
+        ]
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "xlsx:export",
+      "kind": "sub_feature",
+      "module": null,
+      "plugins": [
+        "ExportFile"
+      ],
+      "name": "XLSX export",
+      "description": "Writes the grid to an .xlsx file: cell values, sheet names, and the \"To Excel\" context menu item.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "call",
+      "requires": {
+        "allOf": [
+          "feat:export_file"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "xlsx:formulas",
+      "kind": "sub_feature",
+      "module": null,
+      "plugins": [
+        "ImportFile",
+        "ExportFile"
+      ],
+      "name": "Formulas",
+      "description": "Imports formulas into the Formulas plugin and exports live formulas instead of calculated values, including shared-formula translation.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "degrade",
+      "requires": {
+        "allOf": [
+          "feat:formulas"
+        ],
+        "anyOf": [
+          "xlsx:import",
+          "xlsx:export"
+        ]
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "xlsx:import",
+      "kind": "sub_feature",
+      "module": null,
+      "plugins": [
+        "ImportFile"
+      ],
+      "name": "XLSX import",
+      "description": "Reads .xlsx files into the grid: cell values, shared strings, sheet selection, and column type inference.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "call",
+      "requires": {
+        "allOf": [
+          "feat:import_file"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "xlsx:import_report",
+      "kind": "sub_feature",
+      "module": null,
+      "plugins": [
+        "ImportFile"
+      ],
+      "name": "Import report",
+      "description": "The list of workbook features the import did not carry over, returned in the import result. Always produced, because it is also where a missing license token is reported.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "report",
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "xlsx:layout",
+      "kind": "sub_feature",
+      "module": null,
+      "plugins": [
+        "ImportFile",
+        "ExportFile"
+      ],
+      "name": "Sheet layout",
+      "description": "Column widths, row heights, hidden rows and columns, merged cells, frozen panes, right-to-left direction, and sheet state.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "degrade",
+      "requires": {
+        "allOf": [],
+        "anyOf": [
+          "xlsx:import",
+          "xlsx:export"
+        ]
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "xlsx:number_formats",
+      "kind": "sub_feature",
+      "module": null,
+      "plugins": [
+        "ExportFile"
+      ],
+      "name": "Number formats",
+      "description": "Date, time, currency, percentage, and custom number formats on export. Import always reads number formats to infer cell types, so this token does not restrict import.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "degrade",
+      "requires": {
+        "allOf": [
+          "xlsx:export"
+        ],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "xlsx:protection",
+      "kind": "sub_feature",
+      "module": null,
+      "plugins": [
+        "ImportFile",
+        "ExportFile"
+      ],
+      "name": "Sheet protection",
+      "description": "Locked cells and sheet protection with a SHA-512 password hash, imported as read-only cells and exported from read-only cells.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "degrade",
+      "requires": {
+        "allOf": [],
+        "anyOf": [
+          "xlsx:import",
+          "xlsx:export"
+        ]
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "xlsx:styles",
+      "kind": "sub_feature",
+      "module": null,
+      "plugins": [
+        "ImportFile",
+        "ExportFile"
+      ],
+      "name": "Cell styles",
+      "description": "Font, fill, borders, and alignment of cells and headers.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "token",
+      "gate": "degrade",
+      "requires": {
+        "allOf": [],
+        "anyOf": [
+          "xlsx:import",
+          "xlsx:export"
+        ]
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": [
+        "professional"
+      ]
+    },
+    {
+      "id": "editor:autocomplete",
+      "kind": "editor",
+      "module": "autocomplete",
+      "plugins": [],
+      "name": "Autocomplete editor",
+      "description": "The editor of the autocomplete cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:base",
+      "kind": "editor",
+      "module": "base",
+      "plugins": [],
+      "name": "Base editor",
+      "description": "The class every editor extends.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:checkbox",
+      "kind": "editor",
+      "module": "checkbox",
+      "plugins": [],
+      "name": "Checkbox editor",
+      "description": "The editor of the checkbox cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:date",
+      "kind": "editor",
+      "module": "date",
+      "plugins": [],
+      "name": "Date editor",
+      "description": "The editor of the date cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:dropdown",
+      "kind": "editor",
+      "module": "dropdown",
+      "plugins": [],
+      "name": "Dropdown editor",
+      "description": "The editor of the dropdown cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:handsontable",
+      "kind": "editor",
+      "module": "handsontable",
+      "plugins": [],
+      "name": "Handsontable editor",
+      "description": "The editor of the handsontable cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:intl_date",
+      "kind": "editor",
+      "module": "intl-date",
+      "plugins": [],
+      "name": "Date (Intl) editor",
+      "description": "The editor of the intl-date cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:intl_datetime",
+      "kind": "editor",
+      "module": "intl-datetime",
+      "plugins": [],
+      "name": "Date and time (Intl) editor",
+      "description": "The editor of the intl-datetime cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:intl_time",
+      "kind": "editor",
+      "module": "intl-time",
+      "plugins": [],
+      "name": "Time (Intl) editor",
+      "description": "The editor of the intl-time cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:multiselect",
+      "kind": "editor",
+      "module": "multiselect",
+      "plugins": [],
+      "name": "Multiselect editor",
+      "description": "The editor of the multiselect cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:numeric",
+      "kind": "editor",
+      "module": "numeric",
+      "plugins": [],
+      "name": "Numeric editor",
+      "description": "The editor of the numeric cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:password",
+      "kind": "editor",
+      "module": "password",
+      "plugins": [],
+      "name": "Password editor",
+      "description": "The editor of the password cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:select",
+      "kind": "editor",
+      "module": "select",
+      "plugins": [],
+      "name": "Select editor",
+      "description": "The editor of the select cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:text",
+      "kind": "editor",
+      "module": "text",
+      "plugins": [],
+      "name": "Text editor",
+      "description": "The editor of the text cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "editor:time",
+      "kind": "editor",
+      "module": "time",
+      "plugins": [],
+      "name": "Time editor",
+      "description": "The editor of the time cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:autocomplete",
+      "kind": "renderer",
+      "module": "autocomplete",
+      "plugins": [],
+      "name": "Autocomplete renderer",
+      "description": "The renderer of the autocomplete cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:base",
+      "kind": "renderer",
+      "module": "base",
+      "plugins": [],
+      "name": "Base renderer",
+      "description": "The renderer every other renderer calls first.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:checkbox",
+      "kind": "renderer",
+      "module": "checkbox",
+      "plugins": [],
+      "name": "Checkbox renderer",
+      "description": "The renderer of the checkbox cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:date",
+      "kind": "renderer",
+      "module": "date",
+      "plugins": [],
+      "name": "Date renderer",
+      "description": "The renderer of the date cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:dropdown",
+      "kind": "renderer",
+      "module": "dropdown",
+      "plugins": [],
+      "name": "Dropdown renderer",
+      "description": "The renderer of the dropdown cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:handsontable",
+      "kind": "renderer",
+      "module": "handsontable",
+      "plugins": [],
+      "name": "Handsontable renderer",
+      "description": "The renderer of the handsontable cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:html",
+      "kind": "renderer",
+      "module": "html",
+      "plugins": [],
+      "name": "HTML renderer",
+      "description": "Renders the cell value as HTML.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:intl_date",
+      "kind": "renderer",
+      "module": "intl-date",
+      "plugins": [],
+      "name": "Date (Intl) renderer",
+      "description": "The renderer of the intl-date cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:intl_datetime",
+      "kind": "renderer",
+      "module": "intl-datetime",
+      "plugins": [],
+      "name": "Date and time (Intl) renderer",
+      "description": "The renderer of the intl-datetime cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:intl_time",
+      "kind": "renderer",
+      "module": "intl-time",
+      "plugins": [],
+      "name": "Time (Intl) renderer",
+      "description": "The renderer of the intl-time cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:multiselect",
+      "kind": "renderer",
+      "module": "multiselect",
+      "plugins": [],
+      "name": "Multiselect renderer",
+      "description": "The renderer of the multiselect cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:numeric",
+      "kind": "renderer",
+      "module": "numeric",
+      "plugins": [],
+      "name": "Numeric renderer",
+      "description": "The renderer of the numeric cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:password",
+      "kind": "renderer",
+      "module": "password",
+      "plugins": [],
+      "name": "Password renderer",
+      "description": "The renderer of the password cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:select",
+      "kind": "renderer",
+      "module": "select",
+      "plugins": [],
+      "name": "Select renderer",
+      "description": "The renderer of the select cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:text",
+      "kind": "renderer",
+      "module": "text",
+      "plugins": [],
+      "name": "Text renderer",
+      "description": "The renderer of the text cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "renderer:time",
+      "kind": "renderer",
+      "module": "time",
+      "plugins": [],
+      "name": "Time renderer",
+      "description": "The renderer of the time cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "validator:autocomplete",
+      "kind": "validator",
+      "module": "autocomplete",
+      "plugins": [],
+      "name": "Autocomplete validator",
+      "description": "The validator of the autocomplete cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "validator:checkbox",
+      "kind": "validator",
+      "module": "checkbox",
+      "plugins": [],
+      "name": "Checkbox validator",
+      "description": "Checks that a value matches the checked or unchecked template. The checkbox cell type uses it only when the cell sets validator: \"checkbox\".",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "validator:date",
+      "kind": "validator",
+      "module": "date",
+      "plugins": [],
+      "name": "Date validator",
+      "description": "The validator of the date cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "validator:dropdown",
+      "kind": "validator",
+      "module": "dropdown",
+      "plugins": [],
+      "name": "Dropdown validator",
+      "description": "The validator of the dropdown cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "validator:intl_date",
+      "kind": "validator",
+      "module": "intl-date",
+      "plugins": [],
+      "name": "Date (Intl) validator",
+      "description": "The validator of the intl-date cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "validator:intl_datetime",
+      "kind": "validator",
+      "module": "intl-datetime",
+      "plugins": [],
+      "name": "Date and time (Intl) validator",
+      "description": "The validator of the intl-datetime cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "validator:intl_time",
+      "kind": "validator",
+      "module": "intl-time",
+      "plugins": [],
+      "name": "Time (Intl) validator",
+      "description": "The validator of the intl-time cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "validator:multiselect",
+      "kind": "validator",
+      "module": "multiselect",
+      "plugins": [],
+      "name": "Multiselect validator",
+      "description": "The validator of the multiselect cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "validator:numeric",
+      "kind": "validator",
+      "module": "numeric",
+      "plugins": [],
+      "name": "Numeric validator",
+      "description": "The validator of the numeric cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    },
+    {
+      "id": "validator:time",
+      "kind": "validator",
+      "module": "time",
+      "plugins": [],
+      "name": "Time validator",
+      "description": "The validator of the time cell type.",
+      "since": "19.0.0",
+      "status": "stable",
+      "licensing": "none",
+      "gate": null,
+      "requires": {
+        "allOf": [],
+        "anyOf": []
+      },
+      "enforceAtInit": false,
+      "packages": [],
+      "tiers": []
+    }
+  ]
+}

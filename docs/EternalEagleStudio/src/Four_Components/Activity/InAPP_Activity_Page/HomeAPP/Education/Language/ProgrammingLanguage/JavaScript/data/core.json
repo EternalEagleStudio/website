@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Array.prototype.map() 数组映射",
+    "desc": "创建一个新数组，其结果是该数组中的每个元素调用一次提供的函数后的返回值。",
+    "syn": "const newArr = arr.map(item => item * 2);",
+    "use": "用于对原数组进行数据转换、提取特定属性等操作。",
+    "parse": "不会改变原数组，返回的是一个全新数组，原数组长度不变。",
+    "props": []
+  },
+  {
+    "name": "JSON.stringify() / parse()",
+    "desc": "用于 JavaScript 对象与 JSON 字符串之间的相互转换。",
+    "syn": "const str = JSON.stringify({ name: '张三' });\nconst obj = JSON.parse(str);",
+    "use": "前端与后端进行数据交互时（如 fetch 请求体中），必须将对象转为 JSON 字符串。",
+    "parse": "stringify 会忽略对象中的 undefined 和函数；parse 接收无效 JSON 字符串会抛出语法错误。",
+    "props": []
+  }
+]

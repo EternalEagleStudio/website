@@ -1,0 +1,83 @@
+[
+  {
+    "name": "已废弃 / 不推荐使用的标签",
+    "desc": "HTML 规范已标记为 obsolete 或被现代标签取代的元素，新项目不应再使用。",
+    "syn": "<font color=\"red\">不要再用</font>\n<center>居中内容</center>",
+    "use": "了解这些标签是为了维护老项目或阅读旧代码。现代替代方案已用 CSS 或语义标签覆盖。",
+    "parse": "浏览器为了向后兼容仍然能渲染大部分废弃标签，但这只是兼容行为，不代表推荐。W3C 校验器会告警。",
+    "props": [
+      {
+        "key": "样式类废弃",
+        "val": "纯视觉标签，被 CSS 取代。",
+        "options": [
+          { "key": "<font>", "val": "字体颜色/字号，用 CSS color / font-* 替代", "syn": "color: red; font-size: 14px;" },
+          { "key": "<center>", "val": "居中，用 CSS text-align / margin 替代", "syn": "text-align: center;" },
+          { "key": "<big>", "val": "放大字号，用 font-size 替代", "syn": "font-size: 1.2em;" },
+          { "key": "<strike>", "val": "删除线，用 <del> 或 <s> 替代", "syn": "<del>旧内容</del>" },
+          { "key": "<tt>", "val": "等宽字体，用 <code> 或 CSS 替代", "syn": "<code>代码</code>" }
+        ]
+      },
+      {
+        "key": "布局类废弃",
+        "val": "旧式布局标签，被 CSS 布局或语义标签取代。",
+        "options": [
+          { "key": "<frameset> / <frame>", "val": "框架布局，用 <iframe> 或 CSS Grid 替代", "syn": "<iframe src=\"...\"></iframe>" },
+          { "key": "<noframes>", "val": "不支持 frame 时的提示，随 frameset 一起废弃", "syn": "无需替代" },
+          { "key": "<marquee>", "val": "滚动文字，用 CSS animation 替代", "syn": "@keyframes scroll { ... }" },
+          { "key": "<blink>", "val": "闪烁文字（从未被标准化），用 CSS animation 替代", "syn": "@keyframes blink { ... }" }
+        ]
+      },
+      {
+        "key": "语义错用类废弃",
+        "val": "语义标签用错方向，被更准确的新标签或属性取代。",
+        "options": [
+          { "key": "<acronym>", "val": "首字母缩写，用 <abbr> 替代", "syn": "<abbr title=\"...\">HTML</abbr>" },
+          { "key": "<applet>", "val": "Java Applet，随 Java Applet 一起死亡", "syn": "<object data=\"...\">...</object>" },
+          { "key": "<bgsound>", "val": "背景音乐，用 <audio> 替代", "syn": "<audio src=\"bg.mp3\">" },
+          { "key": "<isindex>", "val": "单行索引搜索，用 <form> 替代", "syn": "<form><input name=\"q\"></form>" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "字符实体（HTML Entities）",
+    "desc": "在 HTML 源码中以 &xxx; 形式表示特殊字符（如 <、>、&、版权号），避免被解析器误读。",
+    "syn": "&lt;div&gt; 表示源码中的 <div>",
+    "use": "当文本需要显示 <、>、& 这类保留字符，或需要显示带版权的符号、箭头、货币符号等时使用。JSON / 数据源中的字段通常无需转义，前端 esc() 函数会自动处理。",
+    "parse": "浏览器解析到 & 后进入“字符引用”状态，识别命名实体或数字码点并替换为对应字符。数字实体语法为 &#数字; 或 &#x十六进制;。",
+    "props": [
+      {
+        "key": "保留字符",
+        "val": "在 HTML 中有特殊含义、需要转义的字符。",
+        "options": [
+          { "key": "<", "val": "小于号，是标签起始符", "syn": "&lt;" },
+          { "key": ">", "val": "大于号，是标签结束符的一部分", "syn": "&gt;" },
+          { "key": "&", "val": "和号，是实体起始符", "syn": "&amp;" },
+          { "key": "\"", "val": "双引号，属性值定界符", "syn": "&quot;" },
+          { "key": "'", "val": "单引号，属性值定界符", "syn": "&#39;" }
+        ]
+      },
+      {
+        "key": "常用命名实体",
+        "val": "非 ASCII 字符的命名表示，可读性好。",
+        "options": [
+          { "key": "©", "val": "版权符号", "syn": "&copy;" },
+          { "key": "®", "val": "注册商标", "syn": "&reg;" },
+          { "key": "™", "val": "商标", "syn": "&trade;" },
+          { "key": "→", "val": "右箭头", "syn": "&rarr;" },
+          { "key": "←", "val": "左箭头", "syn": "&larr;" },
+          { "key": "€", "val": "欧元", "syn": "&euro;" },
+          { "key": " ", "val": "不换行空格（no-break space）", "syn": "&nbsp;" }
+        ]
+      },
+      {
+        "key": "数字实体",
+        "val": "用 Unicode 码点表示任意字符，可用于 emoji 等。",
+        "options": [
+          { "key": "十进制", "val": "&#码点十进制;", "syn": "&#169; → ©" },
+          { "key": "十六进制", "val": "&#x码点十六进制;", "syn": "&#xA9; → ©" }
+        ]
+      }
+    ]
+  }
+]

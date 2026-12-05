@@ -1,0 +1,149 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+Object.defineProperty(exports, "createWaitingMetaStamps", {
+    enumerable: true,
+    get: function() {
+        return createWaitingMetaStamps;
+    }
+});
+function createWaitingMetaStamps(getIndexMapper, toVisualRow, columns) {
+    const stamps = new Set();
+    const releasedUnplaced = new Set();
+    const holdsOfMeta = new Map();
+    let listenedMapper = null;
+    let listenedColumnMapper = null;
+    let columnStampsCount = 0;
+    /**
+   * Writes the rows each record holds now on its meta.
+   */ const onCacheUpdated = ()=>{
+        stamps.forEach(({ record, meta })=>{
+            const { physicalRow } = record;
+            if (physicalRow === null) {
+                meta.visualRow = null;
+                return;
+            }
+            meta.row = physicalRow;
+            meta.visualRow = toVisualRow(physicalRow);
+        });
+    };
+    /**
+   * Writes the columns each tracked column holds now on its meta.
+   */ const onColumnCacheUpdated = ()=>{
+        stamps.forEach(({ column, meta })=>{
+            if (column === undefined || columns === undefined) {
+                return;
+            }
+            const { physicalColumn } = column;
+            if (physicalColumn === null) {
+                meta.col = null;
+                meta.visualCol = null;
+                meta.prop = null;
+                return;
+            }
+            meta.col = physicalColumn;
+            meta.visualCol = columns.toVisualColumn(physicalColumn);
+            meta.prop = columns.toProp(physicalColumn);
+        });
+    };
+    /**
+   * Starts or stops listening, so the stamps listen exactly while they keep a meta. With no meta kept, no
+   * correction can be folded, so the released metas without a visual row are forgotten too.
+   */ const syncListener = ()=>{
+        if (stamps.size > 0 && listenedMapper === null) {
+            listenedMapper = getIndexMapper();
+            listenedMapper.addLocalHook('cacheUpdated', onCacheUpdated);
+        } else if (stamps.size === 0 && listenedMapper !== null) {
+            listenedMapper.removeLocalHook('cacheUpdated', onCacheUpdated);
+            listenedMapper = null;
+        }
+        if (columns !== undefined && listenedColumnMapper === null && columnStampsCount > 0) {
+            listenedColumnMapper = columns.getIndexMapper();
+            listenedColumnMapper.addLocalHook('cacheUpdated', onColumnCacheUpdated);
+        } else if (listenedColumnMapper !== null && columnStampsCount === 0) {
+            listenedColumnMapper.removeLocalHook('cacheUpdated', onColumnCacheUpdated);
+            listenedColumnMapper = null;
+        }
+        if (stamps.size === 0) {
+            releasedUnplaced.clear();
+        }
+    };
+    /**
+   * Tells whether a meta of the property was released without a visual row and has none still. A meta that got
+   * a visual row again (a render read it) is forgotten.
+   *
+   * @param {*} prop The property.
+   * @returns {boolean}
+   */ const hasReleasedUnplaced = (prop)=>{
+        let isFound = false;
+        releasedUnplaced.forEach((meta)=>{
+            if (meta.visualRow !== null) {
+                releasedUnplaced.delete(meta);
+            } else if (meta.prop === prop) {
+                isFound = true;
+            }
+        });
+        return isFound;
+    };
+    return {
+        add (record, meta, column) {
+            const stamp = {
+                record,
+                meta,
+                column
+            };
+            releasedUnplaced.delete(meta);
+            stamps.add(stamp);
+            holdsOfMeta.set(meta, (holdsOfMeta.get(meta) ?? 0) + 1);
+            columnStampsCount += column === undefined ? 0 : 1;
+            syncListener();
+            return ()=>{
+                if (stamps.delete(stamp)) {
+                    columnStampsCount -= column === undefined ? 0 : 1;
+                    const holds = (holdsOfMeta.get(meta) ?? 1) - 1;
+                    if (holds > 0) {
+                        holdsOfMeta.set(meta, holds);
+                    } else {
+                        holdsOfMeta.delete(meta);
+                        if (meta.visualRow === null) {
+                            releasedUnplaced.add(meta);
+                        }
+                    }
+                }
+                syncListener();
+            };
+        },
+        findUnplaced (prop, preferred) {
+            let found = null;
+            let isAmbiguous = false;
+            for (const stamp of stamps){
+                const { record, meta } = stamp;
+                if (meta.visualRow === null && record.physicalRow !== null && meta.prop === prop) {
+                    if (meta === preferred) {
+                        return stamp;
+                    }
+                    isAmbiguous = isAmbiguous || found !== null && found.record !== record;
+                    found = found ?? stamp;
+                }
+            }
+            return isAmbiguous || hasReleasedUnplaced(prop) ? null : found;
+        },
+        followRelocated (moved, isStoredAt) {
+            const displaced = [];
+            stamps.forEach((stamp)=>{
+                const { record, meta } = stamp;
+                if (moved.has(record) && record.physicalRow !== null && !isStoredAt(meta, record.physicalRow)) {
+                    stamps.delete(stamp);
+                    displaced.push(stamp);
+                }
+            });
+            onCacheUpdated();
+            syncListener();
+            return displaced;
+        },
+        get size () {
+            return stamps.size;
+        }
+    };
+}

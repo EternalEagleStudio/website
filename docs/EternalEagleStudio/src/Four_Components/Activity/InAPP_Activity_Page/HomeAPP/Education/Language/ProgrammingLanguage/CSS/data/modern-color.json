@@ -1,0 +1,66 @@
+[
+  {
+    "name": "oklch() 感知均匀颜色空间",
+    "desc": "在 OKLCH 颜色空间中声明颜色：L（亮度）、C（色度）、H（色相），比 sRGB 更符合人眼感知。",
+    "syn": "color: oklch(0.55 0.18 250);\nbackground: oklch(0.92 0.04 80 / 0.6);",
+    "use": "构建设计令牌、生成一致性的浅色/深色色阶、在颜色混合时保持感知亮度稳定。",
+    "parse": "oklch() 在 2026 年中期已随 oklab()、color-mix()、relative color syntax 等一起成为 Baseline，所有现代浏览器无需标志即可使用。Chrome 111+、Safari 15.4+、Firefox 113+ 已支持[reference:20]。OKLCH 的 L 取值范围通常为 0~1，C 和 H 分别表示色度与角度。相对于 HSL，OKLCH 在改变色相时不会出现感知亮度的大幅跳变。",
+    "props": [
+      {
+        "key": "参数含义",
+        "val": "oklch(L C H / alpha)。",
+        "options": [
+          { "key": "L", "val": "感知亮度，0 为黑，1 为白。", "syn": "oklch(0.55 0.18 250)" },
+          { "key": "C", "val": "色度，值越大颜色越饱和。", "syn": "0.18" },
+          { "key": "H", "val": "色相角度。", "syn": "250" }
+        ]
+      },
+      {
+        "key": "与相对颜色语法配合",
+        "val": "可从已有颜色派生新颜色。",
+        "syn": "oklch(from var(--brand) l c h / 0.5)"
+      }
+    ]
+  },
+  {
+    "name": "color-mix() 颜色混合函数",
+    "desc": "在指定颜色空间中按比例混合两种颜色，直接在 CSS 中生成中间色或透明度变体。",
+    "syn": "background: color-mix(in oklch, var(--brand) 70%, white);\ncolor: color-mix(in srgb, black 40%, transparent);",
+    "use": "生成悬停色、禁用态色、半透明遮罩，替代设计工具中手动导出的色板。",
+    "parse": "color-mix() 在 2026 年中期已 Baseline，所有主要浏览器无需标志支持。推荐使用 in oklch 进行混合，因为 OKLCH 的感知均匀性使混合结果更符合预期。语法为 color-mix(in <color-space>, <color> <percentage>?, <color> <percentage>?)。省略百分比时默认各 50%。",
+    "props": [
+      {
+        "key": "颜色空间",
+        "val": "第一个参数决定混合的计算空间。",
+        "options": [
+          { "key": "in oklch", "val": "推荐，感知均匀，适合 UI 色阶生成。", "syn": "color-mix(in oklch, red, blue)" },
+          { "key": "in srgb", "val": "传统 sRGB 空间，与旧颜色值行为一致。", "syn": "color-mix(in srgb, red, blue)" }
+        ]
+      },
+      {
+        "key": "透明度混合",
+        "val": "与 transparent 混合可生成半透明变体。",
+        "syn": "color-mix(in srgb, var(--brand) 40%, transparent)"
+      }
+    ]
+  },
+  {
+    "name": "contrast-color() 对比色函数",
+    "desc": "传入一个基础颜色，返回黑色或白色中与该颜色对比度更高的一个，自动满足可读性要求。",
+    "syn": ".button {\n  background: var(--bg);\n  color: contrast-color(var(--bg));\n}",
+    "use": "按钮、标签、动态主题组件的前景文字颜色自动适配，无需维护多套前景/背景配对色板。",
+    "parse": "contrast-color() 于 2026 年 4 月成为 Baseline，Chrome 147 起正式支持。它只返回黑色或白色，不返回任意对比色；对于需要更精细对比控制的场景，仍需结合 color-mix() 或 relative color syntax。该函数在任何期望颜色值的位置均可使用。",
+    "props": [
+      {
+        "key": "基本用法",
+        "val": "传入背景色，自动得到黑/白前景色。",
+        "syn": "color: contrast-color(var(--background-color));"
+      },
+      {
+        "key": "与自定义属性配合",
+        "val": "适合动态主题，背景色变化时前景色自动切换。",
+        "syn": ".chip { background: var(--chip-bg); color: contrast-color(var(--chip-bg)); }"
+      }
+    ]
+  }
+]

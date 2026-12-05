@@ -1,0 +1,36 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+function _export(target, all) {
+    for(var name in all)Object.defineProperty(target, name, {
+        enumerable: true,
+        get: Object.getOwnPropertyDescriptor(all, name).get
+    });
+}
+_export(exports, {
+    get AutocompleteCellType () {
+        return AutocompleteCellType;
+    },
+    get CELL_TYPE () {
+        return CELL_TYPE;
+    }
+});
+const _autocompleteEditor = require("../../editors/autocompleteEditor");
+const _autocompleteRenderer = require("../../renderers/autocompleteRenderer");
+const _autocompleteValidator = require("../../validators/autocompleteValidator");
+const _accessors = require("./accessors");
+const CELL_TYPE = 'autocomplete';
+const AutocompleteCellType = {
+    CELL_TYPE,
+    editor: _autocompleteEditor.AutocompleteEditor,
+    renderer: _autocompleteRenderer.autocompleteRenderer,
+    validator: _autocompleteValidator.autocompleteValidator,
+    valueGetter: _accessors.valueGetter,
+    valueSetter: _accessors.valueSetter,
+    parsePastedValue: true,
+    // Keep a long value on one line, truncated with an ellipsis, so it stays clear of the dropdown
+    // arrow instead of wrapping around it (DEV-28). This is a type-level default: set
+    // `textEllipsis: false` on the column (or in `cells`/`setCellMeta`) to restore wrapping.
+    textEllipsis: true
+};

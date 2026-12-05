@@ -1,0 +1,18 @@
+[
+  {
+    "name": "EventEmitter 事件触发器",
+    "desc": "Node.js 事件驱动架构的核心。允许对象绑定事件并触发回调。",
+    "syn": "const EventEmitter = require('events');\nconst bus = new EventEmitter();\n\nbus.on('msg', (text) => console.log(text));\nbus.emit('msg', 'Hello');",
+    "use": "实现自定义事件系统、模块解耦、全局状态通信。",
+    "parse": "Node 中几乎所有的核心模块（如 http.Server, stream.Readable, process）都继承自 EventEmitter。",
+    "props": []
+  },
+  {
+    "name": "Stream 流",
+    "desc": "处理流式数据的抽象接口。分为可读流（Readable）、可写流（Writable）、双工流（Duplex）等。",
+    "syn": "const fs = require('fs');\nconst read = fs.createReadStream('big.mp4');\nconst write = fs.createWriteStream('copy.mp4');\nread.pipe(write);",
+    "use": "处理大文件读写、网络传输、音视频处理，防止内存一次性耗尽（OOM）。",
+    "parse": "流基于 EventEmitter 实现，内部使用背压（Backpressure）机制。使用 .pipe() 可以将可读流的数据自动写入可写流，无需手动管理内存。",
+    "props": []
+  }
+]

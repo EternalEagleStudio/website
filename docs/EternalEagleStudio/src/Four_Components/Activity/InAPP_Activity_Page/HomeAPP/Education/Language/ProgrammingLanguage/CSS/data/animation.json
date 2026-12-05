@@ -1,0 +1,59 @@
+[
+  {
+    "name": "transition 过渡",
+    "desc": "用于平滑地改变元素的 CSS 属性值。",
+    "syn": ".btn {\n  transition: background-color 0.3s ease, transform 0.2s;\n}",
+    "use": "常用于鼠标悬浮（hover）时改变颜色、大小或透明度，让交互更平滑。",
+    "parse": "过渡必须在初始状态就定义好，且属性值必须是可计算的数值（如 width、opacity），display 属性无法过渡。",
+    "props": [
+      {
+        "key": "组成",
+        "val": "简写方式：属性名 持续时间 缓动函数 延迟时间。",
+        "options": [
+          { "key": "property", "val": "需要过渡的 CSS 属性名，all 表示全部", "syn": "transition-property: all;" },
+          { "key": "duration", "val": "持续时间，单位为 s 或 ms", "syn": "transition-duration: 0.3s;" },
+          { "key": "timing-function", "val": "速度曲线，如 ease, linear, cubic-bezier", "syn": "transition-timing-function: ease-in-out;" },
+          { "key": "delay", "val": "延迟多久后开始", "syn": "transition-delay: 0.1s;" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "transform 变换",
+    "desc": "对元素进行旋转、缩放、倾斜或平移。",
+    "syn": ".card:hover {\n  transform: translateY(-5px) scale(1.02) rotate(2deg);\n}",
+    "use": "常用于制作元素的悬浮浮起效果、3D 旋转、居中定位（translate -50%）。",
+    "parse": "transform 不会影响其它元素的文档流布局，性能优于改变 top/left 属性，常配合 transition 使用。",
+    "props": [
+      {
+        "key": "常用方法",
+        "val": "可组合使用，用空格隔开（注意顺序会影响结果）。",
+        "options": [
+          { "key": "translate(x, y)", "val": "平移元素（移动）", "syn": "transform: translate(-50%, -50%);" },
+          { "key": "scale(x, y)", "val": "缩放元素，1 为原大", "syn": "transform: scale(1.1);" },
+          { "key": "rotate(deg)", "val": "旋转元素，单位为角度", "syn": "transform: rotate(45deg);" },
+          { "key": "skew(x, y)", "val": "倾斜元素", "syn": "transform: skew(10deg);" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "@keyframes 动画",
+    "desc": "定义一套复杂的、可按百分比节点控制的多阶段动画。",
+    "syn": "@keyframes bounce {\n  0%, 100% { transform: translateY(0); }\n  50% { transform: translateY(-20px); }\n}\n.box {\n  animation: bounce 2s infinite ease-in-out;\n}",
+    "use": "用于加载中动画（Loading）、弹跳提示、复杂的按钮交互反馈。",
+    "parse": "animation 简写：名称 时长 缓动 延迟 循环次数 方向 填充模式。animation-fill-mode: forwards 常用于让动画停留在最后一帧。",
+    "props": [
+      {
+        "key": "常用子属性",
+        "val": "控制动画的各种行为。",
+        "options": [
+          { "key": "animation-name", "val": "绑定的 @keyframes 名称", "syn": "animation-name: bounce;" },
+          { "key": "animation-duration", "val": "一次动画的耗时", "syn": "animation-duration: 2s;" },
+          { "key": "animation-iteration-count", "val": "循环次数，infinite 为无限", "syn": "animation-iteration-count: infinite;" },
+          { "key": "animation-fill-mode", "val": "动画结束后的状态保持", "syn": "animation-fill-mode: forwards;" }
+        ]
+      }
+    ]
+  }
+]

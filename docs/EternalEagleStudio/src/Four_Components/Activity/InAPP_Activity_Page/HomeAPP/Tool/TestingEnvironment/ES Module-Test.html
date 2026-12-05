@@ -1,0 +1,149 @@
+<!doctype html>
+<html>
+ <head>
+  <meta charset="utf-8">
+  <!-- 适配环境 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ES6测试</title>
+  <style>
+body{
+	font-family:monospace;
+	padding:10px;
+}
+.ok{
+	color:green;
+}
+.fail{
+	color:red;
+}
+</style>
+ </head>
+ <body>
+  <h2>ES6 支持检测</h2>
+  <div id="result"></div>
+  <script>
+
+const result = document.getElementById("result");
+
+function 测试(名称, fn){
+
+	const div = document.createElement("div");
+
+	try{
+
+		fn();
+
+		div.className = "ok";
+		div.textContent = "✅ " + 名称;
+
+	}catch(e){
+
+		div.className = "fail";
+		div.textContent =
+			"❌ " + 名称 + " : " + e.message;
+	}
+
+	result.appendChild(div);
+}
+
+测试("let", ()=>eval("let a=1"));
+
+测试("const", ()=>eval("const a=1"));
+
+测试("箭头函数", ()=>eval("(()=>{})"));
+
+测试("模板字符串", ()=>eval("`hello`"));
+
+测试("解构赋值",
+	()=>eval("const {a}={a:1}"));
+
+测试("扩展运算符",
+	()=>eval("[...[1,2,3]]"));
+
+测试("class",
+	()=>eval("class A{}"));
+
+测试("继承",
+	()=>eval("class A{};class B extends A{}"));
+
+测试("Promise",
+	()=>{
+		if(typeof Promise==="undefined")
+			throw new Error("不存在");
+	});
+
+测试("Map",
+	()=>{
+		if(typeof Map==="undefined")
+			throw new Error("不存在");
+	});
+
+测试("Set",
+	()=>{
+		if(typeof Set==="undefined")
+			throw new Error("不存在");
+	});
+
+测试("Proxy",
+	()=>{
+		if(typeof Proxy==="undefined")
+			throw new Error("不存在");
+	});
+
+测试("Symbol",
+	()=>{
+		if(typeof Symbol==="undefined")
+			throw new Error("不存在");
+	});
+
+测试("Reflect",
+	()=>{
+		if(typeof Reflect==="undefined")
+			throw new Error("不存在");
+	});
+
+测试("async/await",
+	()=>eval("async function a(){await 1;}"));
+
+测试("私有字段(#)",
+	()=>eval("class A{#x=1;}"));
+
+   </script>
+  <!-- Map -->
+  <script type="importmap">
+   {
+	   "imports": {
+		   "test":"./ES Module.js"
+	   }
+   }
+   </script>
+  <script type="module">
+	
+	import "test";
+	const Map = document.createElement('h1');
+	Map.textContent = "ImportMap支持✅";
+	document.body.appendChild(Map);
+   </script>
+  <!-- Module -->
+  <script type="module">
+	const Module = document.createElement('h1');
+	Module.textContent = "Module支持✅";
+	document.body.appendChild(Module);
+  </script>
+  <!-- @ -->
+  <script type="importmap">
+   {
+	   "imports": {
+		   "/": "../../../../../../"
+	   }
+   }
+  </script>
+  <script type="module">
+
+	import "/Tool/ES Module-Test.js";
+	const 斜杆 = document.createElement('h1');
+	斜杆.textContent = "/支持✅";
+	document.body.appendChild(斜杆);
+  </script>
+ </body>
+</html>

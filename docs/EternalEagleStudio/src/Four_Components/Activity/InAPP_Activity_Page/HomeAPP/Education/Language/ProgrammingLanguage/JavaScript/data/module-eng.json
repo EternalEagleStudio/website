@@ -1,0 +1,61 @@
+[
+  {
+	"name": "ESM 与 CommonJS 差异",
+	"desc": "Node 长期用 CommonJS，浏览器与现代构建用 ES Module。两者在加载时机、导出方式、this 指向等方面完全不同。",
+	"syn": "// ESM（.mjs 或 type:module）\nimport { a } from './m.js';\nexport const b = 1;\nexport default fn;\n\n// CJS\nconst { a } = require('./m.js');\nmodule.exports = { b: 1 };\nexports.c = 2;",
+	"use": "新项目统一用 ESM；维护老 Node 项目或依赖只提供 CJS 的包时需注意互操作（构建工具通常能处理）。",
+	"parse": "ESM 静态加载，import 必须在顶层（动态 import() 除外），导出的是「值的引用」（live binding）；CJS 运行时同步加载，导出的是「值的拷贝」。ESM 中 this 为 undefined，CJS 中 this 指向 module.exports。ESM 自动严格模式，CJS 默认非严格。ESM 可被 tree-shaking，CJS 很难。",
+	"props": [
+	  {
+		"key": "关键差异",
+		"val": "按维度对比：",
+		"options": [
+		  { "key": "加载", "val": "ESM 静态、异步；CJS 运行时、同步", "syn": "import vs require" },
+		  { "key": "导出", "val": "ESM 引用；CJS 拷贝", "syn": "export const a vs module.exports" },
+		  { "key": "顶层 await", "val": "ESM 支持；CJS 不支持", "syn": "await fetch()" },
+		  { "key": "this", "val": "ESM 为 undefined；CJS 为 module.exports", "syn": "console.log(this)" }
+		]
+	  }
+	]
+  },
+  {
+	"name": "package.json 关键字段",
+	"desc": "package.json 是 Node 项目的身份证，也是构建、发布、依赖解析的核心配置。",
+	"syn": "{\n  \"name\": \"my-app\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"main\": \"./dist/index.cjs\",\n  \"module\": \"./dist/index.mjs\",\n  \"exports\": {\n    \".\": {\n      \"import\": \"./dist/index.mjs\",\n      \"require\": \"./dist/index.cjs\"\n    },\n    \"./utils\": \"./dist/utils.mjs\"\n  },\n  \"files\": [\"dist\"],\n  \"sideEffects\": false,\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\"\n  },\n  \"engines\": { \"node\": \">=18\" }\n}",
+	"use": "配置项目类型、入口、导出映射、发布内容、脚本命令与 Node 版本约束。",
+	"parse": "type: module 让 .js 文件按 ESM 解析。exports 字段优先级高于 main/module，且会「封闭」包——只有 exports 中列出的路径才能被外部导入。sideEffects: false 告诉打包器可以安全 tree-shaking（CSS 导入等有副作用的文件需单独列出）。files 控制 npm publish 包含哪些文件，避免把源码、测试发出去。",
+	"props": []
+  },
+  {
+	"name": "npm scripts 与生命周期",
+	"desc": "npm scripts 是最轻量的任务编排工具，配合 pre/post 钩子可在命令前后自动执行。",
+	"syn": "{\n  \"scripts\": {\n    \"prebuild\": \"rimraf dist\",\n    \"build\": \"tsc && vite build\",\n    \"postbuild\": \"node scripts/upload.js\",\n    \"test\": \"vitest run\",\n    \"lint\": \"eslint . --fix\"\n  }\n}\n\n// 运行多个命令\n// \"dev\": \"npm run serve & npm run watch\"\n// \"all\": \"npm run lint && npm run test && npm run build\"",
+	"use": "统一团队命令、串联 CI 步骤、在关键命令前后做清理与上报。",
+	"parse": "npm run build 会自动执行 prebuild → build → postbuild。用 && 表示前一个成功才继续，& 表示并行。npm 会把 node_modules/.bin 加入 PATH，所以可直接调用本地依赖的命令。跨平台时避免使用 rm -rf 等 shell 专有命令，可用 rimraf。npm run 不带参数会列出所有脚本。",
+	"props": []
+  },
+  {
+	"name": "构建工具与 tree-shaking",
+	"desc": "Vite / webpack / Rollup / esbuild 负责打包、转译、压缩、代码分割；tree-shaking 依赖 ESM 的静态结构剔除未使用代码。",
+	"syn": "// 可被 tree-shaking：具名导出 + 无副作用\n// utils.js\nexport const add = (a, b) => a + b;\nexport const sub = (a, b) => a - b;\n\n// main.js\nimport { add } from './utils.js'; // sub 会被剔除\n\n// package.json\n// \"sideEffects\": [\"*.css\"]",
+	"use": "减小产物体积、按需加载、提升首屏速度。",
+	"parse": "tree-shaking 只对 ESM 有效，因为导入导出是静态可分析的；CJS 的 require 是运行时行为，打包器无法确定哪些导出会被用到。副作用（如修改全局变量、导入 CSS、polyfill）会阻止剔除，可通过 sideEffects 字段声明。类的方法、对象属性赋值、IIFE 常被误判为有副作用。",
+	"props": []
+  },
+  {
+	"name": "环境变量与多环境配置",
+	"desc": "区分开发、测试、生产环境的配置，避免把密钥写死在代码里。",
+	"syn": "// Vite：只有 VITE_ 前缀会暴露到客户端\nconst api = import.meta.env.VITE_API_URL;\nimport.meta.env.MODE;      // development / production\nimport.meta.env.DEV;       // boolean\n\n// .env.development\n// VITE_API_URL=http://localhost:3000\n\n// webpack：DefinePlugin 注入\nnew webpack.DefinePlugin({\n  'process.env.API': JSON.stringify(process.env.API)\n});",
+	"use": "切换接口地址、开关调试日志、注入构建版本号、配置第三方 SDK 的公开 key。",
+	"parse": "前端环境变量会被编译进产物，任何「密钥」都等于公开，真正的密钥必须放服务端。Vite 只暴露 VITE_ 前缀的变量，避免误把服务端密钥打进客户端；CRA 用 REACT_APP_，Next 用 NEXT_PUBLIC_。环境变量在构建时就被替换为字面量，运行时无法再改。",
+	"props": []
+  },
+  {
+	"name": "polyfill 与 browserslist",
+	"desc": "polyfill 为旧浏览器补齐缺失 API；browserslist 声明目标浏览器，决定转译与 polyfill 的范围。",
+	"syn": "// package.json\n{\n  \"browserslist\": [\n    \"> 0.5%\",\n    \"last 2 versions\",\n    \"not dead\",\n    \"not ie 11\"\n  ]\n}\n\n// 按需 polyfill（core-js）\nimport 'core-js/stable';\nimport 'regenerator-runtime/runtime';\n\n// 或使用 polyfill.io 按 UA 下发\n// <script src=\"https://polyfill.io/v3/polyfill.min.js?features=Promise,fetch\"></script>",
+	"use": "兼容旧浏览器；控制产物体积；统一团队目标环境。",
+	"parse": "语法转译（如箭头函数 → function）靠 Babel / SWC；API 补齐（如 Promise、Array.prototype.flat）靠 polyfill。browserslist 被 Babel、Autoprefixer、ESLint 等共享。现代构建（Vite）默认只面向支持 ESM 的浏览器，兼容旧浏览器需引入 @vitejs/plugin-legacy。polyfill 会增大体积，应按需引入，不要全量加载。",
+	"props": []
+  }
+]

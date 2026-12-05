@@ -1,0 +1,12 @@
+import type { HotInstance } from '../../../core/types';
+import type { CustomBordersPlugin } from '../utils';
+/**
+ * @param {CustomBorders} customBordersPlugin The plugin instance.
+ * @returns {object}
+ */
+export default function left(customBordersPlugin: CustomBordersPlugin): {
+    key: string;
+    name(this: HotInstance): string;
+    checked(this: HotInstance): boolean;
+    callback(this: HotInstance, key: string, selected: Record<string, unknown>[]): void;
+};

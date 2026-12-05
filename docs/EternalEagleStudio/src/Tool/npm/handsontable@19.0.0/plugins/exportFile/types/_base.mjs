@@ -1,0 +1,79 @@
+import { extend, clone } from '../../../helpers/object.mjs';
+import { substitute } from '../../../helpers/string.mjs';
+import { throwWithCause } from '../../../helpers/errors.mjs';
+import { warnRemovedColumnHeadersOption } from '../utils.mjs';
+/**
+ * @private
+ */ class BaseType {
+    /**
+   * Default options.
+   *
+   * @returns {object}
+   */ static get DEFAULT_OPTIONS() {
+        return {
+            mimeType: 'text/plain',
+            fileExtension: 'txt',
+            filename: 'Handsontable [YYYY]-[MM]-[DD]',
+            encoding: 'utf-8',
+            bom: false,
+            colHeaders: false,
+            rowHeaders: false,
+            exportHiddenColumns: false,
+            exportHiddenRows: false,
+            range: []
+        };
+    }
+    /**
+   * Whether the format produces binary (asynchronous) output.
+   *
+   * @returns {boolean}
+   */ get binary() {
+        return false;
+    }
+    /**
+   * Type predicate: narrows this formatter to a binary (asynchronous) one.
+   *
+   * @returns {boolean}
+   */ isBinary() {
+        return this.binary;
+    }
+    /**
+   * Type predicate: narrows this formatter to a text (synchronous) one.
+   *
+   * @returns {boolean}
+   */ isText() {
+        return !this.binary;
+    }
+    /**
+   * Performs the actual export and returns the data as a string or a Promise.
+   */ export() {
+        throwWithCause('export() must be implemented by subclass');
+    }
+    /**
+   * Merge options provided by users with defaults.
+   *
+   * @param {object} options An object with options to merge with.
+   * @returns {object} Returns new options object.
+   */ _mergeOptions(options) {
+        const ctorDefaults = this.constructor.DEFAULT_OPTIONS;
+        let _options = clone(ctorDefaults);
+        const date = new Date();
+        _options = extend(clone(BaseType.DEFAULT_OPTIONS), _options);
+        warnRemovedColumnHeadersOption(options);
+        _options = extend(_options, options);
+        _options.filename = substitute(_options.filename, {
+            YYYY: date.getFullYear(),
+            MM: `${date.getMonth() + 1}`.padStart(2, '0'),
+            DD: `${date.getDate()}`.padStart(2, '0')
+        });
+        return _options;
+    }
+    /**
+   * Initializes the export type with the data provider and merges the given options with the class defaults.
+   */ constructor(dataProvider, options){
+        this.dataProvider = dataProvider;
+        this.options = this._mergeOptions(options);
+        this.dataProvider.setOptions(this.options);
+    }
+}
+export default BaseType;

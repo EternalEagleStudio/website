@@ -1,10 +1,30 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
  <head>
+  <!-- 编码 -->
   <meta charset="utf-8">
+  
+  <!-- CSP安全策略 -->
+  <meta http-equiv="Content-Security-Policy" content="
+   upgrade-insecure-requests
+  ">
+  
+  <!-- 网页基准地址 -->
   <base href="/website/EternalEagleStudio/src/">
+  
+  <!-- 适配环境 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- 机器人策略 -->
+  
+  <!-- 缓存策略 -->
   <meta http-equiv="cache-control" content="no-cache">
+  
+  <!-- 跳转 -->
+  
+  <!-- 声明其他信息 -->
+  <meta name="author" content="衡鹰工作室 (EternalEagleStudio)">
+  <meta name="description" content="加入">
   
   
   <!-- 加载外部资源 使用 fetchpriority 替代 blocking -->
@@ -53,10 +73,23 @@
    <div>
 	 <ul>
 	  <summary><h1>加入QQ社群</h1></summary>
-	  <li><h2 onclick="<img src='res/drawable/应用/衡鹰工作室的QQ频道.png' alt='图片描述'>" title="点击查看图片">点击查看PNG图</h2></li>
+	  <li>
+	   <h2 onclick="点击切换('加入QQ社群的图片')" title="点击查看图片" style="cursor:pointer;">点击查看PNG图</h2>
+	   <img id="加入QQ社群的图片" src="res/drawable/应用/衡鹰工作室的QQ频道.png" alt="图片描述" style="display:none; max-width:100%; margin-top:8px; border-radius:4px;">
+	  </li>
 	  <li><h2 onclick="window.location.href='res/drawable/应用/衡鹰工作室的QQ频道.png'" title="点击查看图片">点击查看PNG图</h2></li>
 	  <li><h2><a href="res/drawable/应用/衡鹰工作室的QQ频道.png" download="衡鹰工作室的QQ频道.png" title="点击下载图片">下载PNG图</a></h2></li>
 	 </ul>
+	 
+	 <script type="module">
+	  'use strict';
+	  function 点击切换(ID) {
+		  const 事件 = document.getElementById(ID);
+		  事件.style.display = (事件.style.display === 'none') ? 'block' : 'none';
+	  }
+	  
+	  window.点击切换 = 点击切换;
+	 </script>
    </div>
    
    <hr>

@@ -1,0 +1,65 @@
+[
+  {
+    "name": "if() 内联条件函数",
+    "desc": "在单个属性值内部按顺序求值条件-值对，返回第一个为真条件对应的值。",
+    "syn": "color: if(\n  style(--theme: dark): white;\n  else: black;\n);",
+    "use": "在属性值层面表达条件逻辑，替代部分 @media 或 @container 的重复声明，尤其适合与自定义属性配合做主题切换。",
+    "parse": "从 Chrome 137 开始正式支持。语法为 if(condition-1: value-1; condition-2: value-2; ...; else: fallback)，按顺序求值，返回第一个为真条件对应的值；若无条件为真且未提供 else，则返回空令牌流。条件可以是 style() 查询、media() 查询等。截至 2026 年，if() 在 Firefox 和 Safari 中的支持情况需要单独核实，跨浏览器使用时应进行特性检测。",
+    "props": [
+      {
+        "key": "基本语法",
+        "val": "条件与值用冒号分隔，多个分支用分号分隔，最后可接 else。",
+        "syn": "width: if(media(width < 600px): 100%; else: 50%);"
+      },
+      {
+        "key": "与自定义属性配合",
+        "val": "style() 条件可以查询自定义属性值。",
+        "syn": "color: if(style(--mode: dark): #eee; else: #111);"
+      }
+    ]
+  },
+  {
+    "name": "容器样式查询 (@container style())",
+    "desc": "根据容器元素的自定义属性值（而不仅是尺寸）来应用样式，实现子树级别的主题化。",
+    "syn": ".card {\n  container-type: inline-size;\n  --theme: dark;\n}\n@container style(--theme: dark) {\n  .card-content { background: #1a1a1a; color: #eee; }\n}",
+    "use": "组件根据所在容器的主题变量自动切换样式，无需依赖父级类名或 JavaScript 切换 class。",
+    "parse": "容器样式查询在 2026 年逐步落地。Chromium 111+ 早已支持；Firefox 151（2026-05-19 发布）加入支持，Safari 18 也已支持[reference:14]。查询条件可以组合，如 @container style((font-style: italic) and (--color-mode: light))[reference:15]。注意：样式查询查询的是容器的自定义属性值，而不是容器的普通样式属性；容器本身需要声明 container-type 或 container-name。",
+    "props": [
+      {
+        "key": "声明容器",
+        "val": "在父元素上建立查询上下文。",
+        "syn": ".card { container-type: inline-size; --theme: dark; }"
+      },
+      {
+        "key": "查询语法",
+        "val": "style() 内写自定义属性与值的比较。",
+        "options": [
+          { "key": "单条件", "val": "查询一个自定义属性值。", "syn": "@container style(--theme: dark) { ... }" },
+          { "key": "组合条件", "val": "用 and / or 组合多个样式条件。", "syn": "@container style((--theme: dark) and (--density: compact)) { ... }" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": ":has() 父级选择",
+    "desc": "根据元素内部是否包含匹配某选择器的后代，来选中该元素本身，实现“父级选择”。",
+    "syn": ".field:has(input:invalid) {\n  border-color: crimson;\n}\nbody:has(.menu-open) .overlay {\n  display: block;\n}",
+    "use": "表单校验状态样式、根据子元素状态改变父容器样式、全局状态类（如菜单打开时锁定背景）。",
+    "parse": "Baseline 广泛可用（2023-12-19 起）。浏览器版本：Chrome 105+、Safari 15.4+、Firefox 121+[reference:16]。:has() 的优先级取自其参数中最高优先级的选择器，因此 .field:has(#email) 的优先级比看起来更高[reference:17]。性能上应尽量缩小 :has() 的“主体”范围，避免 body:has(...) 这类在大量变更时反复求值的用法[reference:18]。",
+    "props": [
+      {
+        "key": "与状态伪类配合",
+        "val": "常用于 input 校验、焦点、选中状态。",
+        "options": [
+          { "key": "校验", "val": "输入无效时改变外层容器样式。", "syn": ".field:has(input:invalid) { border-color: crimson; }" },
+          { "key": "焦点", "val": "输入框聚焦时改变标签样式。", "syn": ".field:has(input:focus) label { color: royalblue; }" }
+        ]
+      },
+      {
+        "key": "与兄弟/祖先联动",
+        "val": "通过共同父级影响其他后代。",
+        "syn": "body:has(.menu-open) .overlay { display: block; }"
+      }
+    ]
+  }
+]

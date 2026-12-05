@@ -1,0 +1,535 @@
+import { BasePlugin } from '../base';
+import { type XlsxEngineKind } from '../../utils/xlsxEngine/capabilities';
+import { type ConvertedData, type InferColumnTypesOptions, type InferColumnTypesResult, type InferenceData } from '../../utils/columnTypeInference';
+import type { ImportedBorder } from './styles';
+export declare const PLUGIN_KEY = "importFile";
+export declare const PLUGIN_PRIORITY = 245;
+/**
+ * Plugin-level settings for the `importFile` option in {@link GridSettings}.
+ */
+export interface ImportFileSettings {
+    /**
+     * Optional map of import engines keyed by format name (e.g. `{ xlsx: ExcelJS }`). Without it, or
+     * with a map whose entry for the format is absent or `null`, the built-in engine reads `.xlsx`.
+     * An entry that holds any other value must be a supported engine module.
+     */
+    engines?: Record<string, object | null | undefined>;
+}
+/**
+ * Options accepted by {@link ImportFile#importFromArrayBuffer} and {@link ImportFile#importFromBlob}.
+ */
+export interface ImportOptions {
+    /**
+     * Sheet to import, by exact name or by 0-based index. The index counts the sheets that are not
+     * very hidden and skips the `_HotValidation` sheet an export writes for its dropdown lists.
+     * Defaults to `0`.
+     */
+    sheet?: string | number;
+    /**
+     * `'firstRow'` promotes the first row of the imported range (the sheet's first row without
+     * `range`) to column headers. `true` behaves like `false`. Defaults to `false`.
+     */
+    colHeaders?: boolean | 'firstRow';
+    /**
+     * `true` drops the first sheet column and enables generated row headers. Defaults to `false`.
+     */
+    rowHeaders?: boolean;
+    /**
+     * How many rows the header band spans when `colHeaders` is `'firstRow'`. `1` promotes the first
+     * row to `colHeaders`; a value above `1` promotes that many rows to `nestedHeaders` instead and
+     * starts the data after them. Has to be an integer of at least `1`, and is validated on every
+     * call; it is used only when `colHeaders` is `'firstRow'`. Defaults to `1`.
+     */
+    headerRows?: number;
+    /**
+     * Cell range to import in 0-based sheet coordinates: `[startRow, startColumn, endRow, endColumn]`.
+     */
+    range?: number[];
+    /**
+     * Derive `numeric`, `date`, `intl-datetime`, `time`, `checkbox` and `dropdown` cell types from
+     * number formats, cell values and list validations. `false` turns dropdowns off too, and dates and
+     * times then import as raw serials. Defaults to `true`.
+     */
+    inferCellTypes?: boolean;
+    /**
+     * Put formula strings into the data when the `formulas` plugin is enabled. Defaults to `true`.
+     */
+    importFormulas?: boolean;
+    /**
+     * Import merges, hidden rows and columns, frozen panes, column widths and row heights. Each of these, and
+     * `customBorders`, that the grid has and the result does not carry is reset. Borders come from
+     * `importStyles`, so with `importStyles` off an import clears the grid's custom borders. Defaults to `true`.
+     */
+    importLayout?: boolean;
+    /**
+     * Apply the result to the grid. `false` returns the result without touching the grid. Defaults to `true`.
+     */
+    apply?: boolean;
+    /**
+     * An xlsx engine module for this import only. `null`/absent uses the plugin's `engines` entry, or
+     * the built-in engine.
+     */
+    engine?: object | null;
+    /**
+     * Apply alignment, font, fill and borders from the workbook as generated class names (on
+     * `result.columns[].className` when every cell of a column shares them, otherwise on
+     * `result.cellsMeta[].meta.className`), style rules (`result.styles`) and `customBorders`
+     * entries (`result.customBorders`). Defaults to `false`.
+     */
+    importStyles?: boolean;
+}
+/**
+ * One entry of a `nestedHeaders` layer: a plain label, or a label that groups several columns.
+ */
+export type ImportedNestedHeader = string | {
+    label: string;
+    colspan: number;
+};
+/**
+ * A column definition derived from the imported cells.
+ */
+export interface ImportColumn {
+    /**
+     * The cell type derived for the column, e.g. `'numeric'`, `'date'`, `'intl-datetime'`, `'time'`,
+     * `'checkbox'` or `'dropdown'`.
+     */
+    type?: string;
+    /**
+     * The `Intl.NumberFormat` options derived for the column, when the source cells carried a number
+     * format that inverts into them.
+     */
+    numericFormat?: Intl.NumberFormatOptions;
+    /**
+     * The `Intl.DateTimeFormatOptions` derived for the column, when the source cells carried a date
+     * number format. Handsontable takes `dateFormat` as `Intl.DateTimeFormatOptions` and rejects a
+     * pattern string, so the Excel pattern is inverted into options rather than copied.
+     */
+    dateFormat?: Intl.DateTimeFormatOptions;
+    /**
+     * The `Intl.DateTimeFormatOptions` derived for the column, when the source cells carried a time
+     * number format.
+     */
+    timeFormat?: Intl.DateTimeFormatOptions;
+    /**
+     * The `Intl.DateTimeFormatOptions` derived for an `intl-datetime` column, when the source cells
+     * carried a date-time number format. The values are ISO `YYYY-MM-DD HH:mm:ss` strings.
+     */
+    dateTimeFormat?: Intl.DateTimeFormatOptions;
+    /**
+     * The dropdown source values, derived from a list data validation on the column.
+     */
+    source?: string[];
+    /**
+     * Set when more than half the rows of the column are locked under sheet protection. The unlocked
+     * rows of such a column carry `readOnly: false` in `cellsMeta`. A column locked on half its rows
+     * or fewer carries `readOnly: true` per locked cell in `cellsMeta` instead.
+     */
+    readOnly?: boolean;
+    /**
+     * The class names every cell of the column wears (alignment classes and the generated
+     * `htImported-<hash>` classes) when `importStyles` is on and the whole column agrees.
+     */
+    className?: string;
+}
+/**
+ * One conditional formatting range read from the workbook, in grid coordinates: 0-based and
+ * inclusive on both ends. It is the shape `exportFile`'s `conditionalFormatting` option takes, so a
+ * result can be handed straight back to an export.
+ */
+export interface ImportedConditionalFormatting {
+    /**
+     * The first and last grid row the rules cover.
+     */
+    rows: [number, number];
+    /**
+     * The first and last grid column the rules cover.
+     */
+    cols: [number, number];
+    /**
+     * The engine's own conditional formatting rule objects, passed through untouched.
+     *
+     * When one workbook `ref` covers several ranges, every descriptor produced from it shares this
+     * same array instance. Mutating one descriptor's `rules` mutates every sibling descriptor's too.
+     */
+    rules: unknown[];
+}
+/**
+ * What an import produced. Every optional key is present only when the workbook said something
+ * about it, so applying the result never overrides a setting the file does not carry.
+ */
+export interface ImportResult {
+    /**
+     * The imported cell values, as rows of columns.
+     */
+    data: unknown[][];
+    /**
+     * Column headers, present only when `colHeaders: 'firstRow'` promoted the sheet's first row.
+     */
+    colHeaders?: string[];
+    /**
+     * Nested column headers, present only when `colHeaders: 'firstRow'` and `headerRows` above `1`
+     * promoted several sheet rows. It is the `nestedHeaders` setting's own shape, so passing it to
+     * `updateSettings` both configures and enables the `NestedHeaders` plugin. `colHeaders` is absent
+     * whenever this is present - the two describe the same band.
+     */
+    nestedHeaders?: ImportedNestedHeader[][];
+    /**
+     * `true` when the `rowHeaders` import option dropped the sheet's first column. The column's
+     * values are discarded; the grid generates its own row headers.
+     */
+    rowHeaders?: boolean;
+    /**
+     * Per-column definitions derived from the imported cells.
+     */
+    columns?: ImportColumn[];
+    /**
+     * Per-cell metadata that could not be folded into `columns`.
+     */
+    cellsMeta?: Array<{
+        row: number;
+        col: number;
+        meta: Record<string, unknown>;
+    }>;
+    /**
+     * Merged cell ranges read from the workbook.
+     */
+    mergeCells?: Array<{
+        row: number;
+        col: number;
+        rowspan: number;
+        colspan: number;
+    }>;
+    /**
+     * Hidden row indexes read from the workbook.
+     */
+    hiddenRows?: number[];
+    /**
+     * Hidden column indexes read from the workbook.
+     */
+    hiddenColumns?: number[];
+    /**
+     * The number of frozen rows at the top of the sheet.
+     */
+    fixedRowsTop?: number;
+    /**
+     * The number of frozen columns at the start of the sheet.
+     */
+    fixedColumnsStart?: number;
+    /**
+     * Column widths read from the workbook, in pixels. An entry is `undefined` when the sheet says
+     * nothing about that column, so the grid keeps its own width there.
+     */
+    colWidths?: Array<number | undefined>;
+    /**
+     * Row heights read from the workbook, in pixels. An entry is `undefined` when the sheet says
+     * nothing about that row, so the grid keeps its own height there. The plugin applies them as
+     * `minRowHeights`: a workbook stores the height its application measured on every row, and a row
+     * shorter than the grid's default row height keeps the default.
+     */
+    rowHeights?: Array<number | undefined>;
+    /**
+     * The sheet's layout direction. Present only when `importLayout` is on. It is never applied:
+     * Handsontable resolves `layoutDirection` at construction, so a grid that has to follow a
+     * right-to-left workbook must be constructed with `layoutDirection: 'rtl'`.
+     */
+    layoutDirection?: 'rtl' | 'ltr';
+    /**
+     * Formulas that were not imported live, because the Formulas plugin is off, `importFormulas` is
+     * `false`, the formula cannot resolve in the grid, or it is an array formula HyperFormula cannot
+     * evaluate the way Excel did (`formula:arraySpill`). Their cells hold the cached value in `data`.
+     * Live formulas are in `data` as `=` strings. Left out when the license does not unlock
+     * `xlsx:formulas`: the formula cells then hold their cached values, and `dropped` lists
+     * `license:xlsx:formulas`.
+     */
+    formulas?: Array<{
+        row: number;
+        col: number;
+        formula: string;
+    }>;
+    /**
+     * Cell comments read from the workbook, present only when the `Comments` plugin is enabled.
+     * Otherwise `comments` is listed in `dropped`.
+     */
+    comments?: Array<{
+        row: number;
+        col: number;
+        value: string;
+    }>;
+    /**
+     * The workbook's defined names handed to the Formulas engine as workbook-scoped named
+     * expressions, each `formula` without its leading `=` and in grid coordinates, a reference to the
+     * imported sheet written against the grid's own sheet name (`Sheet1!$F$1:$F$3`). Present only when
+     * the Formulas plugin is enabled, `importFormulas` is on, and at least one name was handed over.
+     * The formulas using these names import live; applying the result adds them to the engine before
+     * the data is loaded. Install them yourself with `addNamedExpression(name, '=' + formula)` when
+     * `apply` is `false`.
+     *
+     * Names are handed over only when the engine exposes `isItPossibleToAddNamedExpression`, as
+     * HyperFormula does. The ExcelJS engine hands over no names: ExcelJS loses their scope, so the
+     * formulas over every name import their cached values with `formula:definedName`, even when the
+     * engine already defines the name alike, and `definedNames:unsupported` is listed. A name the engine
+     * already defines is not handed over, and the engine keeps its own definition: when that definition
+     * differs from the file's (a re-import of a changed file), the formulas using the name import their
+     * cached values with `formula:definedName`, and `definedNames:unsupported` is listed. A name
+     * scoped to another sheet is ignored. A name the engine cannot take (a relative reference, a
+     * reference into the dropped header band, a sheet the engine does not hold, or a name over such a
+     * name) is listed as `definedNames:unsupported` in `dropped`, and the formulas using it import
+     * their cached values with `formula:definedName`. The import is not an undoable step, and neither
+     * is adding these names. The names live only in the engine: turning the Formulas plugin off and on
+     * again builds a new engine without them, so add them back from this list.
+     */
+    namedExpressions?: Array<{
+        name: string;
+        formula: string;
+    }>;
+    /**
+     * Conditional formatting read from the workbook, in grid coordinates. Nothing applies it - the
+     * grid has no conditional formatting plugin - so it is handed back for the caller to use, for
+     * instance by passing it to `exportFile`'s `conditionalFormatting` option on a re-export. The
+     * `rules` are the engine's own rule objects and are not translated.
+     */
+    conditionalFormatting?: ImportedConditionalFormatting[];
+    /**
+     * Generated class name to CSS declarations, present when `importStyles` is `true` and at least
+     * one cell carried a font or fill style. Install these yourself when `apply` is `false`.
+     */
+    styles?: Record<string, string>;
+    /**
+     * `customBorders` setting entries read from the workbook, present when `importStyles` is `true`
+     * and the `customBorders` plugin is enabled.
+     */
+    customBorders?: ImportedBorder[];
+    /**
+     * The names of every sheet in the workbook, regardless of which one was imported.
+     */
+    sheetNames: string[];
+    /**
+     * The engine that produced this result. `version` is always `null`: neither engine reports one.
+     */
+    engine: {
+        kind: XlsxEngineKind;
+        version: string | null;
+    };
+    /**
+     * Names of the features the file carried and the grid did not take: what the engine could not
+     * read, what the plugin could not apply (an unregistered cell type, a missing plugin, a layout
+     * direction the grid does not follow), and a feature the license did not unlock, as
+     * `license:xlsx:<token>`. A license entry is listed only for a feature the file carried, the import
+     * was asked to bring over, and the license did not unlock: with `importStyles`, `importLayout` or
+     * `importFormulas` off, `inferCellTypes` off (for data validation), or the `Comments` plugin off,
+     * the license took nothing, and the entry the option drives (`cellStyles`, `comments`) is listed as
+     * on any key.
+     */
+    dropped: string[];
+}
+/**
+ * @plugin ImportFile
+ * @class ImportFile
+ *
+ * @description
+ * The `ImportFile` plugin loads a workbook file into the grid: data, column headers (nested headers
+ * with `headerRows`), cell types derived from number formats, dropdown sources from list
+ * validations, formulas, comments, read-only cells from sheet protection, merged cells, hidden rows
+ * and columns, frozen panes, column widths and row heights. Cell styling is applied with
+ * `importStyles: true`; conditional formatting is returned on the result and never applied.
+ *
+ * XLSX import works out of the box through the built-in engine. Pass an engine module through the
+ * `engines` option to read through [ExcelJS](https://github.com/exceljs/exceljs) instead. The plugin
+ * reports, in one console warning per import, what the file carried and the grid did not take:
+ * what the engine could not read, and what the plugin could not apply. An import that a newer
+ * import replaced while its file was being read, or that the plugin was disabled during, prints no
+ * warning.
+ *
+ * @example
+ * ::: only-for javascript
+ * ```js
+ * const hot = new Handsontable(container, {
+ *   importFile: true,
+ * });
+ *
+ * const result = await hot.getPlugin('importFile').importFromBlob('xlsx', file, {
+ *   colHeaders: 'firstRow',
+ * });
+ * ```
+ * :::
+ */
+export declare class ImportFile extends BasePlugin {
+    #private;
+    /**
+     * Returns the plugin key used to identify this plugin in Handsontable settings.
+     */
+    static get PLUGIN_KEY(): string;
+    /**
+     * Returns the priority order used to determine the order in which plugins are initialized.
+     */
+    static get PLUGIN_PRIORITY(): number;
+    /**
+     * Returns the ids of the license capability tokens this plugin gates.
+     *
+     * @private
+     * @returns {string[]}
+     */
+    static get CAPABILITIES(): readonly string[];
+    /**
+     * Returns the license token of the plugin, its display name, where it is checked, and the tokens it
+     * requires.
+     */
+    static get LICENSE(): import("../../utils/licenseCapabilities").PluginLicense;
+    /**
+     * Returns the setting keys that trigger a plugin update when changed via `updateSettings`.
+     */
+    static get SETTING_KEYS(): string[];
+    /**
+     * Tells whether the plugin is loading an import's result into the grid. The sheets bar does not take the
+     * settings written then as grid-level values, and records the import's own payloads as the visible sheet's
+     * settings (`_isImportSettings()`). It answers `false` while the `beforeImport` listeners run: a setting a
+     * listener changes is the host's own.
+     *
+     * @private
+     * @returns {boolean}
+     */
+    _isApplyingImport(): boolean;
+    /**
+     * Tells whether a settings payload is one the plugin itself passes to `updateSettings()` while it applies
+     * an import's result. The sheets bar records those as the visible sheet's own settings. A payload a
+     * listener passes during the import, from `afterLoadData` or `afterUpdateSettings` for example, is the
+     * host's own, so it answers `false` for it.
+     *
+     * @private
+     * @param {object} settings The payload `updateSettings()` received.
+     * @returns {boolean}
+     */
+    _isImportSettings(settings: Record<string, unknown>): boolean;
+    /**
+     * Returns a copy of the style rules the imported stylesheet holds, by class name. The sheets bar keeps
+     * them per sheet: the cells of each sheet carry the classes of the file imported into that sheet, while
+     * the grid has one stylesheet.
+     *
+     * @private
+     * @returns {object}
+     */
+    _exportImportedStyles(): Record<string, string>;
+    /**
+     * Replaces the imported stylesheet with the given rules, by class name, the way an import installs
+     * them. Empty rules remove the stylesheet. The sheets bar calls it when a sheet arrives, with the rules
+     * that sheet kept (`_exportImportedStyles()`).
+     *
+     * @private
+     * @param {object} styles The rules, by class name.
+     */
+    _restoreImportedStyles(styles: Record<string, string>): void;
+    /**
+     * Enabled unless the `importFile` option is `false`; the engine decides what it can import.
+     */
+    isEnabled(): boolean;
+    /**
+     * Enables the plugin functionality for this Handsontable instance.
+     */
+    enablePlugin(): void;
+    /**
+     * Disables the plugin functionality for this Handsontable instance and removes the stylesheet a
+     * previous import installed, so `htImported-*` rules stop painting cells whose meta still carries
+     * the class. Every import still reading is made stale too: the enabled check at apply time sees
+     * only the state at the end of the read, so `importFile: false` and then `true` during a read let
+     * that read apply.
+     */
+    disablePlugin(): void;
+    /**
+     * Returns `true` when the format can be read: `xlsx`, through the built-in engine or the one
+     * configured in `engines`. An engine of unknown shape reads nothing and answers `false`. `'xlsx'` also
+     * answers `false` whenever an xlsx import would throw for the license: when the license key names
+     * tiers and none of them includes `feat:import_file`, the plugin's own feature, or none includes
+     * `xlsx:import`. A key that names no tier is not restricted.
+     *
+     * @param {string} format The import format, e.g. `'xlsx'`.
+     * @returns {boolean}
+     */
+    supportsImportFormat(format: string): boolean;
+    /**
+     * Infers a cell type and format for every column of raw, untyped data: rows parsed from a CSV
+     * file, pasted text split into cells, or values from an API. Works without an engine.
+     *
+     * Returns `{ columns, headerRow }`. Each column is `{ settings, confidence, inputFormat, title,
+     * stats }`. `settings` holds the column options (`type`, `numericFormat`, `dateFormat`,
+     * `dateTimeFormat`, `timeFormat`, `source`, and `data` for object rows) and can be passed to
+     * `columns` as it is.
+     * `confidence` is the share of values the type reads, `inputFormat` is how the raw values were
+     * written, `title` is the header (see the `headerRow` option), and `stats` is set with the `stats`
+     * option. A column that no type reads with at least `minConfidence` falls back to `'text'`.
+     *
+     * The result is deterministic: it reads `sampleSize` rows (the first ones, or with
+     * `sampling: 'spread'` rows spaced evenly across the data) and settles an ambiguous column
+     * (`1.234`, `12/03/2026`) with `options.locale`, which defaults to the grid's `locale`. The
+     * `dateFormats` option lists date formats to read, and `booleanValues` lists words a checkbox
+     * column reads as `true` and `false`.
+     *
+     * @example
+     * ```js
+     * const importFile = hot.getPlugin('importFile');
+     * const result = importFile.inferColumnTypes(rows, { locale: 'de-DE', headerRow: 'auto' });
+     *
+     * hot.updateSettings({
+     *   columns: result.columns.map(({ settings }) => settings),
+     *   colHeaders: result.columns.map(({ title }) => title),
+     *   data: importFile.convertToInferredTypes(rows, result),
+     * });
+     * ```
+     * @throws {Error} When the license key names tiers and none of them includes Import from file.
+     */
+    inferColumnTypes(data: InferenceData, options?: InferColumnTypesOptions | null): InferColumnTypesResult;
+    /**
+     * Returns a copy of `data` with every value converted to what its column's inferred cell type
+     * stores: a number for `numeric`, `YYYY-MM-DD` for `date`, `YYYY-MM-DDTHH:mm:ss` for
+     * `intl-datetime`, `HH:mm:ss` for `time`, and a boolean for `checkbox`. A `Date` converts to its
+     * local date and time. A value the column cannot read, such as a `Total` row, is kept as it is, so the
+     * cell type's validator marks it. When the result found a header row, that row is left out.
+     * `data` itself is not changed.
+     * @throws {Error} When the license key names tiers and none of them includes Import from file.
+     */
+    convertToInferredTypes<T extends InferenceData>(data: T, result: InferColumnTypesResult): ConvertedData<T>;
+    /**
+     * Reads a workbook from an `ArrayBuffer` (or a view onto one, such as a `Uint8Array`) and maps it
+     * into an `ImportResult`. Applies the result to the grid unless `options.apply` is `false`
+     * or a `beforeImport` hook returns `false`.
+     *
+     * When a newer import that applies its result starts on the same instance before this one
+     * finishes, this one is not applied and the returned promise rejects: the import started last
+     * wins. An `apply: false` import neither cancels another import nor is cancelled by one. Turning
+     * the plugin off (`importFile: false`) while the file is being read rejects the import too, even
+     * when the plugin is turned back on before the read ends. So does a {@link Core#loadData} call made
+     * while the file is being read, for example a sheets bar switch: the result is not applied over
+     * the data loaded in the meantime.
+     *
+     * @param {string} format The import format, e.g. `'xlsx'`.
+     * @param {ArrayBuffer|ArrayBufferView} buffer The file's bytes.
+     * @param {ImportOptions} [options] Import options.
+     * @returns {Promise<ImportResult>}
+     * @throws {Error} The returned promise rejects when the license key names tiers and none of them includes Import from file.
+     */
+    importFromArrayBuffer(format: string, buffer: ArrayBuffer | ArrayBufferView, options?: ImportOptions): Promise<ImportResult>;
+    /**
+     * Reads a workbook from a `Blob` (e.g. a `File` from an `<input type="file">`) and maps it into
+     * an `ImportResult`. Applies the result to the grid unless `options.apply` is `false` or a
+     * `beforeImport` hook returns `false`.
+     *
+     * When a newer import that applies its result starts on the same instance before this one
+     * finishes, this one is not applied and the returned promise rejects: the import started last
+     * wins. An `apply: false` import neither cancels another import nor is cancelled by one. Turning
+     * the plugin off (`importFile: false`) while the file is being read rejects the import too, even
+     * when the plugin is turned back on before the read ends. So does a {@link Core#loadData} call made
+     * while the file is being read, for example a sheets bar switch: the result is not applied over
+     * the data loaded in the meantime.
+     *
+     * @param {string} format The import format, e.g. `'xlsx'`.
+     * @param {Blob} blob The file.
+     * @param {ImportOptions} [options] Import options.
+     * @returns {Promise<ImportResult>}
+     * @throws {Error} The returned promise rejects when the license key names tiers and none of them includes Import from file.
+     */
+    importFromBlob(format: string, blob: Blob, options?: ImportOptions): Promise<ImportResult>;
+    /**
+     * Removes the instance-owned stylesheet installed by a previous import before the base plugin
+     * teardown runs.
+     */
+    destroy(): void;
+}

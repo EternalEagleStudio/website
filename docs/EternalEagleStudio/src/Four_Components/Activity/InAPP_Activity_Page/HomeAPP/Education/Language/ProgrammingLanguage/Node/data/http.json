@@ -1,0 +1,37 @@
+[
+  {
+    "name": "http.createServer 创建服务",
+    "desc": "创建一个原生的 HTTP 服务器。",
+    "syn": "const http = require('http');\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);",
+    "use": "搭建 Web 后端服务的基础，是 Express / Koa 等框架的底层实现。",
+    "parse": "基于事件驱动，每次接收请求触发一次回调。req 是 IncomingMessage（可读流），res 是 ServerResponse（可写流）。",
+    "props": [
+      {
+        "key": "请求对象 (req)",
+        "val": "获取客户端数据。",
+        "options": [
+          { "key": "req.url", "val": "请求路径（含查询参数）", "syn": "req.url" },
+          { "key": "req.method", "val": "请求方法（GET/POST）", "syn": "req.method" },
+          { "key": "req.headers", "val": "请求头对象", "syn": "req.headers['content-type']" }
+        ]
+      },
+      {
+        "key": "响应对象 (res)",
+        "val": "向客户端返回数据。",
+        "options": [
+          { "key": "res.writeHead()", "val": "设置状态码和响应头", "syn": "res.writeHead(404, { 'Content-Type': 'text/plain' })" },
+          { "key": "res.write()", "val": "发送响应体（可多次调用，流式返回）", "syn": "res.write('chunk')" },
+          { "key": "res.end()", "val": "结束响应，必须调用", "syn": "res.end()" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "获取 POST 请求数据",
+    "desc": "原生 Node 中，POST 数据是作为流（Stream）发送的，需要手动拼接接收。",
+    "syn": "let body = '';\nreq.on('data', chunk => { body += chunk.toString(); });\nreq.on('end', () => {\n  const data = JSON.parse(body);\n});",
+    "use": "解析前端提交的 JSON 或表单数据。",
+    "parse": "必须监听 data 事件和 end 事件。如果数据量极大，不建议直接拼接字符串，而应边接收边写入文件流。",
+    "props": []
+  }
+]
